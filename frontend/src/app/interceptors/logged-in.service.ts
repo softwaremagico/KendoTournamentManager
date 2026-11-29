@@ -64,7 +64,10 @@ export class LoggedInService {
   private contextOf(url: string): string {
     //With hash routing a literal '#/register?...' can reach the guard.
     const withoutFragment: string = url.startsWith('/#') ? url.substring(1) : url;
-    const context: string = withoutFragment.split('?', 1)[0].replace(/\/+$/, '');
+    let context: string = withoutFragment.split('?', 1)[0];
+    while (context.endsWith('/')) {
+      context = context.slice(0, -1);
+    }
     return context || '/';
   }
 }

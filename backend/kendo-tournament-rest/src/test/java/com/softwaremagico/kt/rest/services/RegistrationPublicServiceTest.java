@@ -40,6 +40,7 @@ import org.testng.annotations.Test;
 
 import java.util.Optional;
 
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -95,7 +96,7 @@ public class RegistrationPublicServiceTest {
         when(registrationTicketProvider.validateRegistrationTicket("bad")).thenReturn(null);
 
         Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("bad"));
-        verify(tournamentProvider, org.mockito.Mockito.never()).get(org.mockito.ArgumentMatchers.anyInt());
+        verify(tournamentProvider, never()).get(org.mockito.ArgumentMatchers.anyInt());
         Assert.assertNull(TenantContext.getTenantId());
     }
 
@@ -105,7 +106,7 @@ public class RegistrationPublicServiceTest {
 
         Assert.expectThrows(BadRequestException.class,
                 () -> service.register("bad", new RegistrationRequestDTO()));
-        verify(tournamentProvider, org.mockito.Mockito.never()).get(org.mockito.ArgumentMatchers.anyInt());
+        verify(tournamentProvider, never()).get(org.mockito.ArgumentMatchers.anyInt());
     }
 
     @Test

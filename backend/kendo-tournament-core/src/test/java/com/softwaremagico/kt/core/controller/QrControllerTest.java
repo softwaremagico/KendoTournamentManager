@@ -216,12 +216,7 @@ public class QrControllerTest {
 
     @Test
     public void shouldRejectInvitationWhenNoRegistrationTicketProviderIsAvailable() {
-        final RegistrationTicketProvider provider = new RegistrationTicketProvider() {
-            @Override
-            public String createRegistrationTicket(Integer tournamentId, Integer tenantId, int version) {
-                return "ticket";
-            }
-        };
+        final RegistrationTicketProvider provider = (tournamentId, tenantId, version) -> "ticket";
 
         assertNull(provider.validateRegistrationTicket("ticket"));
     }

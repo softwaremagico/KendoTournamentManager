@@ -134,70 +134,43 @@ public class JwtTokenUtil implements GuestTicketProvider, RegistrationTicketProv
             NetworkController networkController) {
         this.networkController = networkController;
 
-        long calculatedJwtExpiration;
-        if (jwtExpiration == null) {
-            calculatedJwtExpiration = JWT_EXPIRATION;
-        } else {
-            try {
-                calculatedJwtExpiration = Long.parseLong(jwtExpiration);
-            } catch (NumberFormatException _) {
-                RestServerLogger.warning(this.getClass(),
-                        "jwt.expiration value '{}' is invalid. Setting default to '{}'.", jwtExpiration,
-                        JWT_EXPIRATION);
-                calculatedJwtExpiration = JWT_EXPIRATION;
-            }
-        }
+        this.jwtExpiration = resolveExpiration("jwt.expiration", jwtExpiration, JWT_EXPIRATION, true);
         final String signingSecret = jwtSecret != null && !jwtSecret.isBlank()
                 ? jwtSecret
                 : this.generateRandomSecret();
         this.signingKey = this.createSigningKey(signingSecret);
-        this.jwtExpiration = calculatedJwtExpiration;
 
-        // If not set, guest expiration is the same that the standard one.
-        long calculatedGuestJwtExpiration;
-        if (jwtGuestExpiration == null) {
-            calculatedGuestJwtExpiration = this.jwtExpiration;
-        } else {
-            try {
-                calculatedGuestJwtExpiration = Long.parseLong(jwtGuestExpiration);
-            } catch (NumberFormatException _) {
-                RestServerLogger.debug(this.getClass(),
-                        "jwt.guest.expiration value '{}' is invalid ({}). Using default.", jwtGuestExpiration,
-                        "invalid");
-                calculatedGuestJwtExpiration = this.jwtExpiration;
-            }
-        }
-        this.jwtGuestExpiration = calculatedGuestJwtExpiration;
-
-        // If not set, participant expiration is the same that the standard one.
-        long calculatedParticipantJwtExpiration;
-        if (jwtParticipantExpiration == null) {
-            calculatedParticipantJwtExpiration = this.jwtExpiration;
-        } else {
-            try {
-                calculatedParticipantJwtExpiration = Long.parseLong(jwtParticipantExpiration);
-            } catch (NumberFormatException _) {
-                RestServerLogger.debug(this.getClass(),
-                        "jwt.participant.expiration value '{}' is invalid ({}). Using default.",
-                        jwtParticipantExpiration, "invalid");
-                calculatedParticipantJwtExpiration = this.jwtExpiration;
-            }
-        }
-        this.jwtParticipantExpiration = calculatedParticipantJwtExpiration;
+        // If not set, guest and participant expirations match the standard one.
+        this.jwtGuestExpiration = resolveExpiration("jwt.guest.expiration", jwtGuestExpiration,
+                this.jwtExpiration, false);
+        this.jwtParticipantExpiration = resolveExpiration("jwt.participant.expiration", jwtParticipantExpiration,
+                this.jwtExpiration, false);
 
         // Registration invitations are valid for 30 days by default so a printed
         // poster keeps working during the weeks before the tournament.
-        long calculatedRegistrationJwtExpiration = REGISTRATION_EXPIRATION;
-        if (jwtRegistrationExpiration != null && !jwtRegistrationExpiration.isBlank()) {
-            try {
-                calculatedRegistrationJwtExpiration = Long.parseLong(jwtRegistrationExpiration);
-            } catch (NumberFormatException _) {
-                RestServerLogger.warning(this.getClass(),
-                        "jwt.registration.expiration value '{}' is invalid. Setting default to '{}'.",
-                        jwtRegistrationExpiration, REGISTRATION_EXPIRATION);
-            }
+        final String registrationExpiration = jwtRegistrationExpiration != null && jwtRegistrationExpiration.isBlank()
+                ? null
+                : jwtRegistrationExpiration;
+        this.jwtRegistrationExpiration = resolveExpiration("jwt.registration.expiration", registrationExpiration,
+                REGISTRATION_EXPIRATION, true);
+    }
+
+    private long resolveExpiration(String propertyName, String configuredValue, long fallback, boolean warnOnInvalid) {
+        if (configuredValue == null) {
+            return fallback;
         }
-        this.jwtRegistrationExpiration = calculatedRegistrationJwtExpiration;
+        try {
+            return Long.parseLong(configuredValue);
+        } catch (NumberFormatException _) {
+            if (warnOnInvalid) {
+                RestServerLogger.warning(this.getClass(),
+                        "{} value '{}' is invalid. Setting default to '{}'.", propertyName, configuredValue, fallback);
+            } else {
+                RestServerLogger.debug(this.getClass(),
+                        "{} value '{}' is invalid ({}). Using default.", propertyName, configuredValue, "invalid");
+            }
+            return fallback;
+        }
     }
 
     /**

@@ -72,7 +72,7 @@ public class RegistrationTeamService {
         for (final Role role : roleProvider.getAll(tournament, RoleType.COMPETITOR)) {
             final Participant participant = role.getParticipant();
             if (participant != null && teamProvider.get(tournament, participant).isEmpty()) {
-                assignParticipant(tournament, participant, role.getTeamPreference(), createdBy);
+                assignParticipantInternal(tournament, participant, role.getTeamPreference(), createdBy);
             }
         }
     }
@@ -83,6 +83,11 @@ public class RegistrationTeamService {
      */
     @Transactional
     public String assignParticipant(Tournament tournament, Participant participant, String teamPreference, String createdBy) {
+        return assignParticipantInternal(tournament, participant, teamPreference, createdBy);
+    }
+
+    private String assignParticipantInternal(Tournament tournament, Participant participant, String teamPreference,
+            String createdBy) {
         final Integer teamSize = tournament.getTeamSize();
         if (teamSize == null || teamSize <= 1 || participant == null) {
             return null;
@@ -97,15 +102,24 @@ public class RegistrationTeamService {
                 ? findTeamForUnassigned(teams, participant, teamSize)
                 : findTeamForPreference(teams, preference, teamSize);
 
-        final Team selected = team == null
-                ? createTeam(preference.isEmpty() ? nextDefaultName(teams) : nextPreferenceName(teams, preference),
-                        tournament, createdBy)
-                : team;
+        final Team selected;
+        if (team == null) {
+            selected = createTeam(nextTeamName(teams, preference), tournament, createdBy);
+        } else {
+            selected = team;
+        }
         if (!selected.isMember(participant)) {
             selected.addMember(participant);
         }
         teamProvider.save(selected);
         return selected.getName();
+    }
+
+    private String nextTeamName(List<Team> teams, String preference) {
+        if (preference.isEmpty()) {
+            return nextDefaultName(teams);
+        }
+        return nextPreferenceName(teams, preference);
     }
 
     public String getTeamName(Tournament tournament, Participant participant) {
