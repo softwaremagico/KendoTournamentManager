@@ -1,6 +1,6 @@
--- Kendo Tournament Manager 3.7.1
+-- Kendo Tournament Manager 3.8.0
 -- Manual migration for credential-free self-registration.
--- Run once after taking a verified backup, before starting 3.7.1 with
+-- Run once after taking a verified backup, before starting 3.8.0 with
 -- spring.kendo.datasource.jpa.hibernate.ddl-auto=update.
 -- MySQL 8.0.29+ (required for ADD COLUMN IF NOT EXISTS and window functions).
 -- MySQL commits DDL implicitly, so restore the backup rather than rerunning a

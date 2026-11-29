@@ -191,8 +191,9 @@ public class RegistrationControllerTest {
         final Tournament tournament = tournament(1);
         tournament.setLocked(true);
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        final RegistrationRequestDTO request = request();
 
-        assertThatThrownBy(() -> controller.register(1, request(), "public-registration"))
+        assertThatThrownBy(() -> controller.register(1, request, "public-registration"))
                 .isInstanceOf(ValidateBadRequestException.class);
     }
 

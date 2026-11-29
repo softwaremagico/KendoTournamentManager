@@ -390,7 +390,7 @@ public class RoleProviderTest {
         provider.delete(participant, tournament, RoleType.REFEREE);
 
         verify(roleRepository).deleteByParticipantAndTournamentAndRoleType(participant, tournament, RoleType.REFEREE);
-        verify(roleRepository, org.mockito.Mockito.never()).deleteByParticipantAndTournament(participant, tournament);
+        verify(roleRepository, never()).deleteByParticipantAndTournament(participant, tournament);
     }
 
     @Test
@@ -399,7 +399,7 @@ public class RoleProviderTest {
         final Participant participant = participant("P1");
 
         assertThat(provider.createOrUpdateRoles(tournament, participant, java.util.List.of(), null, false)).isEmpty();
-        verify(roleRepository, org.mockito.Mockito.never())
+        verify(roleRepository, never())
                 .findAllByTournamentAndParticipant(tournament, participant);
     }
 

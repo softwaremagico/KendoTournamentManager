@@ -116,3 +116,23 @@ Only `SUPER_ADMIN` users can create, edit, activate or deactivate tenants.
 Tenant `ADMIN` users manage only their own organization and cannot assign the
 platform role. Deactivating a tenant invalidates new logins, existing JWT
 requests and new WebSocket subscriptions for that tenant.
+
+# From version 3.7.1 to 3.8.0
+
+Version 3.8.0 introduces credential-free tournament self-registration. Back up
+and verify the database, stop the application, run exactly one platform-specific
+script, then start 3.8.0 with `spring.kendo.datasource.jpa.hibernate.ddl-auto=update`:
+
+| Database | Script |
+|----------|--------|
+| PostgreSQL 14+ | [`migrations/3.8.0-self-registration-postgresql.sql`](migrations/3.8.0-self-registration-postgresql.sql) |
+| MySQL 8.0.29+ | [`migrations/3.8.0-self-registration-mysql.sql`](migrations/3.8.0-self-registration-mysql.sql) |
+
+The scripts add the revocable invitation version, the public-registration role
+metadata, and a uniqueness constraint for participants/roles. They remove
+historical duplicate role rows before adding the constraint. MySQL DDL commits
+implicitly, so restore the verified backup rather than rerunning a partially
+applied script.
+
+For details on generating invitations and on the participant form, see the
+wiki page [Tournament self-registration](https://github.com/softwaremagico/KendoTournamentManager/wiki/Tournament-Self-Registration).
