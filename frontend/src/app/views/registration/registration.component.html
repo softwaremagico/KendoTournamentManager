@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <div class="registration-page">
+  <biit-popup id="registration-popup" class="registration-popup" no-header>
     @if (loading) {
       <output class="registration-card">{{ t('progress') }}</output>
     }
@@ -116,5 +116,5 @@
         }
       </output>
     }
-  </div>
+  </biit-popup>
 </ng-container>

@@ -144,6 +144,17 @@ describe('TournamentQrCodeComponent', () => {
     expect(writeText).toHaveBeenCalledOnceWith(component.link);
   });
 
+  it('should ask for confirmation in a themed popup before renewing', () => {
+    component.tournament = createTournament(12, 'Registration Cup');
+    component.mode = 'registration';
+    rbacServiceSpy.isAllowed.and.returnValue(true);
+
+    component.renewRegistrationQr();
+
+    expect(component.showRenewConfirmation).toBeTrue();
+    expect(qrServiceSpy.renewRegistrationQr).not.toHaveBeenCalled();
+  });
+
   it('should renew the registration link and display the new qr code when confirmed', () => {
     const tournament = createTournament(12, 'Registration Cup');
     const response = {base64: 'data:image/png;base64,renewed', content: 'https://example.org/#/register?invitation=new'} as QrCode;
@@ -155,10 +166,11 @@ describe('TournamentQrCodeComponent', () => {
     userSessionServiceSpy.getNightMode.and.returnValue(false);
     rbacServiceSpy.isAllowed.and.returnValue(true);
     qrServiceSpy.renewRegistrationQr.and.returnValue(of(response));
-    spyOn(window, 'confirm').and.returnValue(true);
 
     component.renewRegistrationQr();
+    component.confirmRenewRegistration();
 
+    expect(component.showRenewConfirmation).toBeFalse();
     expect(qrServiceSpy.renewRegistrationQr).toHaveBeenCalledOnceWith(tournament, false, 9090);
     expect(component.qrCode).toBe(response.base64);
     expect(component.link).toBe(response.content);
@@ -168,10 +180,11 @@ describe('TournamentQrCodeComponent', () => {
     component.tournament = createTournament(12, 'Registration Cup');
     component.mode = 'registration';
     rbacServiceSpy.isAllowed.and.returnValue(true);
-    spyOn(window, 'confirm').and.returnValue(false);
 
     component.renewRegistrationQr();
+    component.cancelRenewRegistration();
 
+    expect(component.showRenewConfirmation).toBeFalse();
     expect(qrServiceSpy.renewRegistrationQr).not.toHaveBeenCalled();
   });
 

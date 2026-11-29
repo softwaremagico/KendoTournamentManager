@@ -1,58 +1,74 @@
-<div class="qr-content" *transloco="let t">
-  <div class="content">
-    @if (mode === 'registration') {
-      <p class="registration-hint">{{ t('registrationQrHint') }}</p>
-    }
-    @if (!qrCode) {
-      <div class="qr-container">
-        <spinner-overlay></spinner-overlay>
-      </div>
-    }
-    @if (qrCode) {
-      <div class="qr-container">
-        <img alt="QR Code" class="qr-code" src="{{ qrCode }}"/>
-        @if (link && (RbacActivity.LINK_QR_CODE | hasPermission)) {
-          <a class="link" target="_blank" href="{{link}}">{{'orClickHere' | transloco}}</a>
-        }
-        @if (mode === 'registration' && ((RbacActivity.LINK_QR_CODE | hasPermission)
-          || (RbacActivity.EDIT_TOURNAMENT | hasPermission))) {
-          <div class="qr-actions">
-            @if (link && (RbacActivity.LINK_QR_CODE | hasPermission)) {
-              <button mat-icon-button id="tournament-qr-copy"
-                [attr.title]="t(copied ? 'copied' : 'copy')"
-                [attr.aria-label]="t(copied ? 'copied' : 'copy')"
-                (click)="copyLink()">
-                <mat-icon class="kendo-icon" [svgIcon]="copied ? 'check' : 'clone'"></mat-icon>
-              </button>
-            }
-            @if ((RbacActivity.EDIT_TOURNAMENT | hasPermission)) {
-              <button mat-icon-button id="tournament-qr-renew"
-                [attr.title]="t('renew')" [attr.aria-label]="t('renew')"
-                (click)="renewRegistrationQr()">
-                <mat-icon class="kendo-icon" svgIcon="restore"></mat-icon>
-              </button>
-            }
-          </div>
-        }
-      </div>
-    }
-  </div>
-  <div class="button-container">
-    @if ((RbacActivity.DOWNLOAD_QR_CODE | hasPermission)) {
-      <button biit-button id="tournament-qr-download" secondary
-        (click)="downloadQrAsPdf()">
-        {{ 'download' | transloco }}
+<ng-container *transloco="let t">
+  <div class="qr-content">
+    <div class="content">
+      @if (mode === 'registration') {
+        <p class="registration-hint">{{ t('registrationQrHint') }}</p>
+      }
+      @if (!qrCode) {
+        <div class="qr-container">
+          <spinner-overlay></spinner-overlay>
+        </div>
+      }
+      @if (qrCode) {
+        <div class="qr-container">
+          <img alt="QR Code" class="qr-code" src="{{ qrCode }}"/>
+          @if (link && (RbacActivity.LINK_QR_CODE | hasPermission)) {
+            <a class="link" target="_blank" href="{{link}}">{{'orClickHere' | transloco}}</a>
+          }
+          @if (mode === 'registration' && ((RbacActivity.LINK_QR_CODE | hasPermission)
+            || (RbacActivity.EDIT_TOURNAMENT | hasPermission))) {
+            <div class="qr-actions">
+              @if (link && (RbacActivity.LINK_QR_CODE | hasPermission)) {
+                <button mat-icon-button id="tournament-qr-copy"
+                  [attr.title]="t(copied ? 'copied' : 'copy')"
+                  [attr.aria-label]="t(copied ? 'copied' : 'copy')"
+                  (click)="copyLink()">
+                  <mat-icon class="kendo-icon" [svgIcon]="copied ? 'check' : 'clone'"></mat-icon>
+                </button>
+              }
+              @if ((RbacActivity.EDIT_TOURNAMENT | hasPermission)) {
+                <button mat-icon-button id="tournament-qr-renew"
+                  [attr.title]="t('renew')" [attr.aria-label]="t('renew')"
+                  (click)="renewRegistrationQr()">
+                  <mat-icon class="kendo-icon" svgIcon="restore"></mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <div class="button-container">
+      @if ((RbacActivity.DOWNLOAD_QR_CODE | hasPermission)) {
+        <button biit-button id="tournament-qr-download" secondary
+          (click)="downloadQrAsPdf()">
+          {{ 'download' | transloco }}
+        </button>
+      }
+      @if (mode === 'registration' && (RbacActivity.DOWNLOAD_QR_CODE | hasPermission)) {
+        <button biit-button id="tournament-qr-download-png" secondary
+          (click)="downloadQrAsPng()">
+          {{ 'downloadPng' | transloco }}
+        </button>
+      }
+      <button biit-button id="tournament-qr-close"
+        (click)="closeDialog()">
+        {{ 'close' | transloco }}
       </button>
-    }
-    @if (mode === 'registration' && (RbacActivity.DOWNLOAD_QR_CODE | hasPermission)) {
-      <button biit-button id="tournament-qr-download-png" secondary
-        (click)="downloadQrAsPng()">
-        {{ 'downloadPng' | transloco }}
-      </button>
-    }
-    <button biit-button id="tournament-qr-close"
-      (click)="closeDialog()">
-      {{ 'close' | transloco }}
-    </button>
+    </div>
   </div>
-</div>
+
+  @if (showRenewConfirmation) {
+    <biit-popup id="registration-renew-confirmation" no-header>
+      <div class="vertical">
+        <span>{{ renewalWarning }}</span>
+        <div class="buttons-row">
+          <button id="tournament-qr-renew-cancel" biit-button secondary
+            (click)="cancelRenewRegistration()">{{ t('cancel') }}</button>
+          <button id="tournament-qr-renew-confirm" biit-button primary
+            (click)="confirmRenewRegistration()">{{ t('renew') }}</button>
+        </div>
+      </div>
+    </biit-popup>
+  }
+</ng-container>
