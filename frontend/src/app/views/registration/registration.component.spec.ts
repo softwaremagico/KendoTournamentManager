@@ -35,7 +35,13 @@ describe('RegistrationComponent', () => {
     component.selectedClubId = 7;
   }
 
-  it('loads the public configuration using the invitation query parameter', () => {
+  function response(roles: RoleType[]): RegistrationResponse {
+    return {
+      name: 'Aki', lastname: 'Takeshi', roles, existingParticipant: false, pendingReview: false
+    };
+  }
+
+  it('loads the public configuration, defaults to competitor and offers only the two public roles', () => {
     createComponent('jwt.invitation');
     registrationService.configuration.and.returnValue(of(configuration));
 
@@ -44,6 +50,12 @@ describe('RegistrationComponent', () => {
     expect(registrationService.configuration).toHaveBeenCalledOnceWith('jwt.invitation');
     expect(component.configuration).toBe(configuration);
     expect(component.loading).toBeFalse();
+    expect(component.selectedRole).toBe(RoleType.COMPETITOR);
+    expect(component.request.roles).toEqual([RoleType.COMPETITOR]);
+    expect(component.roleOptions).toEqual([
+      {value: 'COMPETITOR', label: 'competitor'},
+      {value: 'REFEREE', label: 'referee'}
+    ]);
   });
 
   it('offers the existing teams of the selected club only', () => {
@@ -93,17 +105,34 @@ describe('RegistrationComponent', () => {
     expect(component.roleKey(RoleType.COMPETITOR)).toBe('competitor');
   });
 
-  it('selects and deselects roles without duplicating them', () => {
+  it('keeps a single role and clears the team preference when it is not competitor', () => {
     createComponent('jwt.invitation');
 
-    expect(component.isRoleSelected(RoleType.REFEREE)).toBeFalse();
-    component.selectRole(RoleType.REFEREE);
-    component.selectRole(RoleType.REFEREE);
+    component.onRoleChange(RoleType.REFEREE);
     expect(component.request.roles).toEqual([RoleType.REFEREE]);
     expect(component.isRoleSelected(RoleType.REFEREE)).toBeTrue();
+    expect(component.isRoleSelected(RoleType.COMPETITOR)).toBeFalse();
 
-    component.deselectRole(RoleType.REFEREE);
-    expect(component.request.roles).toEqual([]);
+    component.request.teamPreference = 'Team A';
+    component.onRoleChange(RoleType.REFEREE);
+    expect(component.request.teamPreference).toBeUndefined();
+    expect(component.request.roles).toEqual([RoleType.REFEREE]);
+  });
+
+  it('shows the team field only for competitors when team selection is enabled', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+
+    expect(component.selectedRole).toBe(RoleType.COMPETITOR);
+    expect(component.isTeamSelectionVisible()).toBeTrue();
+
+    component.onRoleChange(RoleType.REFEREE);
+    expect(component.isTeamSelectionVisible()).toBeFalse();
+
+    component.configuration = {...configuration, teamSelectionEnabled: false};
+    component.onRoleChange(RoleType.COMPETITOR);
+    expect(component.isTeamSelectionVisible()).toBeFalse();
   });
 
   it('submits only public registration fields with the selected club', () => {
@@ -112,18 +141,17 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
-    component.selectRole(RoleType.COMPETITOR);
+    component.onRoleChange(RoleType.COMPETITOR);
     component.request.teamPreference = 'Team A';
-    registrationService.register.and.returnValue(of({
-      name: 'Aki', lastname: 'Takeshi', roles: [RoleType.COMPETITOR], existingParticipant: false, pendingReview: false
-    }));
+    registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
 
     component.submit();
 
     const request: RegistrationRequest = registrationService.register.calls.mostRecent().args[1];
     expect(registrationService.register.calls.mostRecent().args[0]).toBe('jwt.invitation');
     expect(request).toEqual(jasmine.objectContaining({
-      idCard: '12345678Z', name: 'Aki', lastname: 'Takeshi', clubId: 7, teamPreference: 'Team A'
+      idCard: '12345678Z', name: 'Aki', lastname: 'Takeshi', clubId: 7,
+      roles: [RoleType.COMPETITOR], teamPreference: 'Team A'
     }));
     expect(request.newClubName).toBeUndefined();
     expect((request as unknown as {password?: string}).password).toBeUndefined();
@@ -140,9 +168,9 @@ describe('RegistrationComponent', () => {
     component.request.newClubName = '  New Club  ';
     component.request.newClubCity = '  Madrid  ';
     component.request.newClubCountry = '  Spain  ';
-    component.selectRole(RoleType.REFEREE);
+    component.onRoleChange(RoleType.REFEREE);
     registrationService.register.and.returnValue(of({
-      name: 'Aki', lastname: 'Takeshi', roles: [RoleType.REFEREE], existingParticipant: true, pendingReview: true
+      ...response([RoleType.REFEREE]), existingParticipant: true, pendingReview: true
     }));
 
     component.submit();
@@ -161,17 +189,31 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
-    component.selectRole(RoleType.REFEREE);
+    component.onRoleChange(RoleType.COMPETITOR);
     component.request.teamPreference = 'Team A';
-    registrationService.register.and.returnValue(of({
-      name: 'Aki', lastname: 'Takeshi', roles: [RoleType.REFEREE], existingParticipant: false, pendingReview: true
-    }));
+    registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
 
     component.submit();
 
     const request: RegistrationRequest = registrationService.register.calls.mostRecent().args[1];
     expect(request.teamPreference).toBeUndefined();
-    expect(component.registered?.pendingReview).toBeTrue();
+  });
+
+  it('omits team preference when the selected role is not competitor', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+
+    fillRequiredFields();
+    component.onRoleChange(RoleType.COMPETITOR);
+    component.request.teamPreference = 'Team A';
+    component.onRoleChange(RoleType.REFEREE);
+    registrationService.register.and.returnValue(of(response([RoleType.REFEREE])));
+
+    component.submit();
+
+    const request: RegistrationRequest = registrationService.register.calls.mostRecent().args[1];
+    expect(request.teamPreference).toBeUndefined();
   });
 
   it('shows an error when registration fails', () => {
@@ -180,7 +222,7 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
-    component.selectRole(RoleType.COMPETITOR);
+    component.onRoleChange(RoleType.COMPETITOR);
     registrationService.register.and.returnValue(of(undefined as unknown as RegistrationResponse));
 
     component.submit();
@@ -199,9 +241,9 @@ describe('RegistrationComponent', () => {
     expect(registrationService.register).not.toHaveBeenCalled();
 
     fillRequiredFields();
-    component.selectRole(RoleType.COMPETITOR);
-    const response: Subject<RegistrationResponse> = new Subject<RegistrationResponse>();
-    registrationService.register.and.returnValue(response);
+    component.onRoleChange(RoleType.COMPETITOR);
+    const responseSubject: Subject<RegistrationResponse> = new Subject<RegistrationResponse>();
+    registrationService.register.and.returnValue(responseSubject);
     component.submit();
     component.submit();
 
@@ -214,7 +256,7 @@ describe('RegistrationComponent', () => {
     component.request.name = 'Aki';
     component.request.lastname = 'Takeshi';
     component.request.idCard = '12345678Z';
-    component.selectRole(RoleType.COMPETITOR);
+    component.onRoleChange(RoleType.COMPETITOR);
     component.clubMode = 'new';
 
     expect(component.isValid()).toBeFalse();

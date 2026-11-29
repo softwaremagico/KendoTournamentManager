@@ -1,40 +1,18 @@
 <ng-container *transloco="let t">
-  <div class="registration-page">
+  <biit-popup id="registration-popup" class="registration-popup" no-header>
     @if (loading) {
       <output class="registration-card">{{ t('progress') }}</output>
     }
 
     @if (!loading && !registered && configuration) {
       <div class="registration-card">
-        <h1>{{ t('registrationTitle') }}</h1>
-        <p class="registration-tournament">{{ t('registrationForTournament', {tournament: configuration.tournamentName}) }}</p>
+        <h1>{{ t('registrationForTournament', {tournament: configuration.tournamentName}) }}</h1>
 
         @if (errorMessage) {
           <p class="registration-error" role="alert">{{ t(errorMessage) }}</p>
         }
 
         <form (ngSubmit)="submit()">
-          <biit-input-text id="registration-name" [(ngModel)]="request.name"
-            [ngModelOptions]="{standalone: true}"
-            [placeholder]="t('name')" [required]="true"></biit-input-text>
-          <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
-            [ngModelOptions]="{standalone: true}"
-            [placeholder]="t('lastname')" [required]="true"></biit-input-text>
-          <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
-            [ngModelOptions]="{standalone: true}"
-            [placeholder]="t('idCard')" [required]="true"></biit-input-text>
-
-          <fieldset class="registration-fieldset">
-            <legend>{{ t('registrationRoles') }}</legend>
-            <div class="registration-checkbox-list">
-              @for (role of configuration.availableRoles; track role) {
-                <biit-checkbox id="registration-role-{{role}}" (onValueChange)="$event ? selectRole(role) : deselectRole(role)">
-                  {{ t(roleKey(role)) }}
-                </biit-checkbox>
-              }
-            </div>
-          </fieldset>
-
           <fieldset class="registration-fieldset">
             <legend>{{ t('club') }}</legend>
             <div class="registration-radio-list">
@@ -67,7 +45,29 @@
             }
           </fieldset>
 
-          @if (configuration.teamSelectionEnabled) {
+          <fieldset class="registration-fieldset">
+            <legend>{{ t('registrationParticipantData') }}</legend>
+            <biit-input-text id="registration-name" [(ngModel)]="request.name"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('name')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('lastname')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('idCard')" [required]="true"></biit-input-text>
+          </fieldset>
+
+          <fieldset class="registration-fieldset">
+            <legend>{{ t('registrationRoles') }}</legend>
+            <biit-dropdown id="registration-role"
+              [ngModel]="(selectedRole ?? '') | dropdownInterface: roleOptions"
+              (ngModelChange)="onRoleChange($event.value)"
+              [ngModelOptions]="{standalone: true}"
+              [data]="roleOptions" [label]="'label'" [value]="'value'"></biit-dropdown>
+          </fieldset>
+
+          @if (isTeamSelectionVisible()) {
             <fieldset class="registration-fieldset">
               <legend>{{ t('registrationTeamPreference') }}</legend>
               @if (clubMode === 'existing') {
@@ -116,5 +116,5 @@
         }
       </output>
     }
-  </div>
+  </biit-popup>
 </ng-container>

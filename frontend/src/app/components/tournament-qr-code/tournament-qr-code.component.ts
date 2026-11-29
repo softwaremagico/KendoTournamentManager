@@ -27,6 +27,8 @@ export class TournamentQrCodeComponent implements OnInit {
   qrCode: string | undefined;
   link: string | undefined;
   copied: boolean = false;
+  showRenewConfirmation: boolean = false;
+  renewalWarning: string = '';
 
   protected readonly RbacActivity = RbacActivity;
 
@@ -116,10 +118,19 @@ export class TournamentQrCodeComponent implements OnInit {
     if (!this.tournament || this.mode !== 'registration' || !this.rbacService.isAllowed(RbacActivity.EDIT_TOURNAMENT)) {
       return;
     }
-    const warning: string = this.translocoService
-      ? this.translocoService.translate('registrationQrRenewWarning')
+    this.renewalWarning = this.translocoService
+      ? String(this.translocoService.translate('registrationQrRenewWarning'))
       : 'Renewing invalidates the current registration link. Continue?';
-    if (!window.confirm(warning)) {
+    this.showRenewConfirmation = true;
+  }
+
+  cancelRenewRegistration(): void {
+    this.showRenewConfirmation = false;
+  }
+
+  confirmRenewRegistration(): void {
+    this.showRenewConfirmation = false;
+    if (!this.tournament || this.mode !== 'registration') {
       return;
     }
     this.qrService.renewRegistrationQr(this.tournament, this.userSessionService.getNightMode(), this.port)

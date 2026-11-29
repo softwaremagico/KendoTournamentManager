@@ -8,6 +8,7 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
 import {MatSpinnerOverlayModule} from "../mat-spinner-overlay/mat-spinner-overlay.module";
 import {HasPermissionPipe} from "../../pipes/has-permission.pipe";
 import {BiitActionButtonModule, BiitButtonModule, BiitIconButtonModule} from "@biit-solutions/wizardry-theme/button";
+import {BiitPopupModule} from "@biit-solutions/wizardry-theme/popup";
 import {MatButtonModule} from "@angular/material/button";
 
 
@@ -25,7 +26,8 @@ import {MatButtonModule} from "@angular/material/button";
     HasPermissionPipe,
     BiitButtonModule,
     BiitActionButtonModule,
-    BiitIconButtonModule
+    BiitIconButtonModule,
+    BiitPopupModule
   ]
 })
 export class TournamentQrCodeModule {

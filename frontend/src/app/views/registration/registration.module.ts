@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {TranslocoModule} from '@jsverse/transloco';
 import {BiitButtonModule} from '@biit-solutions/wizardry-theme/button';
+import {BiitPopupModule} from '@biit-solutions/wizardry-theme/popup';
 import {
   BiitCheckboxModule,
   BiitDropdownModule,
@@ -20,6 +21,7 @@ import {RegistrationRoutingModule} from './registration-routing.module';
     FormsModule,
     TranslocoModule,
     BiitButtonModule,
+    BiitPopupModule,
     BiitCheckboxModule,
     BiitDropdownModule,
     BiitInputTextModule,
