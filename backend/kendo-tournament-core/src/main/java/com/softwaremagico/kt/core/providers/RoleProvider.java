@@ -39,6 +39,8 @@ import java.util.stream.Collectors;
 @Service
 public class RoleProvider extends CrudProvider<Role, Integer, RoleRepository> {
 
+    private static final Set<RoleType> PUBLIC_ROLES = Set.of(RoleType.COMPETITOR, RoleType.REFEREE);
+
     @Autowired
     public RoleProvider(RoleRepository repository) {
         super(repository);
@@ -146,10 +148,10 @@ public class RoleProvider extends CrudProvider<Role, Integer, RoleRepository> {
     }
 
     /**
-     * Adds the requested roles, keeping every role already assigned to the
-     * participant. Unlike {@code RoleController.create}, this allows a
-     * competitor to also be registered as a referee (and preserves roles
-     * assigned by an organizer, such as ORGANIZER or VOLUNTEER).
+     * Adds the requested public roles, replacing any public role that was not
+     * requested. This lets a later self-registration change COMPETITOR to
+     * REFEREE (or back) while preserving roles assigned by an organizer, such
+     * as ORGANIZER or VOLUNTEER.
      */
     @Transactional
     public List<Role> createOrUpdateRoles(Tournament tournament, Participant participant, Collection<RoleType> roleTypes,
@@ -159,6 +161,13 @@ public class RoleProvider extends CrudProvider<Role, Integer, RoleRepository> {
         }
         final Set<RoleType> requested = roleTypes.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         final List<Role> currentRoles = getRepository().findAllByTournamentAndParticipant(tournament, participant);
+        final Set<RoleType> obsolete = currentRoles.stream()
+                .map(Role::getRoleType)
+                .filter(roleType -> PUBLIC_ROLES.contains(roleType) && !requested.contains(roleType))
+                .collect(Collectors.toSet());
+        for (final RoleType roleType : obsolete) {
+            getRepository().deleteByParticipantAndTournamentAndRoleType(participant, tournament, roleType);
+        }
         for (final RoleType roleType : requested) {
             final Role role = currentRoles.stream()
                     .filter(current -> current.getRoleType() == roleType)
@@ -168,6 +177,8 @@ public class RoleProvider extends CrudProvider<Role, Integer, RoleRepository> {
             role.setPendingReview(pendingReview);
             save(role);
         }
-        return getRepository().findAllByTournamentAndParticipant(tournament, participant);
+        return getRepository().findAllByTournamentAndParticipant(tournament, participant).stream()
+                .filter(role -> !obsolete.contains(role.getRoleType()))
+                .toList();
     }
 }

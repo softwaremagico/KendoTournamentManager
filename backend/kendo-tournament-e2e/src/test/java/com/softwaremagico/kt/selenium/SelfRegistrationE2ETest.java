@@ -1,0 +1,331 @@
+package com.softwaremagico.kt.selenium;
+
+/*-
+ * #%L
+ * Kendo Tournament Manager (End-to-End Tests)
+ * %%
+ * Copyright (C) 2021 - 2026 SoftwareMagico
+ * %%
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * #L%
+ */
+
+import com.softwaremagico.kt.selenium.pages.ClubPage;
+import com.softwaremagico.kt.selenium.pages.FightPage;
+import com.softwaremagico.kt.selenium.pages.LoginPage;
+import com.softwaremagico.kt.selenium.pages.RegistrationPage;
+import com.softwaremagico.kt.selenium.pages.TournamentPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Exercises the public self-registration form with unauthenticated browsers and
+ * checks that the generated roles and teams allow a league and a championship
+ * to be fought to completion.
+ */
+public class SelfRegistrationE2ETest {
+    private static final String COMPETITOR = "COMPETITOR";
+    private static final String REFEREE = "REFEREE";
+    private static final String WINNING_TEAM = "Team 1";
+    private static final int LEAGUE_TEAM_SIZE = 2;
+    private static final int CHAMPIONSHIP_TEAM_SIZE = 3;
+    private static final int CHAMPIONSHIP_TEAM_COUNT = 8;
+
+    private WebDriver administrator;
+    private WebDriverClient adminClient;
+    private WebDriver guest;
+    private String identifier;
+    private String club;
+
+    @BeforeClass
+    public void setUp() {
+        administrator = ChromeDriverFactory.create(Boolean.parseBoolean(System.getProperty("selenium.headless", "true")));
+        adminClient = new WebDriverClient(administrator);
+        final LoginPage login = new LoginPage(adminClient);
+        login.open(AdvancedBrowserTest.URL);
+        login.login(System.getProperty("selenium.username", "e2e-admin@test.local"), AdvancedBrowserTest.PASSWORD);
+        identifier = Long.toString(System.currentTimeMillis());
+        club = "Self Registration Club " + identifier;
+        final ClubPage clubs = new ClubPage(adminClient);
+        clubs.open(AdvancedBrowserTest.URL);
+        clubs.create(club, "Spain", "Madrid");
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void closeGuest() {
+        if (guest != null) {
+            guest.quit();
+            guest = null;
+        }
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void tearDown() {
+        if (administrator != null) {
+            administrator.quit();
+        }
+    }
+
+    @Test
+    public void credentialFreeRegistrationReusesDataCreatesTeamsAndAppliesTheLastRole() {
+        final String tournamentName = "Self Registration Rules " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        final int tournamentId = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.openRegistrationQrLink(tournamentName);
+        Assert.assertTrue(link.contains("/#/register?invitation="), "The generated link must open the public form.");
+
+        final RegistrationPage registration = openGuest(link);
+        registration.assertTeamSizeHint(LEAGUE_TEAM_SIZE);
+        Assert.assertEquals(teamSize(tournamentId), LEAGUE_TEAM_SIZE);
+
+        registration.open(link);
+        registration.registerWithExistingClub("Repeated" + identifier, "Player", "SEL-A" + identifier,
+                club, "Competitor", WINNING_TEAM);
+        Assert.assertTrue(registration.successMessage().contains("Repeated" + identifier));
+        Assert.assertEquals(participantCount("Repeated" + identifier), 1);
+
+        registration.open(link);
+        registration.registerWithExistingClub("Repeated" + identifier, "Player", "SEL-A" + identifier,
+                club, "Competitor", WINNING_TEAM);
+        Assert.assertEquals(participantCount("Repeated" + identifier), 1,
+                "A second registration with the same ID card must reuse the participant.");
+        Assert.assertEquals(roleTypes(tournamentId, "Repeated" + identifier), List.of(COMPETITOR));
+
+        final String newClub = "New Self Registration Club " + identifier;
+        registration.open(link);
+        registration.registerWithNewClub("New Club Player" + identifier, "Player", "SEL-B" + identifier,
+                newClub, "Valencia", "Spain", "Competitor", WINNING_TEAM);
+        Assert.assertTrue(clubExists(newClub), "A new club entered in the public form must be persisted.");
+
+        registration.open(link);
+        registration.registerWithExistingClub("Changing Role" + identifier, "Player", "SEL-C" + identifier,
+                club, "Referee", null);
+        Assert.assertEquals(roleTypes(tournamentId, "Changing Role" + identifier), List.of(REFEREE));
+        registration.open(link);
+        registration.registerWithExistingClub("Changing Role" + identifier, "Player", "SEL-C" + identifier,
+                club, "Competitor", WINNING_TEAM);
+        Assert.assertEquals(roleTypes(tournamentId, "Changing Role" + identifier), List.of(COMPETITOR),
+                "The last public role chosen by the participant must prevail.");
+
+        registration.open(link);
+        registration.registerWithExistingClub("Fourth" + identifier, "Player", "SEL-D" + identifier,
+                club, "Competitor", WINNING_TEAM);
+        Assert.assertEquals(teamNames(tournamentId), List.of("Team 1", "Team 1 2"));
+        assertMemberCounts(tournamentId, LEAGUE_TEAM_SIZE);
+
+        final String renewedLink = tournaments.renewRegistrationQrLink(tournamentName);
+        Assert.assertNotEquals(renewedLink, link, "Renewing the invitation must issue a new token.");
+        registration.open(link);
+        registration.assertInvitationRejected();
+        guest.quit();
+        guest = null;
+        final RegistrationPage renewedRegistration = openGuest(renewedLink);
+        Assert.assertEquals(teamSize(tournamentId), LEAGUE_TEAM_SIZE);
+        renewedRegistration.assertInvitationAccepted();
+        renewedRegistration.assertTeamSizeHint(LEAGUE_TEAM_SIZE);
+    }
+
+    @Test
+    public void revokedLockedAndInvalidInvitationsAreRejected() {
+        final String renewedName = "Self Registration Renewed " + identifier;
+        final String lockedName = "Self Registration Locked " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(renewedName, LEAGUE_TEAM_SIZE);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String firstLink = tournaments.openRegistrationQrLink(renewedName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.renewRegistrationQrLink(renewedName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(lockedName, LEAGUE_TEAM_SIZE);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String lockedLink = tournaments.openRegistrationQrLink(lockedName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.lock(lockedName);
+
+        final RegistrationPage registration = openGuest(firstLink);
+        registration.assertInvitationRejected();
+        registration.open(lockedLink);
+        registration.assertInvitationRejected();
+        registration.open(firstLink.replace("invitation=", "invitation=invalid"));
+        registration.assertInvitationRejected();
+    }
+
+    @Test
+    public void registeredTeamsCompleteALeagueAndAChampionshipWithDifferentTeamSizes() {
+        final String leagueName = "Self Registration Playable League " + identifier;
+        final String championshipName = "Self Registration Playable Cup " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(leagueName, LEAGUE_TEAM_SIZE);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createChampionship(championshipName, CHAMPIONSHIP_TEAM_SIZE);
+        final int leagueId = tournamentId(leagueName);
+        final int championshipId = tournamentId(championshipName);
+        Assert.assertEquals(teamSize(leagueId), LEAGUE_TEAM_SIZE);
+        Assert.assertEquals(teamSize(championshipId), CHAMPIONSHIP_TEAM_SIZE);
+
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String leagueLink = tournaments.openRegistrationQrLink(leagueName);
+        final RegistrationPage leagueRegistration = openGuest(leagueLink);
+        leagueRegistration.assertTeamSizeHint(LEAGUE_TEAM_SIZE);
+        for (int index = 0; index < LEAGUE_TEAM_SIZE * 2; index++) {
+            leagueRegistration.open(leagueLink);
+            leagueRegistration.registerWithExistingClub("League" + identifier + index, "Player",
+                    "LGA" + identifier + index, club, "Competitor", WINNING_TEAM);
+        }
+        Assert.assertEquals(teamNames(leagueId), List.of("Team 1", "Team 1 2"));
+        assertMemberCounts(leagueId, LEAGUE_TEAM_SIZE);
+
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.select(leagueName);
+        tournaments.openFights();
+        final FightPage leagueFights = new FightPage(adminClient);
+        leagueFights.generateLeagueFights();
+        Assert.assertTrue(leagueFights.getFightCount() > 0, "The league must generate fights from registered teams.");
+        leagueFights.resolveAllFightsFor(WINNING_TEAM);
+        Assert.assertNotNull(leagueFights.getWinner(), "The league must reach a final ranking.");
+
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String championshipLink = tournaments.openRegistrationQrLink(championshipName);
+        final RegistrationPage championshipRegistration = openGuest(championshipLink);
+        championshipRegistration.assertTeamSizeHint(CHAMPIONSHIP_TEAM_SIZE);
+        final int competitorCount = CHAMPIONSHIP_TEAM_COUNT * CHAMPIONSHIP_TEAM_SIZE;
+        for (int index = 0; index < competitorCount; index++) {
+            championshipRegistration.open(championshipLink);
+            championshipRegistration.registerWithExistingClub("Champion" + identifier + index, "Player",
+                    "CHA" + identifier + index, club, "Competitor", WINNING_TEAM);
+        }
+        Assert.assertEquals(teamNames(championshipId).size(), CHAMPIONSHIP_TEAM_COUNT);
+        Assert.assertEquals(teamNames(championshipId).getFirst(), WINNING_TEAM);
+        assertMemberCounts(championshipId, CHAMPIONSHIP_TEAM_SIZE);
+
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.select(championshipName);
+        tournaments.openFights();
+        final FightPage championshipFights = new FightPage(adminClient);
+        championshipFights.generateChampionshipFights();
+        Assert.assertTrue(championshipFights.getFightCount() > 0,
+                "The championship must generate fights from registered teams.");
+        championshipFights.resolveChampionshipFor(WINNING_TEAM);
+        Assert.assertEquals(championshipFights.getWinner(), championshipFights.getResolvedWinningTeam(),
+                "The championship must finish with the expected winner.");
+    }
+
+    private RegistrationPage openGuest(String link) {
+        guest = ChromeDriverFactory.create(Boolean.parseBoolean(System.getProperty("selenium.headless", "true")));
+        final RegistrationPage registration = new RegistrationPage(new WebDriverClient(guest));
+        registration.open(link);
+        Assert.assertNull(((JavascriptExecutor) guest).executeScript("return localStorage.getItem('.jwt');"),
+                "A registrant must not have an authentication token.");
+        Assert.assertTrue(new WebDriverClient(guest).findAll(By.id("login")).isEmpty(),
+                "The public registration form must not redirect to login.");
+        Assert.assertNull(((JavascriptExecutor) guest).executeScript("return localStorage.getItem('.jwt');"),
+                "Registration must work without creating a JWT session.");
+        return registration;
+    }
+
+    private int tournamentId(String name) {
+        for (Map<String, Object> tournament : list(adminGet("/tournaments"))) {
+            if (name.equals(tournament.get("name"))) {
+                return number(tournament, "id");
+            }
+        }
+        throw new AssertionError("No persisted tournament named " + name);
+    }
+
+    private int participantCount(String name) {
+        return (int) list(adminGet("/participants")).stream()
+                .filter(participant -> name.equals(participant.get("name")))
+                .count();
+    }
+
+    private boolean clubExists(String name) {
+        return list(adminGet("/clubs")).stream().anyMatch(item -> name.equals(item.get("name")));
+    }
+
+    private List<String> roleTypes(int tournamentId, String participantName) {
+        return list(adminGet("/roles/tournaments/" + tournamentId)).stream()
+                .filter(role -> participantName.equals(participantName(role)))
+                .map(role -> String.valueOf(role.get("roleType")))
+                .sorted()
+                .toList();
+    }
+
+    private Object participantName(Map<String, Object> role) {
+        final Object participant = role.get("participant");
+        return participant instanceof Map<?, ?> data ? data.get("name") : null;
+    }
+
+    private int teamSize(int tournamentId) {
+        return number(list(adminGet("/tournaments")).stream()
+                .filter(tournament -> number(tournament, "id") == tournamentId)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Unknown tournament " + tournamentId)), "teamSize");
+    }
+
+    private List<String> teamNames(int tournamentId) {
+        return list(adminGet("/teams/tournaments/" + tournamentId)).stream()
+                .map(team -> String.valueOf(team.get("name")))
+                .sorted(Comparator.naturalOrder())
+                .toList();
+    }
+
+    private void assertMemberCounts(int tournamentId, int expectedSize) {
+        for (Map<String, Object> team : list(adminGet("/teams/tournaments/" + tournamentId))) {
+            @SuppressWarnings("unchecked")
+            final List<Object> members = (List<Object>) team.get("members");
+            Assert.assertEquals(members == null ? 0 : members.size(), expectedSize,
+                    "Every generated team must respect the configured team size: " + team.get("name"));
+        }
+    }
+
+    private Object adminGet(String path) {
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> response = (Map<String, Object>) ((JavascriptExecutor) administrator)
+                .executeAsyncScript("""
+                    const [path, done] = arguments;
+                    const config = window.__config || __config;
+                    fetch(config.backendUrl + path, {headers: {
+                      Authorization: 'Bearer ' + localStorage.getItem('.jwt')
+                    }})
+                    .then(async r => {const text = await r.text(); let data; try {data=JSON.parse(text)} catch {data=text}; done({status:r.status,body:data});})
+                    .catch(e => done({status:0,body:String(e)}));
+                    """, path);
+        Assert.assertEquals(number(response, "status"), 200, "GET " + path + " failed: " + response.get("body"));
+        return response.get("body");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> list(Object value) {
+        return (List<Map<String, Object>>) value;
+    }
+
+    private static int number(Map<String, Object> value, String field) {
+        return ((Number) value.get(field)).intValue();
+    }
+}
