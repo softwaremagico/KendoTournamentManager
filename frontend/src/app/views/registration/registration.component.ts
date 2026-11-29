@@ -27,10 +27,12 @@ export class RegistrationComponent implements OnInit {
 
   clubMode: 'existing' | 'new' = 'existing';
   selectedClubId: number | undefined;
+  selectedRole: RoleType | undefined = RoleType.COMPETITOR;
   clubOptions: { value: string; label: string }[] = [];
+  roleOptions: { value: string; label: string }[] = [];
   teamOptions: { value: string; label: string }[] = [];
   request: RegistrationRequest = {
-    idCard: '', name: '', lastname: '', roles: []
+    idCard: '', name: '', lastname: '', roles: [RoleType.COMPETITOR]
   };
 
   constructor(private readonly activatedRoute: ActivatedRoute, private readonly registrationService: RegistrationService,
@@ -57,6 +59,7 @@ export class RegistrationComponent implements OnInit {
       if (configuration) {
         this.configuration = configuration;
         this.updateClubOptions();
+        this.updateRoleOptions();
       } else {
         this.errorMessage = 'registrationError';
       }
@@ -76,6 +79,13 @@ export class RegistrationComponent implements OnInit {
       }))
     ];
     this.updateTeamOptions();
+  }
+
+  private updateRoleOptions(): void {
+    this.roleOptions = (this.configuration?.availableRoles ?? []).map(role => ({
+      value: role,
+      label: this.translate(this.roleKey(role))
+    }));
   }
 
   onClubChange(value: string): void {
@@ -101,25 +111,27 @@ export class RegistrationComponent implements OnInit {
     return role.toLowerCase();
   }
 
-  isRoleSelected(role: RoleType): boolean {
-    return this.request.roles.includes(role);
-  }
-
-  selectRole(role: RoleType): void {
-    if (!this.request.roles.includes(role)) {
-      this.request.roles.push(role);
+  onRoleChange(value: string): void {
+    this.selectedRole = RoleType.toArray().find(role => role === value);
+    this.request.roles = this.selectedRole ? [this.selectedRole] : [];
+    if (this.selectedRole !== RoleType.COMPETITOR) {
+      this.request.teamPreference = undefined;
     }
   }
 
-  deselectRole(role: RoleType): void {
-    this.request.roles = this.request.roles.filter(selected => selected !== role);
+  isRoleSelected(role: RoleType): boolean {
+    return this.selectedRole === role;
+  }
+
+  isTeamSelectionVisible(): boolean {
+    return !!this.configuration?.teamSelectionEnabled && this.selectedRole === RoleType.COMPETITOR;
   }
 
   isValid(): boolean {
     const hasClub: boolean = this.clubMode === 'existing' ? this.selectedClubId !== undefined
       : !!(this.request.newClubName?.trim() && this.request.newClubCity?.trim() && this.request.newClubCountry?.trim());
     return !!(this.request.name?.trim() && this.request.lastname?.trim() && this.request.idCard?.trim()
-      && this.request.roles.length > 0 && hasClub);
+      && this.selectedRole && hasClub);
   }
 
   submit(): void {
@@ -132,12 +144,12 @@ export class RegistrationComponent implements OnInit {
       idCard: this.request.idCard.trim(),
       name: this.request.name.trim(),
       lastname: this.request.lastname.trim(),
-      roles: [...this.request.roles],
+      roles: [this.selectedRole as RoleType],
       clubId: this.clubMode === 'existing' ? this.selectedClubId : undefined,
       newClubName: this.clubMode === 'new' ? this.request.newClubName?.trim() : undefined,
       newClubCity: this.clubMode === 'new' ? this.request.newClubCity?.trim() : undefined,
       newClubCountry: this.clubMode === 'new' ? this.request.newClubCountry?.trim() : undefined,
-      teamPreference: this.configuration?.teamSelectionEnabled ? this.request.teamPreference?.trim() : undefined
+      teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined
     };
     this.registrationService.register(this.invitation, request).subscribe(response => {
       this.submitting = false;

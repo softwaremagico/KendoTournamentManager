@@ -28,10 +28,6 @@
   }
 }
 
-.registration-tournament {
-  font-weight: 600;
-}
-
 .registration-fieldset {
   border: 1px solid var(--border-color);
   border-radius: 0.25rem;
@@ -42,7 +38,6 @@
   padding: 1rem 0.75rem;
 }
 
-.registration-checkbox-list,
 .registration-radio-list {
   display: flex;
   flex-direction: column;
