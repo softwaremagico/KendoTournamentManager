@@ -1,6 +1,7 @@
 import {ActivatedRoute} from '@angular/router';
 import {TranslocoService} from '@jsverse/transloco';
-import {of, Subject} from 'rxjs';
+import {of, Subject, throwError} from 'rxjs';
+import {HttpErrorResponse} from '@angular/common/http';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
 import {RegistrationConfiguration, RegistrationRequest, RegistrationResponse} from '../../services/models/registration.model';
@@ -156,6 +157,21 @@ describe('RegistrationComponent', () => {
     expect(request.newClubName).toBeUndefined();
     expect((request as unknown as {password?: string}).password).toBeUndefined();
     expect(component.registered?.name).toBe('Aki');
+  });
+
+  it('reports that the requested team has filled up during submission', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+    registrationService.register.and.returnValue(throwError(() => new HttpErrorResponse({
+      status: 409, error: {code: 'registration_team_full'}
+    })));
+
+    component.submit();
+
+    expect(component.errorMessage).toBe('registrationSelectedTeamFull');
+    expect(component.submitting).toBeFalse();
   });
 
   it('submits a new club with trimmed fields', () => {

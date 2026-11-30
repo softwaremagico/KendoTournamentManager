@@ -14,6 +14,7 @@ import {UserListComponent} from "../../basic/user-list/user-list.component";
 import {RbacService} from "../../../services/rbac/rbac.service";
 import {TournamentListComponent} from "../../../views/tournament-list/tournament-list.component";
 import {TenantListComponent} from "../../../views/tenant-list/tenant-list.component";
+import {RegistrationReviewsComponent} from '../../../views/registration-reviews/registration-reviews.component';
 import {OverlayContainer} from "@angular/cdk/overlay";
 import {DarkModeService} from "../../../services/notifications/dark-mode.service";
 import {InfoService} from "../../../services/info.service";
@@ -149,9 +150,19 @@ export class NavbarComponent implements OnInit {
         title: 'administration',
         data: {
             hidden: !this.activityService.isAllowed(RbacActivity.READ_ALL_USERS)
+              && !this.activityService.isAllowed(RbacActivity.EDIT_TOURNAMENT)
               && !this.user?.roles?.includes(UserRoles.SUPER_ADMIN)
         },
         children: [
+          {
+            path: Constants.PATHS.ADMINISTRATION.REGISTRATION_REVIEWS,
+            component: RegistrationReviewsComponent,
+            canActivate: [AuthGuardService],
+            title: 'registrationReviews',
+            data: {
+              hidden: !this.activityService.isAllowed(RbacActivity.EDIT_TOURNAMENT)
+            }
+          },
           {
             path: Constants.PATHS.ADMINISTRATION.USERS,
             component: UserListComponent,

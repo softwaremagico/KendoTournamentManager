@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
+import {HttpErrorResponse} from '@angular/common/http';
 import {TranslocoService} from '@jsverse/transloco';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
@@ -149,12 +150,19 @@ export class RegistrationComponent implements OnInit {
       newClubCountry: this.clubMode === 'new' ? this.request.newClubCountry?.trim() : undefined,
       teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined
     };
-    this.registrationService.register(this.invitation, request).subscribe(response => {
-      this.submitting = false;
-      if (response) {
-        this.registered = response;
-      } else {
-        this.errorMessage = 'registrationSubmitError';
+    this.registrationService.register(this.invitation, request).subscribe({
+      next: response => {
+        this.submitting = false;
+        if (response) {
+          this.registered = response;
+        } else {
+          this.errorMessage = 'registrationSubmitError';
+        }
+      },
+      error: error => {
+        this.submitting = false;
+        this.errorMessage = error instanceof HttpErrorResponse && error.status === 409
+          && error.error?.code === 'registration_team_full' ? 'registrationSelectedTeamFull' : 'registrationSubmitError';
       }
     });
   }

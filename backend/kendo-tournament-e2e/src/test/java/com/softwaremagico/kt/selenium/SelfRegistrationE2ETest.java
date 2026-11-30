@@ -26,6 +26,7 @@ import com.softwaremagico.kt.selenium.pages.FightPage;
 import com.softwaremagico.kt.selenium.pages.LoginPage;
 import com.softwaremagico.kt.selenium.pages.RegistrationPage;
 import com.softwaremagico.kt.selenium.pages.TournamentPage;
+import com.softwaremagico.kt.selenium.components.Table;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -106,11 +107,14 @@ public class SelfRegistrationE2ETest {
         registration.registerWithExistingClub("Repeated" + identifier, "Player", "SEL-A" + identifier,
                 club, "Competitor", WINNING_TEAM);
         Assert.assertTrue(registration.successMessage().contains("Repeated" + identifier));
+        Assert.assertEquals(participantCount("Repeated" + identifier), 0, "Pending requests must not create participants.");
+        decideReview(tournamentId, "Repeated" + identifier, "approve");
         Assert.assertEquals(participantCount("Repeated" + identifier), 1);
 
         registration.open(link);
         registration.registerWithExistingClub("Repeated" + identifier, "Player", "SEL-A" + identifier,
                 club, "Competitor", WINNING_TEAM);
+        decideReview(tournamentId, "Repeated" + identifier, "approve");
         Assert.assertEquals(participantCount("Repeated" + identifier), 1,
                 "A second registration with the same ID card must reuse the participant.");
         Assert.assertEquals(roleTypes(tournamentId, "Repeated" + identifier), List.of(COMPETITOR));
@@ -119,22 +123,27 @@ public class SelfRegistrationE2ETest {
         registration.open(link);
         registration.registerWithNewClub("New Club Player" + identifier, "Player", "SEL-B" + identifier,
                 newClub, "Valencia", "Spain", "Competitor", WINNING_TEAM);
+        Assert.assertFalse(clubExists(newClub), "A pending request must not create its proposed club.");
+        decideReview(tournamentId, "New Club Player" + identifier, "approve");
         Assert.assertTrue(clubExists(newClub), "A new club entered in the public form must be persisted.");
 
         registration.open(link);
         registration.registerWithExistingClub("Changing Role" + identifier, "Player", "SEL-C" + identifier,
                 club, "Referee", null);
+        decideReview(tournamentId, "Changing Role" + identifier, "approve");
         Assert.assertEquals(roleTypes(tournamentId, "Changing Role" + identifier), List.of(REFEREE));
         registration.open(link);
         registration.registerWithExistingClub("Changing Role" + identifier, "Player", "SEL-C" + identifier,
-                club, "Competitor", WINNING_TEAM);
+                club, "Competitor", "Team 2");
+        decideReview(tournamentId, "Changing Role" + identifier, "approve");
         Assert.assertEquals(roleTypes(tournamentId, "Changing Role" + identifier), List.of(COMPETITOR),
                 "The last public role chosen by the participant must prevail.");
 
         registration.open(link);
         registration.registerWithExistingClub("Fourth" + identifier, "Player", "SEL-D" + identifier,
-                club, "Competitor", WINNING_TEAM);
-        Assert.assertEquals(teamNames(tournamentId), List.of("Team 1", "Team 1 2"));
+                club, "Competitor", "Team 2");
+        decideReview(tournamentId, "Fourth" + identifier, "approve");
+        Assert.assertEquals(teamNames(tournamentId), List.of("Team 1", "Team 2"));
         assertMemberCounts(tournamentId, LEAGUE_TEAM_SIZE);
 
         final String renewedLink = tournaments.renewRegistrationQrLink(tournamentName);
@@ -147,6 +156,75 @@ public class SelfRegistrationE2ETest {
         Assert.assertEquals(teamSize(tournamentId), LEAGUE_TEAM_SIZE);
         renewedRegistration.assertInvitationAccepted();
         renewedRegistration.assertTeamSizeHint(LEAGUE_TEAM_SIZE);
+    }
+
+    @Test
+    public void organizerCanRejectARequestAndInspectHistory() {
+        final String tournamentName = "Self Registration Review " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        final int tournamentId = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.openRegistrationQrLink(tournamentName);
+        final RegistrationPage registration = openGuest(link);
+        final String name = "Rejected" + identifier;
+        registration.registerWithExistingClub(name, "Player", "REJ" + identifier, club, "Competitor", "Reject Team");
+
+        adminClient.open(AdvancedBrowserTest.URL + "/#/administration/registration-reviews");
+        final Table table = new Table(adminClient, "registration-reviews-table");
+        table.waitUntilContainsText(name);
+        table.selectRowContaining(name);
+        adminClient.waitUntilClickable(By.id("registration-review-reject")).click();
+        adminClient.newWait().until(driver -> !table.containsText(name));
+        Assert.assertEquals(participantCount(name), 0, "Rejecting a request must not create a participant.");
+        Assert.assertTrue(teamNames(tournamentId).isEmpty(), "Rejecting a request must not create a team.");
+
+        new org.openqa.selenium.support.ui.Select(adminClient.findVisible(By.id("registration-review-status")))
+                .selectByValue("REJECTED");
+        table.waitUntilContainsText(name);
+        Assert.assertFalse(adminClient.findVisible(By.id("registration-review-reject")).isEnabled());
+    }
+
+    @Test
+    public void concurrentRequestsCannotReserveTheLastTeamPlaceTwice() {
+        final String tournamentName = "Self Registration Race " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.openRegistrationQrLink(tournamentName);
+        final RegistrationPage registration = openGuest(link);
+        registration.registerWithExistingClub("First" + identifier, "Player", "RACE-A" + identifier,
+                club, "Competitor", "Race Team");
+
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> result = (Map<String, Object>) ((JavascriptExecutor) guest).executeAsyncScript("""
+                const [link, clubName, suffix, done] = arguments;
+                const config = window.__config || __config;
+                const token = new URLSearchParams(new URL(link).hash.split('?')[1]).get('invitation');
+                const url = config.backendUrl + '/registration/public/';
+                const suffixQuery = '?invitation=' + encodeURIComponent(token);
+                fetch(url + 'configuration' + suffixQuery)
+                  .then(r => r.json()).then(async data => {
+                    const club = data.clubs.find(c => c.name === clubName);
+                    if (!club) { done({error:'Club not found'}); return; }
+                    const submit = n => fetch(url + 'register' + suffixQuery, {
+                      method:'POST', headers:{'Content-Type':'application/json'},
+                      body:JSON.stringify({clubId:club.id, idCard:'RACE-' + n + suffix,
+                        name:'Race' + n + suffix, lastname:'Player', roles:['COMPETITOR'], teamPreference:'Race Team'})
+                    }).then(async r => ({status:r.status, body:await r.text()}));
+                    const responses = await Promise.all([submit('B'), submit('C')]);
+                    done({responses});
+                  }).catch(e => done({error:String(e)}));
+                """, link, club, identifier);
+        Assert.assertNull(result.get("error"), "Concurrent requests failed: " + result.get("error"));
+        @SuppressWarnings("unchecked")
+        final List<Map<String, Object>> responses = (List<Map<String, Object>>) result.get("responses");
+        Assert.assertEquals(responses.stream().map(response -> number(response, "status")).sorted().toList(),
+                List.of(200, 409), "Exactly one applicant must receive the last place: " + responses);
+        Assert.assertTrue(responses.stream().filter(response -> number(response, "status") == 409)
+                .allMatch(response -> String.valueOf(response.get("body")).contains("registration_team_full")));
     }
 
     @Test
@@ -196,9 +274,10 @@ public class SelfRegistrationE2ETest {
         for (int index = 0; index < LEAGUE_TEAM_SIZE * 2; index++) {
             leagueRegistration.open(leagueLink);
             leagueRegistration.registerWithExistingClub("League" + identifier + index, "Player",
-                    "LGA" + identifier + index, club, "Competitor", WINNING_TEAM);
+                    "LGA" + identifier + index, club, "Competitor", "Team " + (1 + index / LEAGUE_TEAM_SIZE));
+            decideReview(leagueId, "League" + identifier + index, "approve");
         }
-        Assert.assertEquals(teamNames(leagueId), List.of("Team 1", "Team 1 2"));
+        Assert.assertEquals(teamNames(leagueId), List.of("Team 1", "Team 2"));
         assertMemberCounts(leagueId, LEAGUE_TEAM_SIZE);
 
         tournaments.open(AdvancedBrowserTest.URL);
@@ -218,7 +297,8 @@ public class SelfRegistrationE2ETest {
         for (int index = 0; index < competitorCount; index++) {
             championshipRegistration.open(championshipLink);
             championshipRegistration.registerWithExistingClub("Champion" + identifier + index, "Player",
-                    "CHA" + identifier + index, club, "Competitor", WINNING_TEAM);
+                    "CHA" + identifier + index, club, "Competitor", "Team " + (1 + index / CHAMPIONSHIP_TEAM_SIZE));
+            decideReview(championshipId, "Champion" + identifier + index, "approve");
         }
         Assert.assertEquals(teamNames(championshipId).size(), CHAMPIONSHIP_TEAM_COUNT);
         Assert.assertEquals(teamNames(championshipId).getFirst(), WINNING_TEAM);
@@ -262,6 +342,26 @@ public class SelfRegistrationE2ETest {
         return (int) list(adminGet("/participants")).stream()
                 .filter(participant -> name.equals(participant.get("name")))
                 .count();
+    }
+
+    private void decideReview(int tournamentId, String participantName, String decision) {
+        final Map<String, Object> review = list(adminGet("/registration-reviews?status=PENDING")).stream()
+                .filter(item -> number(item, "tournamentId") == tournamentId)
+                .filter(item -> participantName.equals(item.get("participantName")))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No pending request for " + participantName));
+        final String path = "/registration-reviews/" + number(review, "id") + "/" + decision;
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> response = (Map<String, Object>) ((JavascriptExecutor) administrator)
+                .executeAsyncScript("""
+                    const [path, done] = arguments;
+                    const config = window.__config || __config;
+                    fetch(config.backendUrl + path, {method:'POST', headers: {
+                      Authorization: 'Bearer ' + localStorage.getItem('.jwt')
+                    }}).then(async r => done({status:r.status,body:await r.text()}))
+                      .catch(e => done({status:0,body:String(e)}));
+                    """, path);
+        Assert.assertEquals(number(response, "status"), 200, "POST " + path + " failed: " + response.get("body"));
     }
 
     private boolean clubExists(String name) {
