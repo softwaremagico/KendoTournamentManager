@@ -27,6 +27,7 @@ import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
+@Test(groups = "restServicesUnit")
 public class RegistrationReviewServicesTest {
 
     @Test

@@ -36,6 +36,7 @@ import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
+@Test(groups = "registrationTeamServiceTests")
 public class RegistrationReviewQueryServiceTest {
 
     @AfterMethod(alwaysRun = true)

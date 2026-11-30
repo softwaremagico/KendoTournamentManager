@@ -23,10 +23,12 @@ package com.softwaremagico.kt.persistence.entities;
 
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import com.softwaremagico.kt.persistence.values.RoleType;
+import com.softwaremagico.kt.persistence.values.TournamentType;
 import java.time.LocalDateTime;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+@Test(groups = "entityBeans")
 public class RegistrationReviewTest {
 
     @Test
@@ -75,5 +77,30 @@ public class RegistrationReviewTest {
         Assert.expectThrows(IllegalArgumentException.class,
                 () -> review.process(RegistrationReviewStatus.REJECTED, "editor", null));
         Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.PENDING);
+    }
+
+    @Test
+    public void retainsProposedClubTeamAndRejectionDetails() {
+        final RegistrationReview review = new RegistrationReview();
+        final Tournament tournament = new Tournament("Cup", 1, 2, TournamentType.LEAGUE, "editor");
+        final Club club = new Club("Club", "Spain", "Madrid");
+        final Team team = new Team("Team A", tournament);
+        review.setTournament(tournament);
+        review.setClub(club);
+        review.setReservedTeam(team);
+        review.setNewClubName("New Club");
+        review.setNewClubCity("Madrid");
+        review.setNewClubCountry("Spain");
+        Assert.assertSame(review.getTournament(), tournament);
+        Assert.assertSame(review.getClub(), club);
+        Assert.assertSame(review.getReservedTeam(), team);
+        Assert.assertEquals(review.getNewClubName(), "New Club");
+        Assert.assertEquals(review.getNewClubCity(), "Madrid");
+        Assert.assertEquals(review.getNewClubCountry(), "Spain");
+        final LocalDateTime timestamp = LocalDateTime.of(2026, 11, 30, 12, 0);
+        review.process(RegistrationReviewStatus.REJECTED, "editor", timestamp);
+        Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.REJECTED);
+        Assert.assertEquals(review.getProcessedBy(), "editor");
+        Assert.assertEquals(review.getProcessedAt(), timestamp);
     }
 }

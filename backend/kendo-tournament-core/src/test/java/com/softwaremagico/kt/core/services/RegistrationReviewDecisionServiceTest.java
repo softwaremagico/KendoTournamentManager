@@ -24,6 +24,7 @@ package com.softwaremagico.kt.core.services;
 import com.softwaremagico.kt.core.controller.RegistrationController;
 import com.softwaremagico.kt.core.controller.models.RegistrationRequestDTO;
 import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
 import com.softwaremagico.kt.core.providers.TeamProvider;
 import com.softwaremagico.kt.persistence.entities.Club;
 import com.softwaremagico.kt.persistence.entities.RegistrationReview;
@@ -45,6 +46,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+@Test(groups = "registrationTeamServiceTests")
 public class RegistrationReviewDecisionServiceTest {
     private RegistrationReviewRepository reviews;
     private TournamentRepository tournaments;
@@ -131,5 +133,53 @@ public class RegistrationReviewDecisionServiceTest {
         final ArgumentCaptor<RegistrationRequestDTO> request = ArgumentCaptor.forClass(RegistrationRequestDTO.class);
         Mockito.verify(registrations).registerApproved(Mockito.eq(7), request.capture(), Mockito.eq("editor"));
         Assert.assertEquals(request.getValue().getTeamPreference(), "Team 2");
+    }
+
+    @Test
+    public void approvalFailsIfTournamentWasLocked() {
+        tournament.setLocked(true);
+        Assert.expectThrows(ValidateBadRequestException.class,
+                () -> service.decide(5, RegistrationReviewStatus.APPROVED, "editor"));
+        Mockito.verifyNoInteractions(registrations);
+        Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.PENDING);
+    }
+
+    @Test
+    public void approvalFailsIfRequestedTeamHasBecomeFull() {
+        final Team team = new Team("Team A", tournament);
+        team.addMember(new Participant());
+        team.addMember(new Participant());
+        Mockito.when(teams.getAll(tournament)).thenReturn(List.of(team));
+        Assert.expectThrows(RegistrationTeamFullException.class,
+                () -> service.decide(5, RegistrationReviewStatus.APPROVED, "editor"));
+        Mockito.verifyNoInteractions(registrations);
+        Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.PENDING);
+    }
+
+    @Test
+    public void automaticAssignmentUsesTeamWithSpaceAfterReservations() {
+        review.setTeamPreference(null);
+        final Team team = new Team("Existing Team", tournament);
+        Mockito.when(teams.getAll(tournament)).thenReturn(List.of(team));
+        Mockito.when(reviews.findByTenantIdAndTournamentAndStatus(1, tournament, RegistrationReviewStatus.PENDING))
+                .thenReturn(List.of(review));
+
+        service.decide(5, RegistrationReviewStatus.APPROVED, "editor");
+
+        final ArgumentCaptor<RegistrationRequestDTO> request = ArgumentCaptor.forClass(RegistrationRequestDTO.class);
+        Mockito.verify(registrations).registerApproved(Mockito.eq(7), request.capture(), Mockito.eq("editor"));
+        Assert.assertEquals(request.getValue().getTeamPreference(), "Existing Team");
+    }
+
+    @Test
+    public void missingTournamentOrRequestCannotBeProcessed() {
+        Mockito.when(tournaments.findForRegistrationUpdate(7, 1)).thenReturn(Optional.empty());
+        Assert.expectThrows(ValidateBadRequestException.class,
+                () -> service.decide(5, RegistrationReviewStatus.REJECTED, "editor"));
+        Mockito.when(tournaments.findForRegistrationUpdate(7, 1)).thenReturn(Optional.of(tournament));
+        Mockito.when(reviews.findForUpdate(5, 1)).thenReturn(Optional.empty());
+        Assert.expectThrows(ValidateBadRequestException.class,
+                () -> service.decide(5, RegistrationReviewStatus.REJECTED, "editor"));
+        Mockito.verifyNoInteractions(registrations);
     }
 }

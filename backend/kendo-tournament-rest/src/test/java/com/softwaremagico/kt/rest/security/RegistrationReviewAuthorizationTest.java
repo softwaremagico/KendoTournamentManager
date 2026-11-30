@@ -35,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Test(groups = "restServicesUnit")
 public class RegistrationReviewAuthorizationTest extends AbstractTestNGSpringContextTests {
     @Autowired
     private MockMvc mvc;

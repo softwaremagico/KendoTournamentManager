@@ -27,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+@Test(groups = "restServicesUnit")
 public class RegistrationExceptionAdviceTest {
     @Test
     public void returnsConflictWithStableCodeForAFullTeam() {
