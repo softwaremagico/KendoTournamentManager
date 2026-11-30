@@ -25,6 +25,7 @@ import com.softwaremagico.kt.core.controller.models.LogDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -76,6 +77,13 @@ public class FrontendLoggerServicesTest {
     @Test
     public void error_withMessageContainingControlCharacters_expectSanitizedNoException() {
         services.error(logWithMessage("Error\nwith\rcontrol\tchars"), mockRequest);
+    }
+
+    @Test
+    public void sanitize_withLongMessage_expectTruncatedMessage() {
+        final String sanitized = FrontendLoggerServices.sanitize("a".repeat(LogDTO.MAX_MESSAGE_LENGTH + 100));
+
+        Assert.assertEquals(sanitized.length(), LogDTO.MAX_MESSAGE_LENGTH);
     }
 }
 

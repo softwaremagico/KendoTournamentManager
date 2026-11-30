@@ -115,6 +115,7 @@
             <class name="com.softwaremagico.kt.rest.services.CachingServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FileServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FrontendLoggerServicesTest"/>
+            <class name="com.softwaremagico.kt.rest.security.FrontendLoggerAuthorizationTest"/>
             <class name="com.softwaremagico.kt.rest.services.OpenApiServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.RoleServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.CsvServicesUnitTest"/>

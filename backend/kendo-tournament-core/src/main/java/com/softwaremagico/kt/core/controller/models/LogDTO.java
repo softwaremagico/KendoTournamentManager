@@ -22,10 +22,14 @@ package com.softwaremagico.kt.core.controller.models;
  */
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class LogDTO {
 
+    public static final int MAX_MESSAGE_LENGTH = 1024;
+
     @NotNull
+    @Size(max = MAX_MESSAGE_LENGTH)
     private String message;
 
     public String getMessage() {
