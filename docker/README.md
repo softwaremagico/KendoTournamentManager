@@ -149,6 +149,7 @@ All runtime settings live in the `.env` file. The table below describes every va
 | `jwt_secret` | *(required)* | JWT signing secret. Generate with `openssl rand -hex 32`. There is no default; startup fails if it is empty |
 | `jwt_expiration` | `1200000` | Standard user token lifetime in milliseconds (default: 20 min) |
 | `jwt_guest_expiration` | `3600000` | Guest user token lifetime in milliseconds (default: 1 h) |
+| `JWT_REGISTRATION_EXPIRATION` | `2592000000` | Lifetime of newly issued public self-registration links and QR codes in milliseconds (default: 30 days). Recreate the backend container after changing it |
 | `jwt_ip_check` | `false` | Bind token validation to the verified remote address. Enabling it invalidates tokens issued with a different IP source |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Forwarded-header handling. Use `framework` only when the proxy overwrites `X-Forwarded-*`; changing it invalidates active tokens when `jwt_ip_check=true` |
 | `enable_guest_user` | `false` | Allow unauthenticated read-only access via QR codes |
