@@ -61,12 +61,17 @@ export class RegistrationReviewsComponent implements OnInit {
           REJECTED: 'registrationReviewRejected'
         }[review.status]),
         clubKind: this.transloco.translate(review.proposedClub ? 'registrationReviewProposed' : 'registrationReviewExisting'),
-        teamKind: review.teamPreference
-          ? this.transloco.translate(review.existingTeam ? 'registrationReviewExisting' : 'registrationReviewProposed')
-          : ''
+        teamKind: this.teamKind(review)
       })),
       error: () => this.error = 'registrationReviewLoadError'
     });
+  }
+
+  private teamKind(review: RegistrationReview): string {
+    if (!review.teamPreference) {
+      return '';
+    }
+    return this.transloco.translate(review.existingTeam ? 'registrationReviewExisting' : 'registrationReviewProposed');
   }
 
   decide(review: RegistrationReview, decision: 'approve' | 'reject'): void {
