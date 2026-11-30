@@ -2,8 +2,8 @@
 -- Manual migration for credential-free self-registration.
 -- Run after taking a verified backup, before starting 3.8.0 with
 -- spring.kendo.datasource.jpa.hibernate.ddl-auto=update.
--- MySQL 8.0+ (window functions). The script is idempotent and can be rerun
--- after a partially applied migration.
+-- MySQL 8.0+ (window functions; verified on 8.0.46 and 9.7.4). The script is
+-- idempotent and can be rerun after a partially applied migration.
 
 -- 1. Revocable invitation version. Existing tournaments keep version 1, so
 --    links generated after the upgrade remain valid until explicitly renewed.
