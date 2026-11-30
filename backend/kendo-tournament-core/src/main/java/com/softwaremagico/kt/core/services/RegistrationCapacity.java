@@ -39,7 +39,7 @@ public final class RegistrationCapacity {
         if (teamSize < 0 || confirmedMembers < 0 || pendingReservations < 0) {
             throw new IllegalArgumentException("Team capacity and occupancy must not be negative.");
         }
-        final long remaining = (long) teamSize - confirmedMembers - pendingReservations;
+        final long remaining = teamSize - confirmedMembers - pendingReservations;
         return remaining > 0 ? (int) remaining : 0;
     }
 

@@ -152,6 +152,9 @@ public class RegistrationController {
     }
 
     private boolean isTeamSelectionEnabled(Tournament tournament) {
+        if (tournament == null) {
+            return false;
+        }
         final Integer teamSize = tournament.getTeamSize();
         return teamSize != null && teamSize > 1;
     }
