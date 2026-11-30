@@ -126,13 +126,16 @@ script, then start 3.8.0 with `spring.kendo.datasource.jpa.hibernate.ddl-auto=up
 | Database | Script |
 |----------|--------|
 | PostgreSQL 14+ | [`migrations/3.8.0-self-registration-postgresql.sql`](migrations/3.8.0-self-registration-postgresql.sql) |
-| MySQL 8.0.29+ | [`migrations/3.8.0-self-registration-mysql.sql`](migrations/3.8.0-self-registration-mysql.sql) |
+| MySQL 8.0+ | [`migrations/3.8.0-self-registration-mysql.sql`](migrations/3.8.0-self-registration-mysql.sql) |
 
 The scripts add the revocable invitation version, the public-registration role
 metadata, and a uniqueness constraint for participants/roles. They remove
-historical duplicate role rows before adding the constraint. MySQL DDL commits
-implicitly, so restore the verified backup rather than rerunning a partially
-applied script.
+historical duplicate role rows before adding the constraint. The MySQL script
+uses guarded statements and is safe to rerun after a partial failure; still
+keep the verified backup until the upgraded application has been checked. The
+repetition and partial-application cases can be verified with
+[`tests/test-mysql-self-registration.sh`](migrations/tests/test-mysql-self-registration.sh)
+when Docker is available.
 
 For details on generating invitations and on the participant form, see the
 wiki page [Tournament self-registration](https://github.com/softwaremagico/KendoTournamentManager/wiki/Tournament-Self-Registration).
