@@ -32,14 +32,16 @@ import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
 import com.softwaremagico.kt.rest.exceptions.BadRequestException;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -47,11 +49,14 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code /registration/public/**}, already covered by the security whitelist.
  * The signed invitation is the only authority: it carries the tenant and the
  * tournament, and its version is checked against the stored one so renewed
- * links stop working immediately.
+ * links stop working immediately. It is supplied in a header, never in the API
+ * URL, and responses are marked {@code no-store}.
  */
 @RestController
 @RequestMapping("/registration")
 public class RegistrationPublicService {
+
+    public static final String INVITATION_HEADER = "X-Registration-Invitation";
 
     private static final String CREATED_BY = "public-registration";
 
@@ -72,7 +77,9 @@ public class RegistrationPublicService {
 
     @Operation(summary = "Gets the minimal configuration needed by the public registration form.")
     @GetMapping(value = "/public/configuration", produces = MediaType.APPLICATION_JSON_VALUE)
-    public RegistrationConfigurationDTO getConfiguration(@RequestParam(name = "invitation") String invitation) {
+    public RegistrationConfigurationDTO getConfiguration(
+            @RequestHeader(name = INVITATION_HEADER) String invitation, HttpServletResponse response) {
+        noStore(response);
         try {
             final RegistrationInvitation decoded = validate(invitation);
             return registrationController.getConfiguration(decoded.tournamentId());
@@ -84,14 +91,22 @@ public class RegistrationPublicService {
     @Operation(summary = "Registers a participant in a tournament using a signed invitation.")
     @PostMapping(value = "/public/register", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public RegistrationResponseDTO register(@RequestParam(name = "invitation") String invitation,
-                                            @Valid @RequestBody RegistrationRequestDTO request) {
+    public RegistrationResponseDTO register(@RequestHeader(name = INVITATION_HEADER) String invitation,
+                                            @Valid @RequestBody RegistrationRequestDTO request,
+                                            HttpServletResponse response) {
+        noStore(response);
         try {
             final RegistrationInvitation decoded = validate(invitation);
             return registrationController.register(decoded.tournamentId(), request, CREATED_BY);
         } finally {
             TenantContext.clear();
         }
+    }
+
+    private void noStore(HttpServletResponse response) {
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, max-age=0");
+        response.setHeader(HttpHeaders.PRAGMA, "no-cache");
+        response.setHeader(HttpHeaders.EXPIRES, "0");
     }
 
     private RegistrationInvitation validate(String invitation) {

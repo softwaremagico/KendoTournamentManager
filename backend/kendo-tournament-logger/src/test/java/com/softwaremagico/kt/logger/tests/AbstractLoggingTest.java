@@ -127,6 +127,36 @@ public class AbstractLoggingTest {
         assertEquals(appender.list.get(0).getFormattedMessage(), "line:_a_b");
     }
 
+    @Test(groups = "abstractLoggingTests")
+    public void shouldRedactJwtAndNamedSecrets() {
+        final String jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+
+        final String redacted = logging.callSanitize("Bearer " + jwt + ", invitation=jwt.invitation");
+
+        assertFalse(redacted.contains("eyJ"));
+        assertFalse(redacted.contains("jwt.invitation"));
+        assertTrue(redacted.contains("[REDACTED]"));
+    }
+
+    @Test(groups = "abstractLoggingTests")
+    public void shouldRedactInvitationHeaderFromDebugLogs() {
+        final ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(ExposedLogging.class);
+        final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            logging.callLogTemplate("headers {}", "X-Registration-Invitation=eyJhbGciOiJIUzI1NiJ9.header.signature");
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+
+        assertEquals(appender.list.size(), 1);
+        assertFalse(appender.list.get(0).getFormattedMessage().contains("eyJ"));
+        assertTrue(appender.list.get(0).getFormattedMessage().contains("[REDACTED]"));
+    }
+
     private static final class ExposedLogging extends AbstractLogging {
         public String callLogMessage(JoinPoint joinPoint, Object... args) {
             return logMessage(joinPoint, args);
@@ -146,6 +176,10 @@ public class AbstractLoggingTest {
 
         public void callLogTemplate(String messageTemplate, Object... arguments) {
             log(messageTemplate, arguments);
+        }
+
+        public String callSanitize(String value) {
+            return sanitize(value);
         }
     }
 
