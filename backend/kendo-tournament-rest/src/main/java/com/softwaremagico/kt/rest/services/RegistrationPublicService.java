@@ -30,6 +30,7 @@ import com.softwaremagico.kt.core.security.RegistrationTicketProvider;
 import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
+import com.softwaremagico.kt.core.services.RegistrationReviewSubmissionService;
 import com.softwaremagico.kt.rest.exceptions.BadRequestException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -53,21 +54,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/registration")
 public class RegistrationPublicService {
 
-    private static final String CREATED_BY = "public-registration";
-
     private final RegistrationTicketProvider registrationTicketProvider;
 
     private final TournamentProvider tournamentProvider;
 
     private final RegistrationController registrationController;
 
+    private final RegistrationReviewSubmissionService submissions;
+
     @Autowired
     public RegistrationPublicService(RegistrationTicketProvider registrationTicketProvider,
                                      TournamentProvider tournamentProvider,
-                                     RegistrationController registrationController) {
+                                     RegistrationController registrationController,
+                                     RegistrationReviewSubmissionService submissions) {
         this.registrationTicketProvider = registrationTicketProvider;
         this.tournamentProvider = tournamentProvider;
         this.registrationController = registrationController;
+        this.submissions = submissions;
     }
 
     @Operation(summary = "Gets the minimal configuration needed by the public registration form.")
@@ -88,7 +91,14 @@ public class RegistrationPublicService {
                                             @Valid @RequestBody RegistrationRequestDTO request) {
         try {
             final RegistrationInvitation decoded = validate(invitation);
-            return registrationController.register(decoded.tournamentId(), request, CREATED_BY);
+            submissions.submit(decoded.tournamentId(), request);
+            // Do not reveal whether the ID belongs to an existing participant.
+            final RegistrationResponseDTO response = new RegistrationResponseDTO();
+            response.setName(request.getName().trim());
+            response.setLastname(request.getLastname().trim());
+            response.setRoles(request.getRoles());
+            response.setPendingReview(true);
+            return response;
         } finally {
             TenantContext.clear();
         }

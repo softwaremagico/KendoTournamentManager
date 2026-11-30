@@ -22,8 +22,10 @@ package com.softwaremagico.kt.persistence.repositories;
  */
 
 import com.softwaremagico.kt.persistence.entities.Tournament;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,6 +47,11 @@ public interface TournamentRepository extends JpaRepository<Tournament, Integer>
     List<Tournament> findByLocked(boolean locked);
 
     Optional<Tournament> findByName(String name);
+
+    /** Serializes capacity changes for a tournament across application instances. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Tournament t WHERE t.id = :id AND t.tenantId = :tenantId")
+    Optional<Tournament> findForRegistrationUpdate(@Param("id") Integer id, @Param("tenantId") Integer tenantId);
 
     @Modifying
     @Query("DELETE FROM Tournament t WHERE t.tenantId = :tenantId")

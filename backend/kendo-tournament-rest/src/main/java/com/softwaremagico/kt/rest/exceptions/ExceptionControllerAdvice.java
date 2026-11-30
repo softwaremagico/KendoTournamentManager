@@ -29,6 +29,8 @@ import com.softwaremagico.kt.core.exceptions.InvalidGroupException;
 import com.softwaremagico.kt.core.exceptions.LevelNotFinishedException;
 import com.softwaremagico.kt.core.exceptions.NoContentException;
 import com.softwaremagico.kt.core.exceptions.NotFoundException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
+import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.exceptions.TokenExpiredException;
 import com.softwaremagico.kt.logger.RestServerExceptionLogger;
 import org.springframework.http.HttpHeaders;
@@ -53,6 +55,17 @@ import java.util.Map;
 
 @ControllerAdvice
 public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(RegistrationTeamFullException.class)
+    public ResponseEntity<Object> registrationTeamFull(RegistrationTeamFullException ex) {
+        return new ResponseEntity<>(new ErrorResponse("The selected team is full.", "registration_team_full"),
+                HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ValidateBadRequestException.class)
+    public ResponseEntity<Object> validationError(ValidateBadRequestException ex) {
+        return errorResponse(ex, "BAD_REQUEST", HttpStatus.BAD_REQUEST);
+    }
 
     private ResponseEntity<Object> errorResponse(Exception ex, String code, HttpStatus status) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
