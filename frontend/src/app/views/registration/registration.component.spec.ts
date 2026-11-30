@@ -58,7 +58,7 @@ describe('RegistrationComponent', () => {
     ]);
   });
 
-  it('offers the existing teams of the selected club only', () => {
+  it('offers only teams with available slots in the selected club', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
       clubs: [
@@ -71,7 +71,7 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     component.onClubChange('7');
-    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team']);
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';

@@ -98,11 +98,9 @@ export class RegistrationComponent implements OnInit {
     const club = this.configuration?.clubs.find(candidate => candidate.id === this.selectedClubId);
     this.teamOptions = [
       {value: '', label: this.translate('registrationSelectTeam')},
-      ...(club?.teams ?? []).map(team => ({
+      ...(club?.teams ?? []).filter(team => team.freeSlots > 0).map(team => ({
         value: team.name,
-        label: team.freeSlots > 0
-          ? this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
-          : this.translate('registrationTeamFull', {team: team.name})
+        label: this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
       }))
     ];
   }
