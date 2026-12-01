@@ -26,6 +26,7 @@ import com.softwaremagico.kt.core.controller.models.RegistrationConfigurationDTO
 import com.softwaremagico.kt.core.controller.models.RegistrationRequestDTO;
 import com.softwaremagico.kt.core.controller.models.RegistrationResponseDTO;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
+import com.softwaremagico.kt.core.services.RegistrationReviewSubmissionService;
 import com.softwaremagico.kt.core.security.RegistrationInvitation;
 import com.softwaremagico.kt.core.security.RegistrationTicketProvider;
 import com.softwaremagico.kt.persistence.entities.TenantContext;
@@ -57,12 +58,15 @@ public class RegistrationPublicServiceTest {
     @Mock
     private HttpServletResponse response;
 
+    @Mock
+    private RegistrationReviewSubmissionService submissions;
+
     private RegistrationPublicService service;
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new RegistrationPublicService(registrationTicketProvider, tournamentProvider, registrationController);
+        service = new RegistrationPublicService(registrationTicketProvider, tournamentProvider, registrationController, submissions);
     }
 
     @Test
@@ -140,14 +144,16 @@ public class RegistrationPublicServiceTest {
     public void registerUsesTheTrustedTournamentFromTheInvitation() {
         final Tournament tournament = tournament(7, 1);
         final RegistrationRequestDTO request = new RegistrationRequestDTO();
-        final RegistrationResponseDTO expectedResponse = new RegistrationResponseDTO();
+        request.setName("Ada");
+        request.setLastname("Example");
         when(registrationTicketProvider.validateRegistrationTicket("ticket"))
                 .thenReturn(new RegistrationInvitation(7, 3, 1));
         when(tournamentProvider.get(7)).thenReturn(Optional.of(tournament));
-        when(registrationController.register(7, request, "public-registration")).thenReturn(expectedResponse);
-
-        Assert.assertSame(service.register("ticket", request, response), expectedResponse);
-        verify(registrationController).register(7, request, "public-registration");
+        final RegistrationResponseDTO acknowledgement = service.register("ticket", request, response);
+        Assert.assertTrue(acknowledgement.isPendingReview());
+        Assert.assertNull(acknowledgement.getId());
+        Assert.assertFalse(acknowledgement.isExistingParticipant());
+        verify(submissions).submit(7, request);
         Assert.assertNull(TenantContext.getTenantId());
     }
 

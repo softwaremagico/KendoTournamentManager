@@ -1,4 +1,21 @@
 {
+  "registrationReviewClubKind": "Clubtype",
+  "registrationReviewTeamKind": "Teamtype",
+  "registrationReviewProposed": "Nieuw",
+  "registrationReviewExisting": "Bestaand",
+  "registrationSelectedTeamFull": "Het geselecteerde team is vol. Kies een ander team.",
+  "registrationReviewDate": "Aanvraagdatum",
+  "registrationReviewStatus": "Status",
+  "registrationReviewProcessedBy": "Verwerkt door",
+  "registrationReviewProcessedAt": "Beslisdatum",
+  "registrationReviewPending": "In behandeling",
+  "registrationReviewApproved": "Goedgekeurd",
+  "registrationReviewRejected": "Afgewezen",
+  "registrationReviewAll": "Alle",
+  "registrationReviewApprove": "Goedkeuren",
+  "registrationReviewReject": "Afwijzen",
+  "registrationReviewLoadError": "Aanvragen konden niet worden geladen.",
+  "registrationReviewDecisionError": "De aanvraag kon niet worden verwerkt.",
   "accept": "Accepteren",
   "account": "Rekening",
   "tenantUsersAssigned": "Gebruikers zijn toegewezen.",
@@ -872,5 +889,8 @@
   "registrationPendingReview": "Uw inschrijving wacht op beoordeling door de organisatoren.",
   "registrationError": "Het inschrijvingsformulier kon niet worden geladen. De uitnodigingslink is mogelijk ongeldig of verlopen.",
   "registrationSubmitError": "De inschrijving kon niet worden voltooid. Probeer het opnieuw.",
-  "registrationInvalidInvitation": "Een geldige uitnodigingslink is vereist om in te schrijven."
+  "registrationInvalidInvitation": "Een geldige uitnodigingslink is vereist om in te schrijven.",
+  "registrationEmail": "E-mail (optioneel)",
+  "registrationPhone": "Telefoon (optioneel)",
+  "registrationContactOptional": "Optioneel. Alleen zichtbaar voor organisatoren tijdens beoordeling."
 }

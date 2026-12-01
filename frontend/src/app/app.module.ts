@@ -131,6 +131,7 @@ import {UserScoreModule} from "./components/fight/duel/user-score/user-score.mod
 import {Environment} from "../environments/environment";
 import {TranslocoHttpLoader} from "./transloco-http.loader";
 import {TenantListComponent} from './views/tenant-list/tenant-list.component';
+import {RegistrationReviewsComponent} from './views/registration-reviews/registration-reviews.component';
 
 
 registerLocaleData(localeES, "es");
@@ -148,7 +149,8 @@ registerLocaleData(localeFR, "fr");
         PasswordsComponent,
         TournamentStatisticsComponent,
         ParticipantStatisticsComponent,
-        TenantListComponent
+        TenantListComponent,
+        RegistrationReviewsComponent
     ],
     bootstrap: [AppComponent], imports: [NavbarModule,
         BrowserModule,

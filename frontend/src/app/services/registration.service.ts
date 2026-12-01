@@ -37,8 +37,7 @@ export class RegistrationService {
 
   register(invitation: string, request: RegistrationRequest): Observable<RegistrationResponse> {
     return this.http.post<RegistrationResponse>(`${this.baseUrl}/register`, request,
-      {headers: this.invitationHeaders(invitation)})
-      .pipe(this.monitor.track<RegistrationResponse>(`registering participant`));
+      {headers: this.invitationHeaders(invitation)});
   }
 
   private invitationHeaders(invitation: string): HttpHeaders {

@@ -1,4 +1,21 @@
 {
+  "registrationReviewClubKind": "Tipo de club",
+  "registrationReviewTeamKind": "Tipo de equipo",
+  "registrationReviewProposed": "Nuevo",
+  "registrationReviewExisting": "Existente",
+  "registrationSelectedTeamFull": "El equipo seleccionado ya está completo. Selecciona otro equipo.",
+  "registrationReviewDate": "Fecha de solicitud",
+  "registrationReviewStatus": "Estado",
+  "registrationReviewProcessedBy": "Procesada por",
+  "registrationReviewProcessedAt": "Fecha de resolución",
+  "registrationReviewPending": "Pendientes",
+  "registrationReviewApproved": "Aprobadas",
+  "registrationReviewRejected": "Rechazadas",
+  "registrationReviewAll": "Todas",
+  "registrationReviewApprove": "Aprobar",
+  "registrationReviewReject": "Rechazar",
+  "registrationReviewLoadError": "No se pudieron cargar las solicitudes.",
+  "registrationReviewDecisionError": "No se pudo procesar la solicitud.",
   "accept": "Aceptar",
   "account": "Cuenta",
   "active": "Activo",
@@ -872,5 +889,8 @@
   "registrationPendingReview": "Su inscripción está pendiente de revisión por parte de la organización.",
   "registrationError": "No se pudo cargar el formulario de inscripción. El enlace de invitación puede ser inválido o haber caducado.",
   "registrationSubmitError": "No se pudo completar la inscripción. Inténtelo de nuevo.",
-  "registrationInvalidInvitation": "Se necesita un enlace de invitación válido para inscribirse."
+  "registrationInvalidInvitation": "Se necesita un enlace de invitación válido para inscribirse.",
+  "registrationEmail": "Correo electrónico (opcional)",
+  "registrationPhone": "Teléfono (opcional)",
+  "registrationContactOptional": "Opcional. Visible solo para los organizadores durante la revisión."
 }
