@@ -1,8 +1,11 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
+import {HttpErrorResponse} from '@angular/common/http';
 import {TranslocoService} from '@jsverse/transloco';
+import {Type} from '@biit-solutions/wizardry-theme/inputs';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
+import {TypeValidations} from '../../utils/type-validations';
 import {
   RegistrationConfiguration,
   RegistrationRequest,
@@ -17,6 +20,7 @@ import {
   styleUrls: ['./registration.component.scss']
 })
 export class RegistrationComponent implements OnInit {
+  readonly Type: typeof Type = Type;
 
   invitation: string = '';
   configuration: RegistrationConfiguration | undefined;
@@ -32,7 +36,7 @@ export class RegistrationComponent implements OnInit {
   roleOptions: { value: string; label: string }[] = [];
   teamOptions: { value: string; label: string }[] = [];
   request: RegistrationRequest = {
-    idCard: '', name: '', lastname: '', roles: [RoleType.COMPETITOR]
+    idCard: '', name: '', lastname: '', email: '', phone: '', roles: [RoleType.COMPETITOR]
   };
 
   constructor(private readonly activatedRoute: ActivatedRoute, private readonly registrationService: RegistrationService,
@@ -98,11 +102,9 @@ export class RegistrationComponent implements OnInit {
     const club = this.configuration?.clubs.find(candidate => candidate.id === this.selectedClubId);
     this.teamOptions = [
       {value: '', label: this.translate('registrationSelectTeam')},
-      ...(club?.teams ?? []).map(team => ({
+      ...(club?.teams ?? []).filter(team => team.freeSlots > 0).map(team => ({
         value: team.name,
-        label: team.freeSlots > 0
-          ? this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
-          : this.translate('registrationTeamFull', {team: team.name})
+        label: this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
       }))
     ];
   }
@@ -130,8 +132,12 @@ export class RegistrationComponent implements OnInit {
   isValid(): boolean {
     const hasClub: boolean = this.clubMode === 'existing' ? this.selectedClubId !== undefined
       : !!(this.request.newClubName?.trim() && this.request.newClubCity?.trim() && this.request.newClubCountry?.trim());
+    const email: string | undefined = this.request.email?.trim();
+    const phone: string | undefined = this.request.phone?.trim();
+    const validEmail: boolean = !email || TypeValidations.isEmail(email);
+    const validPhone: boolean = !phone || TypeValidations.isPhoneNumber(phone);
     return !!(this.request.name?.trim() && this.request.lastname?.trim() && this.request.idCard?.trim()
-      && this.selectedRole && hasClub);
+      && this.selectedRole && hasClub && validEmail && validPhone);
   }
 
   submit(): void {
@@ -144,6 +150,8 @@ export class RegistrationComponent implements OnInit {
       idCard: this.request.idCard.trim(),
       name: this.request.name.trim(),
       lastname: this.request.lastname.trim(),
+      email: this.request.email?.trim() || undefined,
+      phone: this.request.phone?.trim() || undefined,
       roles: [this.selectedRole as RoleType],
       clubId: this.clubMode === 'existing' ? this.selectedClubId : undefined,
       newClubName: this.clubMode === 'new' ? this.request.newClubName?.trim() : undefined,
@@ -151,12 +159,19 @@ export class RegistrationComponent implements OnInit {
       newClubCountry: this.clubMode === 'new' ? this.request.newClubCountry?.trim() : undefined,
       teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined
     };
-    this.registrationService.register(this.invitation, request).subscribe(response => {
-      this.submitting = false;
-      if (response) {
-        this.registered = response;
-      } else {
-        this.errorMessage = 'registrationSubmitError';
+    this.registrationService.register(this.invitation, request).subscribe({
+      next: response => {
+        this.submitting = false;
+        if (response) {
+          this.registered = response;
+        } else {
+          this.errorMessage = 'registrationSubmitError';
+        }
+      },
+      error: error => {
+        this.submitting = false;
+        this.errorMessage = error instanceof HttpErrorResponse && error.status === 409
+          && error.error?.code === 'registration_team_full' ? 'registrationSelectedTeamFull' : 'registrationSubmitError';
       }
     });
   }

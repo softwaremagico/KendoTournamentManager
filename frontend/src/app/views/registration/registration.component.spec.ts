@@ -1,6 +1,7 @@
 import {ActivatedRoute} from '@angular/router';
 import {TranslocoService} from '@jsverse/transloco';
-import {of, Subject} from 'rxjs';
+import {of, Subject, throwError} from 'rxjs';
+import {HttpErrorResponse} from '@angular/common/http';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
 import {RegistrationConfiguration, RegistrationRequest, RegistrationResponse} from '../../services/models/registration.model';
@@ -58,7 +59,7 @@ describe('RegistrationComponent', () => {
     ]);
   });
 
-  it('offers the existing teams of the selected club only', () => {
+  it('offers only teams with available slots in the selected club', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
       clubs: [
@@ -71,7 +72,7 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     component.onClubChange('7');
-    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team']);
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';
@@ -141,6 +142,8 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
+    component.request.email = 'aki@example.com';
+    component.request.phone = '+34 600 123 456';
     component.onRoleChange(RoleType.COMPETITOR);
     component.request.teamPreference = 'Team A';
     registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
@@ -151,11 +154,44 @@ describe('RegistrationComponent', () => {
     expect(registrationService.register.calls.mostRecent().args[0]).toBe('jwt.invitation');
     expect(request).toEqual(jasmine.objectContaining({
       idCard: '12345678Z', name: 'Aki', lastname: 'Takeshi', clubId: 7,
+      email: 'aki@example.com', phone: '+34 600 123 456',
       roles: [RoleType.COMPETITOR], teamPreference: 'Team A'
     }));
     expect(request.newClubName).toBeUndefined();
     expect((request as unknown as {password?: string}).password).toBeUndefined();
     expect(component.registered?.name).toBe('Aki');
+  });
+
+  it('accepts empty optional contact fields and rejects invalid ones', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+
+    component.request.email = ' ';
+    component.request.phone = '';
+    expect(component.isValid()).toBeTrue();
+
+    component.request.email = 'bad-email';
+    expect(component.isValid()).toBeFalse();
+    component.request.email = 'aki@example.com';
+    component.request.phone = 'bad-phone';
+    expect(component.isValid()).toBeFalse();
+  });
+
+  it('reports that the requested team has filled up during submission', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+    registrationService.register.and.returnValue(throwError(() => new HttpErrorResponse({
+      status: 409, error: {code: 'registration_team_full'}
+    })));
+
+    component.submit();
+
+    expect(component.errorMessage).toBe('registrationSelectedTeamFull');
+    expect(component.submitting).toBeFalse();
   });
 
   it('submits a new club with trimmed fields', () => {

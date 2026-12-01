@@ -31,6 +31,8 @@ export interface RegistrationRequest {
   idCard: string;
   name: string;
   lastname: string;
+  email?: string;
+  phone?: string;
   roles: RoleType[];
   teamPreference?: string;
 }

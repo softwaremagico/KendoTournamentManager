@@ -218,6 +218,10 @@
             <class name="com.softwaremagico.kt.core.csv.GroupLinkCsvTest"/>
             <class name="com.softwaremagico.kt.core.controller.RegistrationControllerTest"/>
             <class name="com.softwaremagico.kt.core.services.RegistrationTeamServiceTest"/>
+            <class name="com.softwaremagico.kt.core.services.RegistrationCapacityTest"/>
+            <class name="com.softwaremagico.kt.core.services.RegistrationReviewDecisionServiceTest"/>
+            <class name="com.softwaremagico.kt.core.services.RegistrationReviewQueryServiceTest"/>
+            <class name="com.softwaremagico.kt.core.services.RegistrationReviewSubmissionServiceTest"/>
         </classes>
     </test>
 </suite>

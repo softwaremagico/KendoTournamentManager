@@ -88,6 +88,9 @@
             <class name="com.softwaremagico.kt.rest.security.NetworkControllerTests"/>
             <class name="com.softwaremagico.kt.rest.security.WebSecurityConfigTests"/>
             <class name="com.softwaremagico.kt.rest.exceptions.ExceptionControllerAdviceTest"/>
+            <class name="com.softwaremagico.kt.rest.exceptions.RegistrationExceptionAdviceTest"/>
+            <class name="com.softwaremagico.kt.rest.security.RegistrationReviewAuthorizationTest"/>
+            <class name="com.softwaremagico.kt.rest.services.RegistrationReviewServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.ClubServicesUnitTest"/>
             <class name="com.softwaremagico.kt.rest.services.DuelServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FightServicesUnitTest"/>

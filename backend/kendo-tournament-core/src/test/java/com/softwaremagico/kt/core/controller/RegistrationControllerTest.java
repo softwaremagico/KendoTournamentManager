@@ -29,9 +29,11 @@ import com.softwaremagico.kt.core.providers.ParticipantProvider;
 import com.softwaremagico.kt.core.providers.RoleProvider;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
 import com.softwaremagico.kt.core.services.RegistrationTeamService;
+import com.softwaremagico.kt.core.services.RegistrationReviewQueryService;
 import com.softwaremagico.kt.persistence.entities.Club;
 import com.softwaremagico.kt.persistence.entities.Participant;
 import com.softwaremagico.kt.persistence.entities.Role;
+import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.values.RoleType;
@@ -67,6 +69,8 @@ public class RegistrationControllerTest {
     private RoleProvider roleProvider;
     @Mock
     private RegistrationTeamService registrationTeamService;
+    @Mock
+    private RegistrationReviewQueryService reviewQueries;
 
     private RegistrationController controller;
 
@@ -74,7 +78,7 @@ public class RegistrationControllerTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         controller = new RegistrationController(tournamentProvider, clubProvider, participantProvider,
-                roleProvider, registrationTeamService);
+                roleProvider, registrationTeamService, reviewQueries);
     }
 
     @Test
@@ -94,6 +98,44 @@ public class RegistrationControllerTest {
         assertThat(configuration.getClubs().get(0).getTeams()).hasSize(1);
         assertThat(configuration.getClubs().get(0).getTeams().get(0).getName()).isEqualTo("Club Team");
         assertThat(configuration.getClubs().get(0).getTeams().get(0).getFreeSlots()).isEqualTo(2);
+    }
+
+    @Test
+    public void shouldExcludeTeamsFilledByPendingRequests() {
+        final Tournament tournament = tournament(2);
+        final Club club = club(4, "Existing club");
+        final Team team = new Team("Club Team", tournament);
+        team.addMember(participant(11, "999"));
+        final RegistrationReview reservation = new RegistrationReview();
+        reservation.setRequestedRole(RoleType.COMPETITOR);
+        reservation.setTeamPreference("Club Team");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(clubProvider.getAll()).thenReturn(List.of(club));
+        when(registrationTeamService.getAvailableTeams(tournament, 4)).thenReturn(List.of(team));
+        when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(reservation));
+
+        final var configuration = controller.getConfiguration(1);
+
+        assertThat(configuration.getClubs().getFirst().getTeams()).isEmpty();
+    }
+
+    @Test
+    public void shouldOfferPendingProposedTeamsOnlyWhileTheyHaveCapacity() {
+        final Tournament tournament = tournament(2);
+        final Club club = club(4, "Existing club");
+        final RegistrationReview reservation = new RegistrationReview();
+        reservation.setClub(club);
+        reservation.setRequestedRole(RoleType.COMPETITOR);
+        reservation.setTeamPreference("Proposed");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(clubProvider.getAll()).thenReturn(List.of(club));
+        when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(reservation));
+
+        final var teams = controller.getConfiguration(1).getClubs().getFirst().getTeams();
+
+        assertThat(teams).hasSize(1);
+        assertThat(teams.getFirst().getName()).isEqualTo("Proposed");
+        assertThat(teams.getFirst().getFreeSlots()).isEqualTo(1);
     }
 
     @Test
@@ -173,6 +215,24 @@ public class RegistrationControllerTest {
         assertThat(participantCaptor.getValue().getIdCard()).isEqualTo("1234");
         verify(registrationTeamService).assignParticipant(eq(tournament), any(Participant.class), eq("Team A"),
                 eq("public-registration"));
+    }
+
+    @Test
+    public void approvedRegistrationDoesNotLeaveRolePending() {
+        final Tournament tournament = tournament(1);
+        final Participant existing = participant(9, "1234");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(false)))
+                .thenReturn(List.of(new Role(tournament, existing, RoleType.COMPETITOR)));
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.COMPETITOR));
+
+        final RegistrationResponseDTO response = controller.registerApproved(1, request, "editor");
+
+        assertThat(response.isPendingReview()).isFalse();
+        verify(roleProvider).createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(false));
     }
 
     @Test
