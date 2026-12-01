@@ -65,7 +65,8 @@ public class RegistrationReviewQueryService {
                 review.getClub() == null ? null : review.getClub().getId(),
                 review.getClub() == null ? review.getNewClubName() : review.getClub().getName(),
                 review.getClub() == null, review.getNewClubCity(), review.getNewClubCountry(), review.getRequestedRole(),
-                review.getTeamPreference(), teamExists(review, teamsByTournament), review.getStatus(), review.getCreatedAt(),
+                review.getTeamPreference(), teamExists(review, teamsByTournament), review.getContactEmail(),
+                review.getContactPhone(), review.getStatus(), review.getCreatedAt(),
                 review.getProcessedAt(), review.getProcessedBy());
     }
 

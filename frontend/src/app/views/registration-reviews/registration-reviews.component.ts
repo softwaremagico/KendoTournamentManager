@@ -34,6 +34,8 @@ export class RegistrationReviewsComponent implements OnInit {
       new DatatableColumn(this.transloco.translate('name'), 'participantName'),
       new DatatableColumn(this.transloco.translate('lastname'), 'participantLastname'),
       new DatatableColumn(this.transloco.translate('idCard'), 'idCard'),
+      new DatatableColumn(this.transloco.translate('registrationEmail'), 'contactEmail'),
+      new DatatableColumn(this.transloco.translate('registrationPhone'), 'contactPhone'),
       new DatatableColumn(this.transloco.translate('role'), 'roleLabel'),
       new DatatableColumn(this.transloco.translate('club'), 'clubName'),
       new DatatableColumn(this.transloco.translate('registrationReviewClubKind'), 'clubKind'),

@@ -53,12 +53,16 @@ public class RegistrationReviewTest {
     @Test
     public void decisionRecordsActorAndTimeOnlyOnce() {
         final RegistrationReview review = new RegistrationReview();
+        review.setContactEmail("ada@example.com");
+        review.setContactPhone("+34 600 123 456");
         final LocalDateTime timestamp = LocalDateTime.of(2026, 11, 30, 10, 30);
         review.process(RegistrationReviewStatus.APPROVED, "editor", timestamp);
 
         Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.APPROVED);
         Assert.assertEquals(review.getProcessedAt(), timestamp);
         Assert.assertEquals(review.getProcessedBy(), "editor");
+        Assert.assertNull(review.getContactEmail());
+        Assert.assertNull(review.getContactPhone());
         Assert.expectThrows(IllegalStateException.class,
                 () -> review.process(RegistrationReviewStatus.REJECTED, "other", timestamp));
         Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.APPROVED);

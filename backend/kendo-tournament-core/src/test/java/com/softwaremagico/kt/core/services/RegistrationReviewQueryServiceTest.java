@@ -58,6 +58,8 @@ public class RegistrationReviewQueryServiceTest {
         review.setNewClubName("Proposed club");
         review.setNewClubCity("Madrid");
         review.setRequestedRole(RoleType.COMPETITOR);
+        review.setContactEmail("ada@example.com");
+        review.setContactPhone("+34 600 123 456");
         Mockito.when(reviews.findByTenantIdAndStatus(3, RegistrationReviewStatus.PENDING)).thenReturn(List.of(review));
 
         final var result = new RegistrationReviewQueryService(reviews, Mockito.mock(TeamProvider.class))
@@ -67,6 +69,8 @@ public class RegistrationReviewQueryServiceTest {
         Assert.assertEquals(result.getFirst().tournamentName(), "Cup");
         Assert.assertEquals(result.getFirst().clubName(), "Proposed club");
         Assert.assertEquals(result.getFirst().newClubCity(), "Madrid");
+        Assert.assertEquals(result.getFirst().contactEmail(), "ada@example.com");
+        Assert.assertEquals(result.getFirst().contactPhone(), "+34 600 123 456");
         Mockito.verify(reviews).findByTenantIdAndStatus(3, RegistrationReviewStatus.PENDING);
     }
 

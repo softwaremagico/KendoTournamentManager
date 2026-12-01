@@ -95,6 +95,16 @@ public class RegistrationReview extends Element {
     @Convert(converter = StringCryptoConverter.class)
     private String teamPreference;
 
+    /** Optional contact email shown to organizers during review only. */
+    @Column(name = "contact_email")
+    @Convert(converter = StringCryptoConverter.class)
+    private String contactEmail;
+
+    /** Optional contact phone shown to organizers during review only. */
+    @Column(name = "contact_phone")
+    @Convert(converter = StringCryptoConverter.class)
+    private String contactPhone;
+
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private RegistrationReviewStatus status = RegistrationReviewStatus.PENDING;
@@ -194,6 +204,22 @@ public class RegistrationReview extends Element {
         this.teamPreference = teamPreference;
     }
 
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
+    }
+
     public RegistrationReviewStatus getStatus() {
         return status;
     }
@@ -223,5 +249,8 @@ public class RegistrationReview extends Element {
         status = decision;
         processedBy = actor;
         processedAt = timestamp;
+        // Contact data is only for organizer review; do not keep it after decision.
+        contactEmail = null;
+        contactPhone = null;
     }
 }

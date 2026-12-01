@@ -889,5 +889,8 @@
   "registrationPendingReview": "La tua iscrizione è in attesa di revisione da parte degli organizzatori.",
   "registrationError": "Impossibile caricare il modulo di iscrizione. Il link di invito potrebbe essere non valido o scaduto.",
   "registrationSubmitError": "Impossibile completare l’iscrizione. Riprova.",
-  "registrationInvalidInvitation": "Per iscriversi è necessario un link di invito valido."
+  "registrationInvalidInvitation": "Per iscriversi è necessario un link di invito valido.",
+  "registrationEmail": "E-mail (facoltativa)",
+  "registrationPhone": "Telefono (facoltativo)",
+  "registrationContactOptional": "Facoltativo. Visibile solo agli organizzatori durante la revisione."
 }

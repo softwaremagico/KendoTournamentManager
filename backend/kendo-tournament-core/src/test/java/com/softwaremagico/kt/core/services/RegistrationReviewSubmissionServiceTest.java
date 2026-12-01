@@ -75,13 +75,44 @@ public class RegistrationReviewSubmissionServiceTest {
     @Test
     public void storesPendingWithoutCreatingParticipantOrTeam() {
         final RegistrationRequestDTO request = request();
+        request.setEmail("ada@example.com");
+        request.setPhone("+34 600 123 456");
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
         final RegistrationReview review = service.submit(7, request);
         Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.PENDING);
         Assert.assertEquals(review.getIdCard(), "1234");
         Assert.assertEquals(review.getTeamPreference(), "Team A");
+        Assert.assertEquals(review.getContactEmail(), "ada@example.com");
+        Assert.assertEquals(review.getContactPhone(), "+34 600 123 456");
         Mockito.verify(reviews).save(review);
         Mockito.verify(teams, Mockito.never()).save(Mockito.any(Team.class));
+    }
+
+    @Test
+    public void storesOptionalContactAsNullWhenBlank() {
+        final RegistrationRequestDTO request = request();
+        request.setEmail("   ");
+        request.setPhone("");
+        Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
+
+        final RegistrationReview review = service.submit(7, request);
+
+        Assert.assertNull(review.getContactEmail());
+        Assert.assertNull(review.getContactPhone());
+    }
+
+    @Test(expectedExceptions = com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class)
+    public void rejectsInvalidContactEmail() {
+        final RegistrationRequestDTO request = request();
+        request.setEmail("not-an-email");
+        service.submit(7, request);
+    }
+
+    @Test(expectedExceptions = com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class)
+    public void rejectsInvalidContactPhone() {
+        final RegistrationRequestDTO request = request();
+        request.setPhone("abc123");
+        service.submit(7, request);
     }
 
     @Test

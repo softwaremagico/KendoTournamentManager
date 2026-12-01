@@ -142,6 +142,8 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
+    component.request.email = 'aki@example.com';
+    component.request.phone = '+34 600 123 456';
     component.onRoleChange(RoleType.COMPETITOR);
     component.request.teamPreference = 'Team A';
     registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
@@ -152,11 +154,29 @@ describe('RegistrationComponent', () => {
     expect(registrationService.register.calls.mostRecent().args[0]).toBe('jwt.invitation');
     expect(request).toEqual(jasmine.objectContaining({
       idCard: '12345678Z', name: 'Aki', lastname: 'Takeshi', clubId: 7,
+      email: 'aki@example.com', phone: '+34 600 123 456',
       roles: [RoleType.COMPETITOR], teamPreference: 'Team A'
     }));
     expect(request.newClubName).toBeUndefined();
     expect((request as unknown as {password?: string}).password).toBeUndefined();
     expect(component.registered?.name).toBe('Aki');
+  });
+
+  it('accepts empty optional contact fields and rejects invalid ones', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+
+    component.request.email = ' ';
+    component.request.phone = '';
+    expect(component.isValid()).toBeTrue();
+
+    component.request.email = 'bad-email';
+    expect(component.isValid()).toBeFalse();
+    component.request.email = 'aki@example.com';
+    component.request.phone = 'bad-phone';
+    expect(component.isValid()).toBeFalse();
   });
 
   it('reports that the requested team has filled up during submission', () => {

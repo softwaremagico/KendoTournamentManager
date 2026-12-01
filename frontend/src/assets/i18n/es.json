@@ -889,5 +889,8 @@
   "registrationPendingReview": "Su inscripción está pendiente de revisión por parte de la organización.",
   "registrationError": "No se pudo cargar el formulario de inscripción. El enlace de invitación puede ser inválido o haber caducado.",
   "registrationSubmitError": "No se pudo completar la inscripción. Inténtelo de nuevo.",
-  "registrationInvalidInvitation": "Se necesita un enlace de invitación válido para inscribirse."
+  "registrationInvalidInvitation": "Se necesita un enlace de invitación válido para inscribirse.",
+  "registrationEmail": "Correo electrónico (opcional)",
+  "registrationPhone": "Teléfono (opcional)",
+  "registrationContactOptional": "Opcional. Visible solo para los organizadores durante la revisión."
 }

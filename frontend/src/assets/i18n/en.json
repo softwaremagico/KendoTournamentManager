@@ -889,5 +889,8 @@
   "registrationPendingReview": "Your registration is pending review by the organizers.",
   "registrationError": "The registration form could not be loaded. The invitation link may be invalid or expired.",
   "registrationSubmitError": "The registration could not be completed. Please try again.",
-  "registrationInvalidInvitation": "A valid invitation link is required to register."
+  "registrationInvalidInvitation": "A valid invitation link is required to register.",
+  "registrationEmail": "Email (optional)",
+  "registrationPhone": "Phone (optional)",
+  "registrationContactOptional": "Optional. Visible to organizers only during review."
 }

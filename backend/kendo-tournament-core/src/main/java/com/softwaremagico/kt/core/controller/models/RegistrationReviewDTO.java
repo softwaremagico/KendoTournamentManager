@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 public record RegistrationReviewDTO(Integer id, Integer tournamentId, String tournamentName, String idCard,
                                     String participantName, String participantLastname, Integer clubId, String clubName,
                                     boolean proposedClub, String newClubCity, String newClubCountry, RoleType requestedRole,
-                                    String teamPreference, boolean existingTeam, RegistrationReviewStatus status,
-                                    LocalDateTime submittedAt, LocalDateTime processedAt, String processedBy) {
+                                    String teamPreference, boolean existingTeam, String contactEmail, String contactPhone,
+                                    RegistrationReviewStatus status, LocalDateTime submittedAt, LocalDateTime processedAt,
+                                    String processedBy) {
 }

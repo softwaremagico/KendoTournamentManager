@@ -37,6 +37,7 @@ import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import com.softwaremagico.kt.persistence.values.RoleType;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class RegistrationReviewSubmissionService {
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9\\s().-]{7,20}$");
     private final RegistrationReviewRepository reviews;
     private final TournamentRepository tournaments;
     private final ClubProvider clubs;
@@ -90,6 +93,8 @@ public class RegistrationReviewSubmissionService {
         review.setNewClubCountry(trimToNull(request.getNewClubCountry()));
         review.setRequestedRole(role);
         review.setTeamPreference(preference);
+        review.setContactEmail(trimToNull(request.getEmail()));
+        review.setContactPhone(trimToNull(request.getPhone()));
         review.setReservedTeam(reservedTeam);
         review.setCreatedBy("public-registration");
         return reviews.save(review);
@@ -124,6 +129,15 @@ public class RegistrationReviewSubmissionService {
         if (request.getClubId() == null && (trimToNull(request.getNewClubName()) == null
                 || trimToNull(request.getNewClubCity()) == null || trimToNull(request.getNewClubCountry()) == null)) {
             throw new ValidateBadRequestException(getClass(), "Select an existing club or enter the new club data.");
+        }
+        validateOptionalContact(request.getEmail(), EMAIL_PATTERN, "Invalid contact email.");
+        validateOptionalContact(request.getPhone(), PHONE_PATTERN, "Invalid contact phone.");
+    }
+
+    private void validateOptionalContact(String value, Pattern pattern, String message) {
+        final String trimmed = trimToNull(value);
+        if (trimmed != null && !pattern.matcher(trimmed).matches()) {
+            throw new ValidateBadRequestException(getClass(), message);
         }
     }
 

@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS registration_reviews (
     new_club_country VARCHAR(255),
     requested_role VARCHAR(255) NOT NULL,
     team_preference VARCHAR(255),
+    contact_email VARCHAR(255),
+    contact_phone VARCHAR(255),
     status VARCHAR(255) NOT NULL,
     processed_at TIMESTAMP,
     processed_by VARCHAR(255),

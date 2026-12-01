@@ -889,5 +889,8 @@
   "registrationPendingReview": "La teva inscripció està pendent de revisió per part de l’organització.",
   "registrationError": "No s’ha pogut carregar el formulari d’inscripció. L’enllaç d’invitació pot ser invàlid o haver caducat.",
   "registrationSubmitError": "No s’ha pogut completar la inscripció. Torna-ho a provar.",
-  "registrationInvalidInvitation": "Cal un enllaç d’invitació vàlid per inscriure-s-hi."
+  "registrationInvalidInvitation": "Cal un enllaç d’invitació vàlid per inscriure-s-hi.",
+  "registrationEmail": "Correu electrònic (opcional)",
+  "registrationPhone": "Telèfon (opcional)",
+  "registrationContactOptional": "Opcional. Visible només per als organitzadors durant la revisió."
 }

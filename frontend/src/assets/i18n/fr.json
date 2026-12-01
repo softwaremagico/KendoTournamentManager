@@ -889,5 +889,8 @@
   "registrationPendingReview": "Votre inscription est en attente de validation par les organisateurs.",
   "registrationError": "Le formulaire d’inscription n’a pas pu être chargé. Le lien d’invitation est peut-être invalide ou expiré.",
   "registrationSubmitError": "L’inscription n’a pas pu être finalisée. Veuillez réessayer.",
-  "registrationInvalidInvitation": "Un lien d’invitation valide est nécessaire pour s’inscrire."
+  "registrationInvalidInvitation": "Un lien d’invitation valide est nécessaire pour s’inscrire.",
+  "registrationEmail": "E-mail (facultatif)",
+  "registrationPhone": "Téléphone (facultatif)",
+  "registrationContactOptional": "Facultatif. Visible uniquement par les organisateurs pendant la validation."
 }

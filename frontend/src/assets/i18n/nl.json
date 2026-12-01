@@ -889,5 +889,8 @@
   "registrationPendingReview": "Uw inschrijving wacht op beoordeling door de organisatoren.",
   "registrationError": "Het inschrijvingsformulier kon niet worden geladen. De uitnodigingslink is mogelijk ongeldig of verlopen.",
   "registrationSubmitError": "De inschrijving kon niet worden voltooid. Probeer het opnieuw.",
-  "registrationInvalidInvitation": "Een geldige uitnodigingslink is vereist om in te schrijven."
+  "registrationInvalidInvitation": "Een geldige uitnodigingslink is vereist om in te schrijven.",
+  "registrationEmail": "E-mail (optioneel)",
+  "registrationPhone": "Telefoon (optioneel)",
+  "registrationContactOptional": "Optioneel. Alleen zichtbaar voor organisatoren tijdens beoordeling."
 }

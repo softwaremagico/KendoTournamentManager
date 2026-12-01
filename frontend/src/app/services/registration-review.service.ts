@@ -21,6 +21,8 @@ export interface RegistrationReview {
   teamPreference?: string;
   existingTeam?: boolean;
   teamKind?: string;
+  contactEmail?: string;
+  contactPhone?: string;
   status: RegistrationReviewStatus;
   statusLabel?: string;
   submittedAt: string;

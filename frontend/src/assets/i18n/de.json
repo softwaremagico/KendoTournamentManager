@@ -889,5 +889,8 @@
   "registrationPendingReview": "Ihre Anmeldung wird noch von den Organisatoren geprüft.",
   "registrationError": "Das Anmeldeformular konnte nicht geladen werden. Der Einladungslink ist möglicherweise ungültig oder abgelaufen.",
   "registrationSubmitError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
-  "registrationInvalidInvitation": "Zur Anmeldung ist ein gültiger Einladungslink erforderlich."
+  "registrationInvalidInvitation": "Zur Anmeldung ist ein gültiger Einladungslink erforderlich.",
+  "registrationEmail": "E-Mail (optional)",
+  "registrationPhone": "Telefon (optional)",
+  "registrationContactOptional": "Optional. Während der Prüfung nur für Organisatoren sichtbar."
 }
