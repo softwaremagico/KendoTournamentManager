@@ -112,9 +112,11 @@ public class RegistrationController {
             return participantProvider.save(newParticipant);
         });
 
-        final String teamPreference = isTeamSelectionEnabled(tournament) ? trimToNull(request.getTeamPreference()) : null;
+        final boolean teamSelectionEnabled = request.getRoles().stream().anyMatch(RoleType.COMPETITOR::equals)
+                && isTeamSelectionEnabled(tournament);
+        final String teamPreference = teamSelectionEnabled ? trimToNull(request.getTeamPreference()) : null;
         final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, request.getRoles(), teamPreference, true);
-        final String teamName = isTeamSelectionEnabled(tournament)
+        final String teamName = teamSelectionEnabled
                 ? registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy) : null;
         return toResponse(participant, roles, teamName, isExisting);
     }

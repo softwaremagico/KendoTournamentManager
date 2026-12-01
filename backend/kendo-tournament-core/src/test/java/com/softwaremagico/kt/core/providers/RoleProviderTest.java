@@ -441,6 +441,26 @@ public class RoleProviderTest {
         });
     }
 
+    @Test
+    public void createOrUpdateRolesReplacesPreviousPublicRole() {
+        final Tournament tournament = tournament("Spring Cup");
+        final Participant participant = participant("P2");
+        final Role organizerRole = role(tournament, RoleType.ORGANIZER);
+        final Role refereeRole = role(tournament, RoleType.REFEREE);
+        final Role competitorRole = new Role(tournament, participant, RoleType.COMPETITOR);
+        when(roleRepository.findAllByTournamentAndParticipant(tournament, participant))
+                .thenReturn(new ArrayList<>(List.of(organizerRole, refereeRole)))
+                .thenReturn(new ArrayList<>(List.of(organizerRole, competitorRole)));
+        when(roleRepository.save(any(Role.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        final List<Role> result = provider.createOrUpdateRoles(tournament, participant,
+                List.of(RoleType.COMPETITOR), "Team B", true);
+
+        assertThat(result).extracting(Role::getRoleType)
+                .containsExactlyInAnyOrder(RoleType.ORGANIZER, RoleType.COMPETITOR);
+        verify(roleRepository).deleteByParticipantAndTournamentAndRoleType(participant, tournament, RoleType.REFEREE);
+    }
+
     private Tournament tournament(String name) {
         final Tournament tournament = new Tournament(name, 3, 3, TournamentType.LEAGUE, "user");
         tournament.setId(Math.floorMod(name.hashCode(), Integer.MAX_VALUE));

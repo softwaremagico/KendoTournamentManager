@@ -214,6 +214,36 @@ public class TournamentPage {
         return link;
     }
 
+    public String openRegistrationQrLink(String tournamentName) {
+        table.search(tournamentName);
+        table.selectRowContaining(tournamentName);
+        webDriverClient.waitUntilClickable(By.id("button-registration-qr")).click();
+        final String link = webDriverClient.findVisible(By.cssSelector("#registration-qr-code .link")).getAttribute("href");
+        webDriverClient.clickWizardryButton(By.id("tournament-qr-close"));
+        webDriverClient.waitUntilInvisible(By.id("registration-qr-code"));
+        return link;
+    }
+
+    public String renewRegistrationQrLink(String tournamentName) {
+        table.search(tournamentName);
+        table.selectRowContaining(tournamentName);
+        webDriverClient.waitUntilClickable(By.id("button-registration-qr")).click();
+        final String previousLink = webDriverClient.findVisible(By.cssSelector("#registration-qr-code .link"))
+                .getAttribute("href");
+        webDriverClient.waitUntilClickable(By.id("tournament-qr-renew")).click();
+        webDriverClient.waitUntilClickable(By.id("tournament-qr-renew-confirm")).click();
+        // Renewal is asynchronous: reading the link immediately would return the
+        // token generated when the popup opened, which the renewal then revokes.
+        webDriverClient.newWait().until(driver -> {
+            final String current = driver.findElement(By.cssSelector("#registration-qr-code .link")).getAttribute("href");
+            return current != null && !current.equals(previousLink) ? current : false;
+        });
+        final String link = webDriverClient.findVisible(By.cssSelector("#registration-qr-code .link")).getAttribute("href");
+        webDriverClient.clickWizardryButton(By.id("tournament-qr-close"));
+        webDriverClient.waitUntilInvisible(By.id("registration-qr-code"));
+        return link;
+    }
+
     public String getScoreRule(String tournamentName) {
         table.search(tournamentName);
         table.selectRowContaining(tournamentName);

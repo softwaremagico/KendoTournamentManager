@@ -26,6 +26,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 
+import java.util.Locale;
+
 /**
  * Represents a WizardryTheme dropdown and its filterable options.
  */
@@ -49,17 +51,21 @@ public class Dropdown {
         new Actions(webDriverClient.getDriver()).moveToElement(input).click().perform();
         webDriverClient.getWebDriverWait().until(driver -> component.findElement(By.cssSelector(".dropdown-list"))
                 .getAttribute("class").contains("dropdown-open"));
-        final By optionLocator = By.xpath("//biit-dropdown[@id='" + componentId + "']//button[@role='option']"
-                + "[contains(translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), "
-                + toXPathLiteral(label.toLowerCase(java.util.Locale.ROOT)) + ")]");
-        webDriverClient.waitUntilClickable(optionLocator).click();
-    }
-
-    private String toXPathLiteral(String value) {
-        if (!value.contains("'")) {
-            return "'" + value + "'";
-        }
-        return "concat('" + value.replace("'", "', \"'\", '") + "')";
+        final By optionLocator = By.cssSelector("#" + componentId + " button[role='option']");
+        final String expected = label.toLowerCase(Locale.ROOT);
+        webDriverClient.newWait()
+                .withMessage(() -> "Dropdown '" + componentId + "' options: "
+                        + webDriverClient.findAll(optionLocator).stream().map(WebElement::getText).toList())
+                .until(driver -> {
+                    for (WebElement option : driver.findElements(optionLocator)) {
+                        if (option.isDisplayed() && option.isEnabled()
+                                && option.getText().toLowerCase(Locale.ROOT).contains(expected)) {
+                            option.click();
+                            return true;
+                        }
+                    }
+                    return false;
+                });
     }
 
 }
