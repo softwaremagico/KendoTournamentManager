@@ -37,7 +37,6 @@ export class RegistrationService {
 
   register(invitation: string, request: RegistrationRequest): Observable<RegistrationResponse> {
     const url: string = `${this.baseUrl}/register?invitation=${encodeURIComponent(invitation ?? '')}`;
-    return this.http.post<RegistrationResponse>(url, request)
-      .pipe(this.monitor.track<RegistrationResponse>(`registering participant`));
+    return this.http.post<RegistrationResponse>(url, request);
   }
 }

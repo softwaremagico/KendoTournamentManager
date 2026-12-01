@@ -62,6 +62,12 @@ public class RegistrationRequestDTO implements Serializable {
     /** Optional team name; ignored when the tournament has {@code teamSize <= 1}. */
     private String teamPreference;
 
+    /** Optional contact email, shown to organizers during review only. */
+    private String email;
+
+    /** Optional contact phone, shown to organizers during review only. */
+    private String phone;
+
     public Integer getClubId() {
         return clubId;
     }
@@ -132,5 +138,21 @@ public class RegistrationRequestDTO implements Serializable {
 
     public void setTeamPreference(String teamPreference) {
         this.teamPreference = teamPreference;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }

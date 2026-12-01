@@ -160,7 +160,10 @@ public class TenantDataCleanupProvider {
         TenantContext.setTenantId(tenantId);
         long deleted;
         try {
-            deleted = deleteJoinTableRows(tenantId);
+            // Reviews reference tournaments, clubs and teams, so remove them
+            // before deleting the tenant's domain records.
+            deleted = jdbcTemplate.update("DELETE FROM registration_reviews WHERE tenant_id = ?", tenantId);
+            deleted += deleteJoinTableRows(tenantId);
             deleted += groupLinkRepository.deleteByTenantId(tenantId);
             deleted += roleRepository.deleteByTenantId(tenantId);
             deleted += achievementRepository.deleteByTenantId(tenantId);

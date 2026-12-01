@@ -1,4 +1,21 @@
 {
+  "registrationReviewClubKind": "Tipus de club",
+  "registrationReviewTeamKind": "Tipus d'equip",
+  "registrationReviewProposed": "Nou",
+  "registrationReviewExisting": "Existent",
+  "registrationSelectedTeamFull": "L'equip seleccionat ja és complet. Seleccioneu-ne un altre.",
+  "registrationReviewDate": "Data de sol·licitud",
+  "registrationReviewStatus": "Estat",
+  "registrationReviewProcessedBy": "Processada per",
+  "registrationReviewProcessedAt": "Data de resolució",
+  "registrationReviewPending": "Pendents",
+  "registrationReviewApproved": "Aprovades",
+  "registrationReviewRejected": "Rebutjades",
+  "registrationReviewAll": "Totes",
+  "registrationReviewApprove": "Aprovar",
+  "registrationReviewReject": "Rebutjar",
+  "registrationReviewLoadError": "No s'han pogut carregar les sol·licituds.",
+  "registrationReviewDecisionError": "No s'ha pogut processar la sol·licitud.",
   "accept": "Acceptar",
   "account": "Compte",
   "tenantUsersAssigned": "Usuaris assignats correctament.",
@@ -872,5 +889,8 @@
   "registrationPendingReview": "La teva inscripció està pendent de revisió per part de l’organització.",
   "registrationError": "No s’ha pogut carregar el formulari d’inscripció. L’enllaç d’invitació pot ser invàlid o haver caducat.",
   "registrationSubmitError": "No s’ha pogut completar la inscripció. Torna-ho a provar.",
-  "registrationInvalidInvitation": "Cal un enllaç d’invitació vàlid per inscriure-s-hi."
+  "registrationInvalidInvitation": "Cal un enllaç d’invitació vàlid per inscriure-s-hi.",
+  "registrationEmail": "Correu electrònic (opcional)",
+  "registrationPhone": "Telèfon (opcional)",
+  "registrationContactOptional": "Opcional. Visible només per als organitzadors durant la revisió."
 }

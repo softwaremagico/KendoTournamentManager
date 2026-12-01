@@ -9,6 +9,7 @@ import {ParticipantFightListComponent} from "./views/participant-fight-list/part
 import {RedirectGuard} from "./components/navigation/redirect-guard/redirect.guard";
 import {TenantListComponent} from './views/tenant-list/tenant-list.component';
 import {SuperAdminGuardService} from './services/super-admin-guard.service';
+import {RegistrationReviewsComponent} from './views/registration-reviews/registration-reviews.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/tournaments', pathMatch: 'full'},
@@ -31,6 +32,7 @@ const routes: Routes = [
     loadChildren: () => import('./views/tournament-list/tournament-list.module').then(m => m.TournamentListModule),
   },
   {path: 'administration/users', component: AuthenticatedUserListComponent, canActivate: [LoggedInService]},
+  {path: 'administration/registration-reviews', component: RegistrationReviewsComponent, canActivate: [LoggedInService]},
   {path: 'administration/tenants', component: TenantListComponent, canActivate: [LoggedInService, SuperAdminGuardService]},
   {path: 'passwords', component: PasswordsComponent, canActivate: [LoggedInService]},
   {path: 'participants/statistics', component: ParticipantStatisticsComponent, canActivate: [LoggedInService]},

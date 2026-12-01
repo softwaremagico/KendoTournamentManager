@@ -160,9 +160,10 @@ public class TenantDataCleanupProviderTest {
 
         final long deleted = provider.deleteAllData(TENANT_ID);
 
-        verify(jdbcTemplate, times(JOIN_TABLE_DELETES)).update(anyString(), anyInt());
+        verify(jdbcTemplate, times(JOIN_TABLE_DELETES + 1)).update(anyString(), anyInt());
+        verify(jdbcTemplate).update("DELETE FROM registration_reviews WHERE tenant_id = ?", TENANT_ID);
         verify(cache).evictAll();
-        Assert.assertEquals(deleted, JOIN_TABLE_DELETES + 15L);
+        Assert.assertEquals(deleted, JOIN_TABLE_DELETES + 16L);
         Assert.assertNull(TenantContext.getTenantId(), "Tenant context must be restored after the wipe.");
     }
 }
