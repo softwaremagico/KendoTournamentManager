@@ -31,6 +31,7 @@ import java.util.Arrays;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.regex.Pattern;
 
 /**
  * Abstract class to provide basic logging capabilities to logging advises.
@@ -40,6 +41,10 @@ import java.time.format.DateTimeFormatter;
 public abstract class AbstractLogging {
     // Logger specialized for each subclass.
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+    private static final Pattern JWT_PATTERN = Pattern.compile(
+            "\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
+    private static final Pattern SECRET_PARAMETER_PATTERN = Pattern.compile(
+            "(?i)\\b(invitation|token|authorization|password|passwd|secret|api[_-]?key)\\s*[=:]\\s*([^\\s,;)\\]]+)");
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
@@ -161,12 +166,14 @@ public abstract class AbstractLogging {
      * Replaces control characters (newlines, carriage returns, tabs, etc.) so an
      * untrusted value can never create a forged log entry.
      */
-    private static String sanitize(String value) {
+    protected static String sanitize(String value) {
         if (value == null) {
             return "null";
         }
-        final StringBuilder sanitized = new StringBuilder(value.length());
-        value.codePoints().forEach(codePoint -> sanitized.appendCodePoint(
+        final String redacted = SECRET_PARAMETER_PATTERN.matcher(JWT_PATTERN.matcher(value).replaceAll("[REDACTED]"))
+                .replaceAll("$1=[REDACTED]");
+        final StringBuilder sanitized = new StringBuilder(redacted.length());
+        redacted.codePoints().forEach(codePoint -> sanitized.appendCodePoint(
                 Character.isISOControl(codePoint) ? '_' : codePoint));
         return sanitized.toString();
     }

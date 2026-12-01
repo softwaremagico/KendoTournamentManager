@@ -33,6 +33,7 @@ import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.values.TournamentType;
 import com.softwaremagico.kt.rest.exceptions.BadRequestException;
+import jakarta.servlet.http.HttpServletResponse;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testng.Assert;
@@ -54,6 +55,8 @@ public class RegistrationPublicServiceTest {
     private TournamentProvider tournamentProvider;
     @Mock
     private RegistrationController registrationController;
+    @Mock
+    private HttpServletResponse response;
 
     @Mock
     private RegistrationReviewSubmissionService submissions;
@@ -78,9 +81,23 @@ public class RegistrationPublicServiceTest {
         });
         TenantContext.setTenantId(99);
 
-        service.getConfiguration("ticket");
+        service.getConfiguration("ticket", response);
 
         Assert.assertNull(TenantContext.getTenantId(), "Public requests must not leak a tenant context to the next request.");
+    }
+
+    @Test
+    public void publicResponsesDisableCaching() {
+        final Tournament tournament = tournament(7, 3);
+        when(registrationTicketProvider.validateRegistrationTicket("ticket"))
+                .thenReturn(new RegistrationInvitation(7, 3, 3));
+        when(tournamentProvider.get(7)).thenReturn(Optional.of(tournament));
+
+        service.getConfiguration("ticket", response);
+
+        verify(response).setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        verify(response).setHeader("Pragma", "no-cache");
+        verify(response).setHeader("Expires", "0");
     }
 
     @Test
@@ -91,7 +108,7 @@ public class RegistrationPublicServiceTest {
         when(tournamentProvider.get(7)).thenReturn(Optional.of(tournament));
         TenantContext.setTenantId(99);
 
-        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("old-ticket"));
+        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("old-ticket", response));
         Assert.assertNull(TenantContext.getTenantId());
     }
 
@@ -99,7 +116,7 @@ public class RegistrationPublicServiceTest {
     public void invalidInvitationIsRejectedWithoutTouchingRepositories() {
         when(registrationTicketProvider.validateRegistrationTicket("bad")).thenReturn(null);
 
-        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("bad"));
+        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("bad", response));
         verify(tournamentProvider, never()).get(org.mockito.ArgumentMatchers.anyInt());
         Assert.assertNull(TenantContext.getTenantId());
     }
@@ -109,7 +126,7 @@ public class RegistrationPublicServiceTest {
         when(registrationTicketProvider.validateRegistrationTicket("bad")).thenReturn(null);
 
         Assert.expectThrows(BadRequestException.class,
-                () -> service.register("bad", new RegistrationRequestDTO()));
+                () -> service.register("bad", new RegistrationRequestDTO(), response));
         verify(tournamentProvider, never()).get(org.mockito.ArgumentMatchers.anyInt());
     }
 
@@ -119,7 +136,7 @@ public class RegistrationPublicServiceTest {
                 .thenReturn(new RegistrationInvitation(7, 3, 1));
         when(tournamentProvider.get(7)).thenReturn(Optional.empty());
 
-        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("ticket"));
+        Assert.expectThrows(BadRequestException.class, () -> service.getConfiguration("ticket", response));
         Assert.assertNull(TenantContext.getTenantId());
     }
 
@@ -132,10 +149,10 @@ public class RegistrationPublicServiceTest {
         when(registrationTicketProvider.validateRegistrationTicket("ticket"))
                 .thenReturn(new RegistrationInvitation(7, 3, 1));
         when(tournamentProvider.get(7)).thenReturn(Optional.of(tournament));
-        final RegistrationResponseDTO response = service.register("ticket", request);
-        Assert.assertTrue(response.isPendingReview());
-        Assert.assertNull(response.getId());
-        Assert.assertFalse(response.isExistingParticipant());
+        final RegistrationResponseDTO acknowledgement = service.register("ticket", request, response);
+        Assert.assertTrue(acknowledgement.isPendingReview());
+        Assert.assertNull(acknowledgement.getId());
+        Assert.assertFalse(acknowledgement.isExistingParticipant());
         verify(submissions).submit(7, request);
         Assert.assertNull(TenantContext.getTenantId());
     }

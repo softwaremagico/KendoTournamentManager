@@ -104,7 +104,9 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-lastname").setValue(lastname);
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
         final boolean competitor = COMPETITOR_ROLE.equalsIgnoreCase(role);
-        new Dropdown(webDriverClient, "registration-role").select(competitor ? COMPETITOR_LABEL : REFEREE_LABEL);
+        new Dropdown(webDriverClient, "registration-role").select(
+                competitor ? new String[]{COMPETITOR_LABEL, "competitor", "Competitor"}
+                        : new String[]{REFEREE_LABEL, "referee", "Referee"});
         final By teamPreferenceLocator = By.id("registration-team-preference");
         if (competitor) {
             webDriverClient.findVisible(teamPreferenceLocator);
