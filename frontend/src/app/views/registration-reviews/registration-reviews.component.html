@@ -1,0 +1,24 @@
+<ng-container *transloco="let t">
+  @if (rbac.isAllowed(activity)) {
+    <label for="registration-review-status">{{ t('registrationReviewStatus') }}</label>
+    <select id="registration-review-status" [(ngModel)]="status" (ngModelChange)="load()">
+      <option value="PENDING">{{ t('registrationReviewPending') }}</option>
+      <option value="APPROVED">{{ t('registrationReviewApproved') }}</option>
+      <option value="REJECTED">{{ t('registrationReviewRejected') }}</option>
+      <option value="ALL">{{ t('registrationReviewAll') }}</option>
+    </select>
+    <biit-datatable #table id="registration-reviews-table" [columns]="columns" [data]="reviews"
+      [pageSize]="10" [pageSizeList]="[10, 25, 50]" [rowStylePredicate]="processedRow"
+      [rowStyleClass]="'locked-row'" selectable scrollbarH>
+      <ng-template #actions>
+        <button biit-button primary id="registration-review-approve"
+          [disabled]="busy || table.selectedRows.length !== 1 || table.selectedRows[0].status !== 'PENDING'"
+          (click)="decide(table.selectedRows[0], 'approve')">{{ t('registrationReviewApprove') }}</button>
+        <button biit-button secondary id="registration-review-reject"
+          [disabled]="busy || table.selectedRows.length !== 1 || table.selectedRows[0].status !== 'PENDING'"
+          (click)="decide(table.selectedRows[0], 'reject')">{{ t('registrationReviewReject') }}</button>
+      </ng-template>
+    </biit-datatable>
+    @if (error) { <p role="alert">{{ t(error) }}</p> }
+  }
+</ng-container>

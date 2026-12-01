@@ -162,7 +162,7 @@ public class RegistrationTeamService {
 
     private boolean isPreferredTeam(Team team, String preference) {
         final String name = normalize(team.getName());
-        return name.equalsIgnoreCase(preference) || name.startsWith(preference + " ");
+        return name.equalsIgnoreCase(preference);
     }
 
     private Team findTeamForUnassigned(List<Team> teams, Participant participant, int teamSize) {

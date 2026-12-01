@@ -120,22 +120,24 @@ requests and new WebSocket subscriptions for that tenant.
 # From version 3.7.1 to 3.8.0
 
 Version 3.8.0 introduces credential-free tournament self-registration. Back up
-and verify the database, stop the application, run exactly one platform-specific
-script, then start 3.8.0 with `spring.kendo.datasource.jpa.hibernate.ddl-auto=update`:
+and verify the database, stop the application, run both scripts for your database
+in the listed order, then start 3.8.0 with `spring.kendo.datasource.jpa.hibernate.ddl-auto=update`:
 
 | Database | Script |
 |----------|--------|
-| PostgreSQL 14+ | [`migrations/3.8.0-self-registration-postgresql.sql`](migrations/3.8.0-self-registration-postgresql.sql) |
-| MySQL 8.0+ | [`migrations/3.8.0-self-registration-mysql.sql`](migrations/3.8.0-self-registration-mysql.sql) |
+| PostgreSQL 14+ | [`migrations/3.8.0-self-registration-postgresql.sql`](migrations/3.8.0-self-registration-postgresql.sql), then [`migrations/3.8.0-registration-review-postgresql.sql`](migrations/3.8.0-registration-review-postgresql.sql) |
+| MySQL 8.0.29+ | [`migrations/3.8.0-self-registration-mysql.sql`](migrations/3.8.0-self-registration-mysql.sql), then [`migrations/3.8.0-registration-review-mysql.sql`](migrations/3.8.0-registration-review-mysql.sql) |
 
 The scripts add the revocable invitation version, the public-registration role
 metadata, and a uniqueness constraint for participants/roles. They remove
 historical duplicate role rows before adding the constraint. The MySQL script
 uses guarded statements and is safe to rerun after a partial failure; still
 keep the verified backup until the upgraded application has been checked. The
-repetition and partial-application cases can be verified with
+repetition and partial-application cases for the self-registration script can be verified with
 [`tests/test-mysql-self-registration.sh`](migrations/tests/test-mysql-self-registration.sh)
-when Docker is available.
+when Docker is available. The review script adds the request history and
+reservation table. MySQL DDL commits implicitly; if the review script fails
+partway through, restore the verified backup before retrying.
 
 For details on generating invitations and on the participant form, see the
 wiki page [Tournament self-registration](https://github.com/softwaremagico/KendoTournamentManager/wiki/Tournament-Self-Registration).
