@@ -103,6 +103,10 @@ public class Team extends Element implements Comparable<Team>, IName {
         this.members.add(member);
     }
 
+    public void removeMember(Participant member) {
+        this.members.remove(member);
+    }
+
     public Tournament getTournament() {
         return tournament;
     }

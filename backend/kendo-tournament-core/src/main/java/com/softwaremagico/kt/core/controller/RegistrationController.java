@@ -46,8 +46,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -132,13 +132,28 @@ public class RegistrationController {
             return participantProvider.save(newParticipant);
         });
 
-        final boolean teamSelectionEnabled = request.getRoles().stream().anyMatch(RoleType.COMPETITOR::equals)
-                && isTeamSelectionEnabled(tournament);
+        final boolean competitorRequested = request.getRoles().contains(RoleType.COMPETITOR);
+        final boolean competitorAlreadyRegistered = roleProvider.getAll(tournament, RoleType.COMPETITOR).stream()
+                .anyMatch(role -> participant.equals(role.getParticipant()));
+        final boolean tournamentStarted = tournament.getStartedAt() != null;
+        // After the first fight, the competitive lineup is frozen: a later
+        // referee-only request adds the new role but keeps the competitor role
+        // and the team, so fights and results still refer to the same roster.
+        final boolean keepCompetitorAfterStart = competitorAlreadyRegistered && !competitorRequested && tournamentStarted;
+        final List<RoleType> effectiveRoles = new ArrayList<>(request.getRoles());
+        if (keepCompetitorAfterStart) {
+            effectiveRoles.add(RoleType.COMPETITOR);
+        }
+        final boolean teamSelectionEnabled = competitorRequested && isTeamSelectionEnabled(tournament);
         final String teamPreference = teamSelectionEnabled ? trimToNull(request.getTeamPreference()) : null;
-        final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, request.getRoles(),
-                teamPreference, pendingReview);
-        final String teamName = teamSelectionEnabled
-                ? registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy) : null;
+        final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, effectiveRoles, teamPreference, pendingReview);
+        final String teamName;
+        if (teamSelectionEnabled) {
+            teamName = registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy);
+        } else {
+            registrationTeamService.removeParticipant(tournament, participant);
+            teamName = keepCompetitorAfterStart ? registrationTeamService.getTeamName(tournament, participant) : null;
+        }
         return toResponse(participant, roles, teamName, isExisting);
     }
 
