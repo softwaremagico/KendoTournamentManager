@@ -49,8 +49,7 @@ public class LocalDateCryptoConverter extends AbstractCryptoConverter<LocalDate>
         try {
             return (dbData == null || dbData.isEmpty()) ? null : LocalDate.parse(dbData);
         } catch (DateTimeParseException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid date value '{}' in database. Cause: {}", dbData,
-                    ex.getMessage());
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return null;
         }
     }

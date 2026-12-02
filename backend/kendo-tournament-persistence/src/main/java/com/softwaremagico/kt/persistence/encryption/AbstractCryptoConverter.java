@@ -21,7 +21,6 @@ package com.softwaremagico.kt.persistence.encryption;
  * #L%
  */
 
-import com.softwaremagico.kt.logger.EncryptorLogger;
 import jakarta.persistence.AttributeConverter;
 
 import static com.softwaremagico.kt.persistence.encryption.KeyProperty.getDatabaseEncryptionKey;
@@ -40,7 +39,7 @@ public abstract class AbstractCryptoConverter<T> implements AttributeConverter<T
     }
 
     public static ICipherEngine generateEngine() {
-        return new CBCCipherEngine();
+        return new VersionedCipherEngine();
     }
 
     @Override
@@ -70,9 +69,7 @@ public abstract class AbstractCryptoConverter<T> implements AttributeConverter<T
     }
 
     private T decrypt(String dbData) throws InvalidEncryptionException {
-        final T entity = stringToEntityAttribute(cipherEngine.decrypt(dbData));
-        EncryptorLogger.debug(this.getClass(), "Decrypted value for '{}' is '{}'.", dbData, entity);
-        return entity;
+        return stringToEntityAttribute(cipherEngine.decrypt(dbData));
     }
 
 }

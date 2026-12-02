@@ -53,7 +53,7 @@ public class ByteArrayCryptoConverter extends AbstractCryptoConverter<byte[]>
                     ? null
                     : Base64.getDecoder().decode(dbData.getBytes(StandardCharsets.UTF_8));
         } catch (final IllegalArgumentException e) {
-            EncryptorLogger.errorMessage(this.getClass(), e);
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return new byte[0];
         }
     }

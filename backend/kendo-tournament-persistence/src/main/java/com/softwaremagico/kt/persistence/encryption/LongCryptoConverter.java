@@ -46,8 +46,7 @@ public class LongCryptoConverter extends AbstractCryptoConverter<Long> implement
         try {
             return (dbData == null || dbData.isEmpty()) ? null : Long.parseLong(dbData);
         } catch (NumberFormatException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid long value '{}' in database. Cause: {}", dbData,
-                    ex.getMessage());
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return null;
         }
     }

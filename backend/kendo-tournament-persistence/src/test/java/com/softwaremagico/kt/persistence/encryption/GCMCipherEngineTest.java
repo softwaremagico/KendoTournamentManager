@@ -109,7 +109,7 @@ public class GCMCipherEngineTest {
             String encrypted1 = cipherEngine.encrypt(TEST_DATA);
             String encrypted2 = cipherEngine.encrypt(TEST_DATA);
 
-            // Different due to random IV and salt
+            // Different due to the random per-value IV
             assertNotEquals(encrypted1, encrypted2);
 
             // Both decrypt to same value
@@ -199,6 +199,17 @@ public class GCMCipherEngineTest {
 
         assertNotNull(key);
         assertEquals(key.getAlgorithm(), "AES");
+    }
+
+    @Test
+    public void testAESKeyGenerationFromConfiguredKey() throws Exception {
+        try (MockedStatic<KeyProperty> keyPropertyMocked = mockStatic(KeyProperty.class)) {
+            keyPropertyMocked.when(KeyProperty::getDatabaseEncryptionKey).thenReturn(TEST_PASSWORD);
+            var key = GCMCipherEngine.getAESKey(new byte[16]);
+
+            assertNotNull(key);
+            assertEquals(key.getAlgorithm(), "AES");
+        }
     }
 
     @Test
