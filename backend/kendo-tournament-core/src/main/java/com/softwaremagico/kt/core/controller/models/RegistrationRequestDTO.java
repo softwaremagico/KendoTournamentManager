@@ -23,7 +23,8 @@ package com.softwaremagico.kt.core.controller.models;
 
 import com.softwaremagico.kt.persistence.values.RoleType;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -56,7 +57,8 @@ public class RegistrationRequestDTO implements Serializable {
     private String lastname;
 
     /** Only COMPETITOR and REFEREE are accepted. */
-    @NotEmpty
+    @NotNull
+    @Size(min = 1, max = 1)
     private List<RoleType> roles = new ArrayList<>();
 
     /** Optional team name; ignored when the tournament has {@code teamSize <= 1}. */

@@ -89,6 +89,21 @@ public class RegistrationReviewSubmissionServiceTest {
     }
 
     @Test
+    public void rejectsMissingOrMultipleRolesWithoutSavingReview() {
+        final RegistrationRequestDTO request = request();
+        request.setRoles(null);
+        Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
+                () -> service.submit(7, request));
+        request.setRoles(List.of());
+        Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
+                () -> service.submit(7, request));
+        request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
+        Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
+                () -> service.submit(7, request));
+        Mockito.verify(reviews, Mockito.never()).save(Mockito.any(RegistrationReview.class));
+    }
+
+    @Test
     public void storesOptionalContactAsNullWhenBlank() {
         final RegistrationRequestDTO request = request();
         request.setEmail("   ");

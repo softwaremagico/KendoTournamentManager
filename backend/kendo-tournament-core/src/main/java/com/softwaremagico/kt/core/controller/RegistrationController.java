@@ -178,9 +178,9 @@ public class RegistrationController {
         if (request == null || isBlank(request.getName()) || isBlank(request.getLastname()) || isBlank(request.getIdCard())) {
             throw new ValidateBadRequestException(getClass(), "Participant data is missing.");
         }
-        if (request.getRoles() == null || request.getRoles().isEmpty()
+        if (request.getRoles() == null || request.getRoles().size() != 1
                 || request.getRoles().stream().anyMatch(role -> role == null || !PUBLIC_ROLES.contains(role))) {
-            throw new ValidateBadRequestException(getClass(), "At least one public tournament role is required.");
+            throw new ValidateBadRequestException(getClass(), "Exactly one public tournament role is required.");
         }
         if (request.getClubId() == null
                 && (isBlank(request.getNewClubName()) || isBlank(request.getNewClubCity()) || isBlank(request.getNewClubCountry()))) {
