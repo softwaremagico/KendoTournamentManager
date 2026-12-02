@@ -34,6 +34,8 @@ import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.repositories.RegistrationReviewRepository;
 import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
+import com.softwaremagico.kt.persistence.repositories.TenantRepository;
+import com.softwaremagico.kt.persistence.entities.Tenant;
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import com.softwaremagico.kt.persistence.values.RoleType;
 import com.softwaremagico.kt.persistence.values.TournamentType;
@@ -52,6 +54,7 @@ public class RegistrationReviewDecisionServiceTest {
     private TournamentRepository tournaments;
     private RegistrationController registrations;
     private TeamProvider teams;
+    private TenantRepository tenants;
     private RegistrationReviewDecisionService service;
     private RegistrationReview review;
     private Tournament tournament;
@@ -63,7 +66,9 @@ public class RegistrationReviewDecisionServiceTest {
         tournaments = Mockito.mock(TournamentRepository.class);
         registrations = Mockito.mock(RegistrationController.class);
         teams = Mockito.mock(TeamProvider.class);
-        service = new RegistrationReviewDecisionService(reviews, tournaments, registrations, teams);
+        tenants = Mockito.mock(TenantRepository.class);
+        Mockito.when(tenants.findForRegistrationUpdate(1)).thenReturn(Optional.of(Mockito.mock(Tenant.class)));
+        service = new RegistrationReviewDecisionService(reviews, tournaments, registrations, teams, tenants);
         tournament = new Tournament("Cup", 1, 2, TournamentType.LEAGUE, "editor");
         tournament.setId(7);
         final Club club = new Club("Club", "Spain", "Madrid");
@@ -106,6 +111,22 @@ public class RegistrationReviewDecisionServiceTest {
         Mockito.verifyNoInteractions(registrations);
         Assert.expectThrows(ValidateBadRequestException.class,
                 () -> service.decide(5, RegistrationReviewStatus.APPROVED, "editor"));
+    }
+
+    @Test
+    public void approvalLocksTheOrganizationBeforeTheTournament() {
+        service.decide(5, RegistrationReviewStatus.REJECTED, "editor");
+        final org.mockito.InOrder order = Mockito.inOrder(tenants, tournaments);
+        order.verify(tenants).findForRegistrationUpdate(1);
+        order.verify(tournaments).findForRegistrationUpdate(7, 1);
+    }
+
+    @Test
+    public void rejectsDecisionsWhenTheOrganizationNoLongerExists() {
+        Mockito.when(tenants.findForRegistrationUpdate(1)).thenReturn(Optional.empty());
+        Assert.expectThrows(ValidateBadRequestException.class,
+                () -> service.decide(5, RegistrationReviewStatus.REJECTED, "editor"));
+        Mockito.verifyNoInteractions(tournaments, registrations);
     }
 
     @Test

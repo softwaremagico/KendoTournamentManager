@@ -78,7 +78,9 @@ import java.util.Set;
 @org.hibernate.annotations.Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 @Cacheable
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-@Table(name = "participants", uniqueConstraints = {@UniqueConstraint(columnNames = {"tenant_id", "id_card"})},
+@Table(name = "participants", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"tenant_id", "id_card"}),
+        @UniqueConstraint(name = "uq_participant_identity_hash", columnNames = {"tenant_id", "id_card_hash"})},
         indexes = {
                 @Index(name = "ind_club", columnList = "club"),
                 @Index(name = "ind_token", columnList = "temporal_token"),
