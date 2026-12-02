@@ -86,6 +86,22 @@ public class RegistrationTeamService {
         return assignParticipantInternal(tournament, participant, teamPreference, createdBy);
     }
 
+    /**
+     * Removes a participant from the team when they stop being a competitor.
+     * Teams are not modified after the tournament has started so that existing
+     * fights and results keep referring to the original lineup.
+     */
+    @Transactional
+    public void removeParticipant(Tournament tournament, Participant participant) {
+        if (tournament == null || participant == null || tournament.getStartedAt() != null) {
+            return;
+        }
+        teamProvider.get(tournament, participant).ifPresent(team -> {
+            team.removeMember(participant);
+            teamProvider.save(team);
+        });
+    }
+
     private String assignParticipantInternal(Tournament tournament, Participant participant, String teamPreference,
             String createdBy) {
         final Integer teamSize = tournament.getTeamSize();

@@ -44,6 +44,7 @@ import org.mockito.MockitoAnnotations;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -302,6 +303,59 @@ public class RegistrationControllerTest {
         assertThat(response.getRegistrationRoles()).containsExactly(RoleType.REFEREE);
         verify(roleProvider).createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true));
         verify(registrationTeamService, never()).assignParticipant(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldRemoveTeamMembershipWhenCompetitorBecomesReferee() {
+        final Tournament tournament = tournament(3);
+        final Participant existing = participant(9, "1234");
+        final Role competitorRole = new Role(tournament, existing, RoleType.COMPETITOR);
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(clubProvider.get(4)).thenReturn(Optional.of(club(4, "Existing club")));
+        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(roleProvider.getAll(tournament, RoleType.COMPETITOR)).thenReturn(List.of(competitorRole));
+        when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
+                .thenReturn(List.of(new Role(tournament, existing, RoleType.REFEREE)));
+
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.REFEREE));
+
+        final RegistrationResponseDTO response = controller.register(1, request, "public-registration");
+
+        assertThat(response.getRegistrationRoles()).containsExactly(RoleType.REFEREE);
+        assertThat(response.getTeamName()).isNull();
+        verify(registrationTeamService).removeParticipant(tournament, existing);
+        verify(registrationTeamService, never()).assignParticipant(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldKeepTeamMembershipWhenCompetitorBecomesRefereeAfterStart() {
+        final Tournament tournament = tournament(3);
+        tournament.setStartedAt(LocalDateTime.now());
+        final Participant existing = participant(9, "1234");
+        final Role competitorRole = new Role(tournament, existing, RoleType.COMPETITOR);
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(clubProvider.get(4)).thenReturn(Optional.of(club(4, "Existing club")));
+        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(roleProvider.getAll(tournament, RoleType.COMPETITOR)).thenReturn(List.of(competitorRole));
+        when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
+                .thenReturn(List.of(new Role(tournament, existing, RoleType.REFEREE),
+                        new Role(tournament, existing, RoleType.COMPETITOR)));
+        when(registrationTeamService.getTeamName(tournament, existing)).thenReturn("Team A");
+
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.REFEREE));
+
+        final RegistrationResponseDTO response = controller.register(1, request, "public-registration");
+
+        assertThat(response.getRegistrationRoles()).containsExactlyInAnyOrder(RoleType.REFEREE, RoleType.COMPETITOR);
+        assertThat(response.getTeamName()).isEqualTo("Team A");
+        verify(roleProvider).createOrUpdateRoles(eq(tournament), eq(existing),
+                eq(List.of(RoleType.REFEREE, RoleType.COMPETITOR)), isNull(), eq(true));
+        verify(registrationTeamService).removeParticipant(tournament, existing);
+        verify(registrationTeamService).getTeamName(tournament, existing);
     }
 
     @Test

@@ -93,7 +93,7 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-name").setValue(name);
         new InputField(webDriverClient, "registration-lastname").setValue(lastname);
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
-        new Dropdown(webDriverClient, "registration-role").selectAny(COMPETITOR_LABEL, "competitor");
+        new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
         new Dropdown(webDriverClient, "registration-team").select(teamName);
         webDriverClient.clickWizardryButton(By.id("registration-submit"));
@@ -131,8 +131,9 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-lastname").setValue(lastname);
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
         final boolean competitor = COMPETITOR_ROLE.equalsIgnoreCase(role);
-        new Dropdown(webDriverClient, "registration-role").selectAny(competitor ? COMPETITOR_LABEL : REFEREE_LABEL,
-                competitor ? "competitor" : "referee");
+        new Dropdown(webDriverClient, "registration-role").select(
+                competitor ? new String[]{COMPETITOR_LABEL, "competitor", "Competitor"}
+                        : new String[]{REFEREE_LABEL, "referee", "Referee"});
         final By teamPreferenceLocator = By.id("registration-team-preference");
         if (competitor) {
             if (!webDriverClient.findAll(By.id("registration-new-team")).isEmpty()) {

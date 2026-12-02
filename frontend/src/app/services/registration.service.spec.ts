@@ -1,4 +1,4 @@
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {of} from 'rxjs';
 import {EnvironmentService} from '../environment.service';
 import {RoleType} from '../models/role-type';
@@ -29,29 +29,38 @@ describe('RegistrationService', () => {
     service = new RegistrationService(http, environment, messages, logger, busy);
   });
 
-  it('requests the public configuration with the invitation as query parameter', () => {
+  function sentHeaders(spy: jasmine.Spy, optionsIndex: number): HttpHeaders {
+    const options = spy.calls.mostRecent().args[optionsIndex] as { headers: HttpHeaders };
+    return options.headers;
+  }
+
+  it('requests the public configuration with the invitation in a header', () => {
     let configuration: RegistrationConfiguration | undefined;
     service.configuration('jwt.invitation').subscribe(value => configuration = value);
 
-    expect(http.get).toHaveBeenCalledWith('/backend/registration/public/configuration?invitation=jwt.invitation');
+    expect(http.get).toHaveBeenCalledWith('/backend/registration/public/configuration', jasmine.any(Object));
+    expect(sentHeaders(http.get as jasmine.Spy, 1).get('X-Registration-Invitation')).toBe('jwt.invitation');
     expect(configuration?.tournamentName).toBe('Cup');
   });
 
-  it('posts the public registration request with the invitation as query parameter', () => {
+  it('posts the public registration request with the invitation in a header', () => {
     const request: RegistrationRequest = {
       idCard: '1234', name: 'Aki', lastname: 'Takeshi', roles: [RoleType.COMPETITOR], clubId: 3
     };
     let response: RegistrationResponse | undefined;
     service.register('jwt.invitation', request).subscribe(value => response = value);
 
-    expect(http.post).toHaveBeenCalledWith('/backend/registration/public/register?invitation=jwt.invitation', request);
+    expect(http.post).toHaveBeenCalledWith('/backend/registration/public/register', request, jasmine.any(Object));
+    expect(sentHeaders(http.post as jasmine.Spy, 2).get('X-Registration-Invitation')).toBe('jwt.invitation');
     expect(response?.name).toBe('Aki');
   });
 
-  it('encodes the invitation and releases the busy state', () => {
+  it('keeps the invitation out of the URL and releases the busy state', () => {
     service.configuration('a b/c').subscribe();
 
-    expect(http.get).toHaveBeenCalledWith('/backend/registration/public/configuration?invitation=a%20b%2Fc');
+    const url = (http.get as jasmine.Spy).calls.mostRecent().args[0] as string;
+    expect(url).not.toContain('invitation');
+    expect(sentHeaders(http.get as jasmine.Spy, 1).get('X-Registration-Invitation')).toBe('a b/c');
     expect(busy.isBusy.next).toHaveBeenCalledWith(false);
   });
 });

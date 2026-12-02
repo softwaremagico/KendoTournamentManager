@@ -26,6 +26,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -42,11 +44,12 @@ public class Dropdown {
         this.componentLocator = By.id(componentId);
     }
 
-    public void select(String label) {
-        selectAny(label);
-    }
-
-    public void selectAny(String... labels) {
+    /**
+     * Selects the option matching any of the supplied labels. Public pages may
+     * render translated role names, or the raw translation key while the active
+     * language is still loading, so callers can provide every accepted text.
+     */
+    public void select(String... labels) {
         webDriverClient.findVisible(componentLocator);
         final WebElement component = webDriverClient.findAll(componentLocator).stream().filter(WebElement::isDisplayed)
                 .reduce((first, second) -> second)
@@ -56,14 +59,21 @@ public class Dropdown {
         webDriverClient.getWebDriverWait().until(driver -> component.findElement(By.cssSelector(".dropdown-list"))
                 .getAttribute("class").contains("dropdown-open"));
         final By optionLocator = By.cssSelector("#" + componentId + " button[role='option']");
+        final List<String> expected = Arrays.stream(labels)
+                .filter(label -> label != null && !label.isBlank())
+                .map(label -> label.toLowerCase(Locale.ROOT))
+                .toList();
         webDriverClient.newWait()
                 .withMessage(() -> "Dropdown '" + componentId + "' options: "
-                        + webDriverClient.findAll(optionLocator).stream().map(WebElement::getText).toList())
+                        + webDriverClient.findAll(optionLocator).stream().map(WebElement::getText).toList()
+                        + " expected any of: " + expected)
                 .until(driver -> {
                     for (WebElement option : driver.findElements(optionLocator)) {
-                        if (option.isDisplayed() && option.isEnabled()
-                                && java.util.Arrays.stream(labels).anyMatch(label -> option.getText().toLowerCase(Locale.ROOT)
-                                        .contains(label.toLowerCase(Locale.ROOT)))) {
+                        if (!option.isDisplayed() || !option.isEnabled()) {
+                            continue;
+                        }
+                        final String optionText = option.getText().toLowerCase(Locale.ROOT);
+                        if (expected.stream().anyMatch(optionText::contains)) {
                             option.click();
                             return true;
                         }

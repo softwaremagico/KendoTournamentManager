@@ -130,10 +130,14 @@ in the listed order, then start 3.8.0 with `spring.kendo.datasource.jpa.hibernat
 
 The scripts add the revocable invitation version, the public-registration role
 metadata, and a uniqueness constraint for participants/roles. They remove
-historical duplicate role rows before adding the constraint. MySQL DDL commits
-implicitly, so restore the verified backup rather than rerunning a partially
-applied script.
-The review script adds the request history and reservation table.
+historical duplicate role rows before adding the constraint. The MySQL script
+uses guarded statements and is safe to rerun after a partial failure; still
+keep the verified backup until the upgraded application has been checked. The
+repetition and partial-application cases for the self-registration script can be verified with
+[`tests/test-mysql-self-registration.sh`](migrations/tests/test-mysql-self-registration.sh)
+when Docker is available. The review script adds the request history and
+reservation table. MySQL DDL commits implicitly; if the review script fails
+partway through, restore the verified backup before retrying.
 
 For details on generating invitations and on the participant form, see the
 wiki page [Tournament self-registration](https://github.com/softwaremagico/KendoTournamentManager/wiki/Tournament-Self-Registration).
