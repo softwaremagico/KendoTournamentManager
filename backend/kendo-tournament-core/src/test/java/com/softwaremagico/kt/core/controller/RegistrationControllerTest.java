@@ -90,7 +90,8 @@ public class RegistrationControllerTest {
         team.addMember(participant(11, "999"));
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.getAll()).thenReturn(List.of(club));
-        when(registrationTeamService.getAvailableTeams(tournament, 4)).thenReturn(List.of(team));
+        when(registrationTeamService.getAvailableTeams(tournament, null)).thenReturn(List.of(team));
+        when(registrationTeamService.filterAvailableTeams(any(), eq(4))).thenReturn(List.of(team));
 
         final var configuration = controller.getConfiguration(1);
 
@@ -112,7 +113,8 @@ public class RegistrationControllerTest {
         reservation.setTeamPreference("Club Team");
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.getAll()).thenReturn(List.of(club));
-        when(registrationTeamService.getAvailableTeams(tournament, 4)).thenReturn(List.of(team));
+        when(registrationTeamService.getAvailableTeams(tournament, null)).thenReturn(List.of(team));
+        when(registrationTeamService.filterAvailableTeams(any(), eq(4))).thenReturn(List.of(team));
         when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(reservation));
 
         final var configuration = controller.getConfiguration(1);

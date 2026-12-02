@@ -245,7 +245,7 @@ public class RegistrationController {
         dto.setName(club.getName());
         dto.setCity(club.getCity());
         dto.setCountry(club.getCountry());
-        final List<RegistrationTeamDTO> available = new ArrayList<>(registrationTeamService.getAvailableTeams(tournament, club.getId()).stream()
+        final List<RegistrationTeamDTO> available = new ArrayList<>(registrationTeamService.filterAvailableTeams(allTeams, club.getId()).stream()
                 .map(team -> toPublicTeam(team, tournament.getTeamSize(), pending))
                 .filter(team -> team.getFreeSlots() > 0)
                 .toList());
