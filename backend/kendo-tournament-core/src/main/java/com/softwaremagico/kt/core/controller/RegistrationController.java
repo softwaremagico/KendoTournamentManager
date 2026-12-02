@@ -98,8 +98,27 @@ public class RegistrationController {
         configuration.setAvailableRoles(PUBLIC_ROLES);
         final List<RegistrationReview> pending = reviewQueries.pendingForTournament(tournament);
         final List<Team> allTeams = registrationTeamService.getAvailableTeams(tournament, null);
-        configuration.setClubs(clubProvider.getAll().stream()
+        final List<RegistrationClubDTO> clubs = new ArrayList<>(clubProvider.getAll().stream()
                 .map(club -> toPublicClub(club, tournament, pending, allTeams)).toList());
+        for (RegistrationReview review : pending) {
+            if (review.getClub() != null || isBlank(review.getNewClubName()) || isBlank(review.getNewClubCity())
+                    || isBlank(review.getNewClubCountry())
+                    || clubs.stream().anyMatch(club -> sameClub(club, review))) {
+                continue;
+            }
+            final RegistrationClubDTO club = new RegistrationClubDTO();
+            club.setId(-clubs.size() - 1);
+            club.setPending(true);
+            club.setName(review.getNewClubName());
+            club.setCity(review.getNewClubCity());
+            club.setCountry(review.getNewClubCountry());
+            if (isTeamSelectionEnabled(tournament)) {
+                club.setTeams(proposedTeams(pending.stream().filter(candidate -> sameClub(club, candidate)).toList(),
+                        pending, allTeams, tournament.getTeamSize()));
+            }
+            clubs.add(club);
+        }
+        configuration.setClubs(clubs);
         return configuration;
     }
 
@@ -217,7 +236,8 @@ public class RegistrationController {
                 .toList());
         if (isTeamSelectionEnabled(tournament)) {
             pending.stream()
-                    .filter(review -> review.getClub() != null && Objects.equals(review.getClub().getId(), club.getId()))
+                    .filter(review -> review.getClub() != null && Objects.equals(review.getClub().getId(), club.getId())
+                            || review.getClub() == null && sameClub(dto, review))
                     .map(RegistrationReview::getTeamPreference)
                     .filter(Objects::nonNull)
                     .map(String::trim)
@@ -231,12 +251,40 @@ public class RegistrationController {
                             final RegistrationTeamDTO team = new RegistrationTeamDTO();
                             team.setName(name);
                             team.setFreeSlots(slots);
+                            team.setPending(true);
                             available.add(team);
                         }
                     });
         }
         dto.setTeams(available);
         return dto;
+    }
+
+    private boolean sameClub(RegistrationClubDTO club, RegistrationReview review) {
+        return review.getNewClubName() != null && review.getNewClubCity() != null
+                && club.getName().trim().equalsIgnoreCase(review.getNewClubName().trim())
+                && club.getCity() != null && club.getCity().trim().equalsIgnoreCase(review.getNewClubCity().trim());
+    }
+
+    private List<RegistrationTeamDTO> proposedTeams(List<RegistrationReview> clubRequests, List<RegistrationReview> pending,
+                                                    List<Team> allTeams, Integer teamSize) {
+        final List<RegistrationTeamDTO> result = new ArrayList<>();
+        for (RegistrationReview review : clubRequests) {
+            final String name = trimToNull(review.getTeamPreference());
+            if (name == null || allTeams.stream().anyMatch(team -> team.getName().equalsIgnoreCase(name))
+                    || result.stream().anyMatch(team -> team.getName().equalsIgnoreCase(name))) {
+                continue;
+            }
+            final int slots = RegistrationCapacity.availableSlots(teamSize, 0, RegistrationCapacity.pendingForTeam(pending, name));
+            if (slots > 0) {
+                final RegistrationTeamDTO team = new RegistrationTeamDTO();
+                team.setName(name);
+                team.setFreeSlots(slots);
+                team.setPending(true);
+                result.add(team);
+            }
+        }
+        return result;
     }
 
     private RegistrationTeamDTO toPublicTeam(Team team, Integer teamSize, List<RegistrationReview> pending) {

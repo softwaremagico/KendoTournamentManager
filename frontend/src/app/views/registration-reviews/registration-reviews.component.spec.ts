@@ -18,8 +18,9 @@ describe('RegistrationReviewsComponent', () => {
   beforeEach(() => {
     reviews = jasmine.createSpyObj('RegistrationReviewService', ['list', 'decide']);
     rbac = jasmine.createSpyObj('RbacService', ['isAllowed']);
-    const translation = jasmine.createSpyObj('TranslocoService', ['translate']);
+    const translation = jasmine.createSpyObj('TranslocoService', ['translate', 'selectTranslate']);
     translation.translate.and.callFake((key: string) => key);
+    translation.selectTranslate.and.callFake((key: string) => of(key));
     rbac.isAllowed.and.returnValue(true);
     reviews.list.and.returnValue(of([pending]));
     component = new RegistrationReviewsComponent(rbac, reviews, translation as unknown as TranslocoService);
@@ -32,6 +33,17 @@ describe('RegistrationReviewsComponent', () => {
     component.status = 'ALL';
     component.load();
     expect(reviews.list).toHaveBeenCalledWith(undefined);
+  });
+
+  it('shows the main columns in order and hides the remaining columns by default', () => {
+    component.ngOnInit();
+    expect(component.columns.filter(column => column.visible).map(column => column.prop))
+      .toEqual(['participantName', 'participantLastname', 'clubName', 'roleLabel', 'teamPreference', 'tournamentName', 'statusLabel']);
+    expect(component.columns.filter(column => !column.visible).map(column => column.prop))
+      .toEqual(['idCard', 'contactEmail', 'contactPhone', 'clubKind', 'newClubCity',
+        'newClubCountry', 'teamKind', 'submittedAt', 'processedBy', 'processedAt']);
+    expect(component.columns.findIndex(column => column.prop === 'statusLabel'))
+      .toBe(component.columns.findIndex(column => column.prop === 'tournamentName') + 1);
   });
 
   it('only lets pending requests be processed and reloads after approval', () => {

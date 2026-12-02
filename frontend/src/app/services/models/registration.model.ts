@@ -4,10 +4,12 @@ import {RoleType} from '../../models/role-type';
 export interface RegistrationTeam {
   name: string;
   freeSlots: number;
+  pending?: boolean;
 }
 
 export interface RegistrationClub {
   id: number;
+  pending?: boolean;
   name: string;
   city?: string;
   country?: string;

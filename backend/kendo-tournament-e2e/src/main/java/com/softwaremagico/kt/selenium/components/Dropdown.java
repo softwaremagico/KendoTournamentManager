@@ -43,6 +43,10 @@ public class Dropdown {
     }
 
     public void select(String label) {
+        selectAny(label);
+    }
+
+    public void selectAny(String... labels) {
         webDriverClient.findVisible(componentLocator);
         final WebElement component = webDriverClient.findAll(componentLocator).stream().filter(WebElement::isDisplayed)
                 .reduce((first, second) -> second)
@@ -52,14 +56,14 @@ public class Dropdown {
         webDriverClient.getWebDriverWait().until(driver -> component.findElement(By.cssSelector(".dropdown-list"))
                 .getAttribute("class").contains("dropdown-open"));
         final By optionLocator = By.cssSelector("#" + componentId + " button[role='option']");
-        final String expected = label.toLowerCase(Locale.ROOT);
         webDriverClient.newWait()
                 .withMessage(() -> "Dropdown '" + componentId + "' options: "
                         + webDriverClient.findAll(optionLocator).stream().map(WebElement::getText).toList())
                 .until(driver -> {
                     for (WebElement option : driver.findElements(optionLocator)) {
                         if (option.isDisplayed() && option.isEnabled()
-                                && option.getText().toLowerCase(Locale.ROOT).contains(expected)) {
+                                && java.util.Arrays.stream(labels).anyMatch(label -> option.getText().toLowerCase(Locale.ROOT)
+                                        .contains(label.toLowerCase(Locale.ROOT)))) {
                             option.click();
                             return true;
                         }

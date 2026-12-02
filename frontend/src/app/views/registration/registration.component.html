@@ -17,11 +17,11 @@
             <legend>{{ t('club') }}</legend>
             <div class="registration-radio-list">
               <biit-radio-button id="registration-existing-club" name="clubMode"
-                [(ngModel)]="clubMode" [ngModelOptions]="{standalone: true}" value="existing">
+                [(ngModel)]="clubMode" (ngModelChange)="onClubModeChange()" [ngModelOptions]="{standalone: true}" value="existing">
                 {{ t('registrationExistingClub') }}
               </biit-radio-button>
               <biit-radio-button id="registration-new-club" name="clubMode"
-                [(ngModel)]="clubMode" [ngModelOptions]="{standalone: true}" value="new">
+                [(ngModel)]="clubMode" (ngModelChange)="onClubModeChange()" [ngModelOptions]="{standalone: true}" value="new">
                 {{ t('registrationNewClub') }}
               </biit-radio-button>
             </div>
@@ -79,18 +79,31 @@
           @if (isTeamSelectionVisible()) {
             <fieldset class="registration-fieldset">
               <legend>{{ t('registrationTeamPreference') }}</legend>
-              @if (clubMode === 'existing') {
+              <div class="registration-radio-list">
+                @if (clubMode === 'existing') {
+                  <biit-radio-button id="registration-existing-team" name="teamMode"
+                    [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="existing">
+                    {{ t('registrationExistingTeam') }}
+                  </biit-radio-button>
+                }
+                <biit-radio-button id="registration-new-team" name="teamMode"
+                  [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="new">
+                  {{ t('registrationCreateTeam') }}
+                </biit-radio-button>
+              </div>
+              @if (teamMode === 'existing' && clubMode === 'existing') {
                 <biit-dropdown id="registration-team"
                   [ngModel]="(request.teamPreference ?? '') | dropdownInterface: teamOptions"
                   (ngModelChange)="request.teamPreference = $event.value || undefined"
                   [ngModelOptions]="{standalone: true}"
                   [data]="teamOptions" [label]="'label'" [value]="'value'"
                   [title]="t('registrationSelectTeam')"></biit-dropdown>
+              } @else {
+                <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
+                  [ngModelOptions]="{standalone: true}"
+                  [placeholder]="t('registrationNewTeam')"
+                  [description]="t('registrationTeamPreferenceHint', {teamSize: configuration.teamSize})"></biit-input-text>
               }
-              <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
-                [ngModelOptions]="{standalone: true}"
-                [placeholder]="t('registrationNewTeam')"
-                [description]="t('registrationTeamPreferenceHint', {teamSize: configuration.teamSize})"></biit-input-text>
             </fieldset>
           }
 

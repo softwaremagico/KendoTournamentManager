@@ -35,6 +35,15 @@ public class RegistrationTeamDTO implements Serializable {
 
     private Integer freeSlots;
 
+    private boolean pending;
+
+    public boolean isPending() {
+        return pending;
+    }
+
+    public void setPending(boolean pending) {
+        this.pending = pending;
+    }
     public String getName() {
         return name;
     }

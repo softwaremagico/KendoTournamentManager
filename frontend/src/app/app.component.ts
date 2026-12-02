@@ -11,6 +11,7 @@ import {completeIconSet} from "@biit-solutions/biit-icons-collection";
 import {AuthenticatedUser} from "./models/authenticated-user";
 import {ActivityService} from "./services/rbac/activity.service";
 import {takeUntil} from "rxjs";
+import {Router} from '@angular/router';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -28,7 +29,8 @@ export class AppComponent extends RbacBasedComponent {
   constructor(public translocoService: TranslocoService, public loginService: LoginService, public loggedInService: LoggedInService,
               protected userSessionService: UserSessionService, rbacService: RbacService, biitIconService: BiitIconService,
                projectModeChangedService: ProjectModeChangedService,
-               protected sessionService: UserSessionService, private readonly activityService: ActivityService) {
+               protected sessionService: UserSessionService, private readonly activityService: ActivityService,
+               private readonly router: Router) {
     super(rbacService);
     this.setLanguage();
     this.applyStoredTheme();
@@ -38,6 +40,10 @@ export class AppComponent extends RbacBasedComponent {
     projectModeChangedService.isProjectMode.pipe(takeUntil(this.destroySubject)).subscribe((_mode: boolean): void => {
       this.hideMenu = _mode;
     });
+  }
+
+  get isRegistrationRoute(): boolean {
+    return this.router.parseUrl(this.router.url).root.children['primary']?.segments[0]?.path === 'register';
   }
 
   private applyStoredTheme(): void {

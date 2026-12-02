@@ -35,6 +35,8 @@ public class RegistrationClubDTO implements Serializable {
 
     private Integer id;
 
+    private boolean pending;
+
     private String name;
 
     private String city;
@@ -45,6 +47,14 @@ public class RegistrationClubDTO implements Serializable {
 
     public Integer getId() {
         return id;
+    }
+
+    public boolean isPending() {
+        return pending;
+    }
+
+    public void setPending(boolean pending) {
+        this.pending = pending;
     }
 
     public void setId(Integer id) {
