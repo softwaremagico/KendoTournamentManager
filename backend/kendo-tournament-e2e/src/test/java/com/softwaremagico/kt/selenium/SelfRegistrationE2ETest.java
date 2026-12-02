@@ -309,8 +309,8 @@ public class SelfRegistrationE2ETest {
         Assert.assertEquals(participantCount(name), 0, "Rejecting a request must not create a participant.");
         Assert.assertTrue(teamNames(tournamentId).isEmpty(), "Rejecting a request must not create a team.");
 
-        new org.openqa.selenium.support.ui.Select(adminClient.findVisible(By.id("registration-review-status")))
-                .selectByValue("REJECTED");
+        new com.softwaremagico.kt.selenium.components.Dropdown(adminClient, "registration-review-status")
+                .select("Rechazadas", "Rejected");
         table.waitUntilContainsText(name);
         Assert.assertFalse(adminClient.findVisible(By.id("registration-review-reject")).isEnabled());
     }
@@ -333,13 +333,12 @@ public class SelfRegistrationE2ETest {
                 const config = window.__config || __config;
                 const token = new URLSearchParams(new URL(link).hash.split('?')[1]).get('invitation');
                 const url = config.backendUrl + '/registration/public/';
-                const suffixQuery = '?invitation=' + encodeURIComponent(token);
-                fetch(url + 'configuration' + suffixQuery)
+                fetch(url + 'configuration', {headers:{'X-Registration-Invitation':token}})
                   .then(r => r.json()).then(async data => {
                     const club = data.clubs.find(c => c.name === clubName);
                     if (!club) { done({error:'Club not found'}); return; }
-                    const submit = n => fetch(url + 'register' + suffixQuery, {
-                      method:'POST', headers:{'Content-Type':'application/json'},
+                    const submit = n => fetch(url + 'register', {
+                      method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':token},
                       body:JSON.stringify({clubId:club.id, idCard:'RACE-' + n + suffix,
                         name:'Race' + n + suffix, lastname:'Player', roles:['COMPETITOR'], teamPreference:'Race Team'})
                     }).then(async r => ({status:r.status, body:await r.text()}));
