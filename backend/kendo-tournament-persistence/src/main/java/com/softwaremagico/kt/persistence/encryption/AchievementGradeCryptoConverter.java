@@ -49,8 +49,7 @@ public class AchievementGradeCryptoConverter extends AbstractCryptoConverter<Ach
         try {
             return (dbData == null || dbData.isEmpty()) ? null : AchievementGrade.getType(dbData);
         } catch (NumberFormatException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid grade value '{}' in database. Cause: {}", dbData,
-                    ex.getMessage());
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return null;
         }
     }

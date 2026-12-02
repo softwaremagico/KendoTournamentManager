@@ -81,9 +81,7 @@ public class LocalDateTimeCryptoConverter extends AbstractCryptoConverter<LocalD
                 //Try with offset.
                 return OffsetDateTime.parse(dbData, formatterOffset).toLocalDateTime();
             } catch (DateTimeParseException offsetException) {
-                EncryptorLogger.errorMessage(this.getClass(),
-                        "Invalid datetime value '{}' in database. Causes: '{}', '{}', '{}'", dbData,
-                        numberFormatException.getMessage(), ex.getMessage(), offsetException.getMessage());
+                EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted datetime value.");
                 return null;
             }
         }
@@ -93,8 +91,6 @@ public class LocalDateTimeCryptoConverter extends AbstractCryptoConverter<LocalD
         try {
             return LocalDateTime.parse(dbData, dateTimeFormatter);
         } catch (DateTimeParseException ex) {
-            EncryptorLogger.debug(this.getClass(), "Datetime '{}' does not match formatter '{}': {}", dbData,
-                    dateTimeFormatter, ex.getMessage());
             return null;
         }
     }

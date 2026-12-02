@@ -21,7 +21,6 @@ package com.softwaremagico.kt.persistence.encryption;
  * #L%
  */
 
-import com.softwaremagico.kt.logger.EncryptorLogger;
 import com.softwaremagico.kt.logger.KendoTournamentLogger;
 
 import javax.crypto.BadPaddingException;
@@ -84,7 +83,7 @@ public class GCMCipherEngine implements ICipherEngine {
     }
 
     @Override
-    public String encrypt(String input, String password) throws InvalidEncryptionException {
+    public synchronized String encrypt(String input, String password) throws InvalidEncryptionException {
         try {
             if (input == null) {
                 return null;
@@ -96,11 +95,10 @@ public class GCMCipherEngine implements ICipherEngine {
             final byte[] encryptedBytes = ByteBuffer.allocate(iv.length + salt.length + encryptedText.length).put(iv)
                     .put(salt).put(encryptedText).array();
             final String encodedValue = Base64.getEncoder().encodeToString(encryptedBytes);
-            EncryptorLogger.debug(this.getClass(), "Encrypted value for '{}' is '{}'.", input, encodedValue);
             return encodedValue;
         } catch (BadPaddingException | IllegalBlockSizeException | InvalidAlgorithmParameterException
                 | InvalidKeyException | NoSuchPaddingException | NoSuchAlgorithmException | InvalidKeySpecException e) {
-            KendoTournamentLogger.warning(this.getClass(), "Error encrypting value '{}': {}", input, e);
+            KendoTournamentLogger.warning(this.getClass(), "Error encrypting database value.");
             throw new InvalidEncryptionException(e);
         }
     }
@@ -111,7 +109,7 @@ public class GCMCipherEngine implements ICipherEngine {
     }
 
     @Override
-    public String decrypt(String encrypted, String password) throws InvalidEncryptionException {
+    public synchronized String decrypt(String encrypted, String password) throws InvalidEncryptionException {
         try {
             if (encrypted == null) {
                 return null;
@@ -129,7 +127,6 @@ public class GCMCipherEngine implements ICipherEngine {
             getCipher().init(Cipher.DECRYPT_MODE, getAESKey(password, salt), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
             final byte[] decryptedBytes = cipher.doFinal(cipherText);
             final String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
-            EncryptorLogger.debug(this.getClass(), "Decrypted value for '{}' is '{}'.", encrypted, decrypted);
             return decrypted;
         } catch (BadPaddingException
                  | IllegalBlockSizeException
