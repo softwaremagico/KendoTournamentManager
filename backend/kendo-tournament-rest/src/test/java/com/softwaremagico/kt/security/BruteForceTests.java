@@ -106,7 +106,9 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
                     .perform(post("/auth/public/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(toJson(request)))
-                    .andExpect(MockMvcResultMatchers.status().isLocked())
+                    .andExpect(MockMvcResultMatchers.status().isTooManyRequests())
+                    .andExpect(MockMvcResultMatchers.header().string(HttpHeaders.RETRY_AFTER,
+                            org.hamcrest.Matchers.matchesPattern("[1-9][0-9]*")))
                     .andExpect(MockMvcResultMatchers.header().doesNotExist(HttpHeaders.AUTHORIZATION))
                     .andReturn();
         } finally {
