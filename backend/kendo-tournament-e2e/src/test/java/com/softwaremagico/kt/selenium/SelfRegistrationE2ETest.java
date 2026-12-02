@@ -89,6 +89,77 @@ public class SelfRegistrationE2ETest {
     }
 
     @Test
+    public void proposedClubAndTeamAreCreatedOnlyOnApprovalAndCanBeJoined() {
+        final String tournamentName = "Approval lifecycle " + identifier;
+        final String clubName = "Approval club " + identifier;
+        final String teamName = "Approval team " + identifier;
+        final String first = "ApprovalFirst" + identifier;
+        final String second = "ApprovalSecond" + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        final int id = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.openRegistrationQrLink(tournamentName);
+        final RegistrationPage registration = openGuest(link);
+        registration.registerWithNewClub(first, "Player", "LIFE1" + identifier, clubName, "Madrid", "Spain",
+                "Competitor", teamName);
+        Assert.assertFalse(clubExists(clubName));
+        Assert.assertFalse(teamNames(id).contains(teamName));
+        Assert.assertEquals(participantCount(first), 0);
+        decideReview(id, first, "approve");
+        Assert.assertTrue(clubExists(clubName));
+        Assert.assertTrue(teamNames(id).contains(teamName));
+        Assert.assertEquals(participantCount(first), 1);
+        Assert.assertEquals(roleTypes(id, first), List.of(COMPETITOR));
+        registration.open(link);
+        registration.registerWithExistingTeam(second, "Player", "LIFE2" + identifier, clubName, teamName);
+        Assert.assertEquals(participantCount(second), 0);
+        decideReview(id, second, "approve");
+        Assert.assertEquals(participantCount(second), 1);
+        Assert.assertEquals(roleTypes(id, second), List.of(COMPETITOR));
+        Assert.assertEquals(teamNames(id), List.of(teamName));
+        assertMemberCounts(id, LEAGUE_TEAM_SIZE);
+    }
+
+    @Test
+    public void sharedPendingProposalsAreCreatedOnceAndReservationsHideFullTeam() {
+        final String tournamentName = "Shared proposals " + identifier;
+        final String clubName = "Shared club " + identifier;
+        final String teamName = "Shared team " + identifier;
+        final String first = "SharedFirst" + identifier;
+        final String second = "SharedSecond" + identifier;
+        final String third = "SharedThird" + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, CHAMPIONSHIP_TEAM_SIZE);
+        final int id = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.openRegistrationQrLink(tournamentName);
+        final RegistrationPage registration = openGuest(link);
+        registration.registerWithNewClub(first, "Player", "SHARED1" + identifier, clubName, "Madrid", "Spain",
+                "Competitor", teamName);
+        registration.open(link);
+        registration.registerWithExistingTeam(second, "Player", "SHARED2" + identifier, clubName, teamName);
+        Assert.assertFalse(clubExists(clubName));
+        Assert.assertFalse(teamNames(id).contains(teamName));
+        Assert.assertEquals(participantCount(first), 0);
+        Assert.assertEquals(participantCount(second), 0);
+        decideReview(id, first, "approve");
+        decideReview(id, second, "approve");
+        Assert.assertEquals(list(adminGet("/clubs")).stream()
+                .filter(item -> clubName.equalsIgnoreCase(String.valueOf(item.get("name")))).count(), 1L);
+        Assert.assertEquals(teamNames(id), List.of(teamName));
+        Assert.assertEquals(roleTypes(id, first), List.of(COMPETITOR));
+        Assert.assertEquals(roleTypes(id, second), List.of(COMPETITOR));
+        registration.open(link);
+        registration.registerWithExistingTeam(third, "Player", "SHARED3" + identifier, clubName, teamName);
+        Assert.assertEquals(participantCount(third), 0);
+        registration.open(link);
+        registration.assertTeamNotOffered(clubName, teamName);
+    }
+
+    @Test
     public void credentialFreeRegistrationReusesDataCreatesTeamsAndAppliesTheLastRole() {
         final String tournamentName = "Self Registration Rules " + identifier;
         final TournamentPage tournaments = new TournamentPage(adminClient);
@@ -340,7 +411,7 @@ public class SelfRegistrationE2ETest {
 
     private int participantCount(String name) {
         return (int) list(adminGet("/participants")).stream()
-                .filter(participant -> name.equals(participant.get("name")))
+                .filter(participant -> name.equalsIgnoreCase(String.valueOf(participant.get("name"))))
                 .count();
     }
 
@@ -365,12 +436,12 @@ public class SelfRegistrationE2ETest {
     }
 
     private boolean clubExists(String name) {
-        return list(adminGet("/clubs")).stream().anyMatch(item -> name.equals(item.get("name")));
+        return list(adminGet("/clubs")).stream().anyMatch(item -> name.equalsIgnoreCase(String.valueOf(item.get("name"))));
     }
 
     private List<String> roleTypes(int tournamentId, String participantName) {
         return list(adminGet("/roles/tournaments/" + tournamentId)).stream()
-                .filter(role -> participantName.equals(participantName(role)))
+                .filter(role -> participantName.equalsIgnoreCase(String.valueOf(participantName(role))))
                 .map(role -> String.valueOf(role.get("roleType")))
                 .sorted()
                 .toList();

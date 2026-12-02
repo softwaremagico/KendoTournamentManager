@@ -81,6 +81,44 @@ describe('RegistrationComponent', () => {
     expect(component.request.teamPreference).toBeUndefined();
   });
 
+  it('clears the team preference when switching team or club modes', () => {
+    createComponent('jwt.invitation');
+    component.request.teamPreference = 'Existing Team';
+    component.teamMode = 'new';
+    component.onTeamModeChange();
+    expect(component.request.teamPreference).toBeUndefined();
+    component.request.teamPreference = 'Proposed Team';
+    component.clubMode = 'new';
+    component.onClubModeChange();
+    expect(component.teamMode).toBe('new');
+    expect(component.request.teamPreference).toBeUndefined();
+    component.clubMode = 'existing';
+    component.onClubModeChange();
+    expect(component.teamMode).toBe('existing');
+  });
+
+  it('submits a selected pending club as a proposal without a persisted club id', () => {
+    const pendingClub: RegistrationConfiguration = {...configuration, clubs: [{
+      id: -1, pending: true, name: 'Sakura', city: 'Madrid', country: 'Spain',
+      teams: [{name: 'Sakura A', freeSlots: 1, pending: true}]
+    }]};
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(pendingClub));
+    component.ngOnInit();
+    fillRequiredFields();
+    component.onClubChange('-1');
+    expect(component.teamOptions[1].value).toBe('Sakura A');
+    component.request.teamPreference = 'Sakura A';
+    registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
+    component.submit();
+    const request = registrationService.register.calls.mostRecent().args[1];
+    expect(request.clubId).toBeUndefined();
+    expect(request.newClubName).toBe('Sakura');
+    expect(request.newClubCity).toBe('Madrid');
+    expect(request.newClubCountry).toBe('Spain');
+    expect(request.teamPreference).toBe('Sakura A');
+  });
+
   it('shows an error when the invitation cannot be resolved', () => {
     createComponent('jwt.invitation');
     registrationService.configuration.and.returnValue(of(undefined as unknown as RegistrationConfiguration));

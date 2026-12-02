@@ -814,6 +814,7 @@
   "tournamentType": "Tipo",
   "tournamentUnlock": "Permite realizar cambios en el torneo",
   "tournamentUpdated": "El campeonato ha sido actualizado.",
+  "tournament": "Torneo",
   "tournaments": "Torneos",
   "tree": "Campeonato (Tentori Shiai)",
   "treeHint": "Torneo en Árbol o Tentori Shiai",
@@ -879,7 +880,7 @@
   "registrationTeamPreference": "Equipo preferido",
   "registrationTeamPreferenceHint": "Los equipos tendrán hasta {{teamSize}} miembros.",
   "registrationSelectTeam": "Seleccione un equipo",
-  "registrationNewTeam": "Escriba un equipo nuevo (opcional)",
+  "registrationNewTeam": "Escriba un equipo nuevo",
   "registrationTeamWithSlots": "{{team}} ({{slots}} plazas libres)",
   "registrationTeamFull": "{{team}} (completo; se creará otro equipo)",
   "registrationSubmit": "Inscribirse",
@@ -890,7 +891,9 @@
   "registrationError": "No se pudo cargar el formulario de inscripción. El enlace de invitación puede ser inválido o haber caducado.",
   "registrationSubmitError": "No se pudo completar la inscripción. Inténtelo de nuevo.",
   "registrationInvalidInvitation": "Se necesita un enlace de invitación válido para inscribirse.",
-  "registrationEmail": "Correo electrónico (opcional)",
-  "registrationPhone": "Teléfono (opcional)",
-  "registrationContactOptional": "Opcional. Visible solo para los organizadores durante la revisión."
+  "registrationExistingTeam": "Equipo existente",
+  "registrationCreateTeam": "Equipo nuevo",
+  "registrationEmail": "Correo electrónico",
+  "registrationPhone": "Teléfono",
+  "registrationContactOptional": "Visible solo para los organizadores durante la revisión."
 }

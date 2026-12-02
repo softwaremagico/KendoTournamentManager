@@ -9,6 +9,7 @@ import {BiitIconService} from '@biit-solutions/wizardry-theme/icon';
 import {ProjectModeChangedService} from './services/notifications/project-mode-changed.service';
 import {ActivityService} from './services/rbac/activity.service';
 import {AuthenticatedUser} from './models/authenticated-user';
+import {Router, DefaultUrlSerializer} from '@angular/router';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -20,6 +21,7 @@ describe('AppComponent', () => {
   let biitIconServiceSpy: jasmine.SpyObj<BiitIconService>;
   let projectModeChangedServiceMock: ProjectModeChangedService;
   let activityServiceSpy: jasmine.SpyObj<ActivityService>;
+  let router: Router;
 
   const loggedUser = {
     id: 1,
@@ -37,6 +39,7 @@ describe('AppComponent', () => {
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
     biitIconServiceSpy = jasmine.createSpyObj('BiitIconService', ['registerIcons']);
     activityServiceSpy = jasmine.createSpyObj('ActivityService', ['setRoles']);
+    router = {url: '/tournaments', parseUrl: (url: string) => new DefaultUrlSerializer().parse(url)} as Router;
 
     loggedInServiceMock = {
       isUserLoggedIn: new BehaviorSubject<boolean>(false)
@@ -61,7 +64,8 @@ describe('AppComponent', () => {
       biitIconServiceSpy,
       projectModeChangedServiceMock,
       userSessionServiceSpy,
-      activityServiceSpy
+      activityServiceSpy,
+      router
     );
   });
 
@@ -86,7 +90,8 @@ describe('AppComponent', () => {
       biitIconServiceSpy,
       projectModeChangedServiceMock,
       userSessionServiceSpy,
-      activityServiceSpy
+      activityServiceSpy,
+      router
     );
 
     expect(document.body.classList.contains('dark-mode')).toBeTrue();
@@ -113,7 +118,8 @@ describe('AppComponent', () => {
       biitIconServiceSpy,
       projectModeChangedServiceMock,
       userSessionServiceSpy,
-      activityServiceSpy
+      activityServiceSpy,
+      router
     );
 
     expect(activityServiceSpy.setRoles).not.toHaveBeenCalledWith(undefined as any);
@@ -133,6 +139,14 @@ describe('AppComponent', () => {
 
     projectModeChangedServiceMock.isProjectMode.next(false);
     expect(component.hideMenu).toBeFalse();
+  });
+
+  it('identifies registration routes without matching similarly named routes', () => {
+    Object.defineProperty(router, 'url', {value: '/register/invitation?source=qr', configurable: true});
+    expect(component.isRegistrationRoute).toBeTrue();
+
+    Object.defineProperty(router, 'url', {value: '/register-reviews', configurable: true});
+    expect(component.isRegistrationRoute).toBeFalse();
   });
 
   it('should toggle selectedRow off when same row is clicked', () => {
@@ -164,11 +178,11 @@ describe('AppComponent', () => {
       biitIconServiceSpy,
       projectModeChangedServiceMock,
       userSessionServiceSpy,
-      activityServiceSpy
+      activityServiceSpy,
+      router
     );
 
     expect(translocoServiceSpy.setActiveLang).toHaveBeenCalledWith('en');
     expect(component.selectedLanguage).toBe('en');
   });
 });
-

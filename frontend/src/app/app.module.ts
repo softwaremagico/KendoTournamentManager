@@ -115,7 +115,8 @@ import {
 import {HasPermissionPipe} from "./pipes/has-permission.pipe";
 import {BiitDatatableModule} from "@biit-solutions/wizardry-theme/table";
 import {BiitPopupModule} from "@biit-solutions/wizardry-theme/popup";
-import {BiitInputTextModule, BiitToggleModule} from '@biit-solutions/wizardry-theme/inputs';
+import {BiitDropdownModule, BiitInputTextModule, BiitToggleModule} from '@biit-solutions/wizardry-theme/inputs';
+import {DropdownInterfacePipeModule} from './pipes/dropdown-interface-pipe/dropdown-interface-pipe.module';
 import {BiitIconModule} from '@biit-solutions/wizardry-theme/icon';
 import {TournamentFormPopupModule} from "./views/tournament-list/tournament-form-popup/tournament-form-popup.module";
 import {
@@ -153,6 +154,8 @@ registerLocaleData(localeFR, "fr");
         RegistrationReviewsComponent
     ],
     bootstrap: [AppComponent], imports: [NavbarModule,
+        BiitDropdownModule,
+        DropdownInterfacePipeModule,
         BrowserModule,
         MatToolbarModule,
         MatSidenavModule,

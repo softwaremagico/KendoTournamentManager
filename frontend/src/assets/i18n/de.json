@@ -793,6 +793,7 @@
   "tournamentTeamSize": "Teamgröße",
   "tournamentUnlock": "Ermöglicht es Ihnen, Änderungen am Turnier vorzunehmen",
   "tournamentUpdated": "Der Turnier wurde gespeichert.",
+  "tournament": "Turnier",
   "tournaments": "Turnier",
   "tree": "Meisterschaft (Tentori Shiai)",
   "treeHint": "Turnier im K.-o.-System (Tentori Shiai)",
@@ -879,7 +880,7 @@
   "registrationTeamPreference": "Bevorzugtes Team",
   "registrationTeamPreferenceHint": "Teams haben bis zu {{teamSize}} Mitgliedern.",
   "registrationSelectTeam": "Team auswählen",
-  "registrationNewTeam": "Neues Team eingeben (optional)",
+  "registrationNewTeam": "Neues Team eingeben",
   "registrationTeamWithSlots": "{{team}} ({{slots}} freie Plätze)",
   "registrationTeamFull": "{{team}} (voll - ein neues Team wird erstellt)",
   "registrationSubmit": "Anmelden",
@@ -890,7 +891,9 @@
   "registrationError": "Das Anmeldeformular konnte nicht geladen werden. Der Einladungslink ist möglicherweise ungültig oder abgelaufen.",
   "registrationSubmitError": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "registrationInvalidInvitation": "Zur Anmeldung ist ein gültiger Einladungslink erforderlich.",
-  "registrationEmail": "E-Mail (optional)",
-  "registrationPhone": "Telefon (optional)",
-  "registrationContactOptional": "Optional. Während der Prüfung nur für Organisatoren sichtbar."
+  "registrationExistingTeam": "Bestehendes Team",
+  "registrationCreateTeam": "Neues Team",
+  "registrationEmail": "E-Mail",
+  "registrationPhone": "Telefon",
+  "registrationContactOptional": "Während der Prüfung nur für Organisatoren sichtbar."
 }
