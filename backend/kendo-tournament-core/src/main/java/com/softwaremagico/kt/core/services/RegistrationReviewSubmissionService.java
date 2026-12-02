@@ -66,10 +66,13 @@ public class RegistrationReviewSubmissionService {
      * across all application instances.
      */
     @Transactional
-    public RegistrationReview submit(Integer tournamentId, RegistrationRequestDTO request) {
+    public RegistrationReview submit(Integer tournamentId, RegistrationRequestDTO request, int invitationVersion) {
         final int tenantId = TenantContext.getRequiredTenantId();
         final Tournament tournament = tournaments.findForRegistrationUpdate(tournamentId, tenantId)
                 .orElseThrow(() -> new ValidateBadRequestException(getClass(), "Tournament not found."));
+        if (tournament.getRegistrationVersion() != invitationVersion) {
+            throw new ValidateBadRequestException(getClass(), "This registration invitation has been revoked.");
+        }
         if (tournament.isLocked()) {
             throw new ValidateBadRequestException(getClass(), "Registration is closed for this tournament.");
         }
