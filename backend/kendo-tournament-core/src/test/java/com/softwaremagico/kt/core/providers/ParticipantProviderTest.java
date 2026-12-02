@@ -42,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -135,7 +136,7 @@ public class ParticipantProviderTest {
         when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(p1, p2));
 
         assertThat(provider.findByIdCard("x-200")).contains(p2);
-        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+        verify(participantRepository, never()).save(any(Participant.class));
     }
 
     @Test
@@ -145,8 +146,8 @@ public class ParticipantProviderTest {
         final String hash = com.softwaremagico.kt.persistence.encryption.SHA512HashGenerator.createHash("X200");
         when(participantRepository.findByIdCardHash(hash)).thenReturn(Optional.of(participant));
         assertThat(provider.findByIdCard("x-200")).contains(participant);
-        verify(participantRepository, org.mockito.Mockito.never()).findByIdCardHashIsNull();
-        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+        verify(participantRepository, never()).findByIdCardHashIsNull();
+        verify(participantRepository, never()).save(any(Participant.class));
     }
 
     @Test
@@ -156,7 +157,7 @@ public class ParticipantProviderTest {
         participant.setIdCard("X200");
         when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(participant));
         assertThat(provider.findByIdCard("x-200")).contains(participant);
-        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+        verify(participantRepository, never()).save(any(Participant.class));
         assertThat(provider.findByIdCardForWrite("x-200")).contains(participant);
         verify(participantRepository).save(participant);
     }
@@ -320,7 +321,6 @@ public class ParticipantProviderTest {
         return duel;
     }
 }
-
 
 
 
