@@ -100,7 +100,7 @@ public class RegistrationPublicService {
         noStore(response);
         try {
             final RegistrationInvitation decoded = validate(invitation);
-            submissions.submit(decoded.tournamentId(), request);
+            submissions.submit(decoded.tournamentId(), request, decoded.version());
             // Do not reveal whether the ID belongs to an existing participant.
             final RegistrationResponseDTO acknowledgement = new RegistrationResponseDTO();
             acknowledgement.setName(request.getName().trim());

@@ -128,7 +128,7 @@ public class QrControllerTest {
         final Field versionField = Tournament.class.getDeclaredField("registrationVersion");
         versionField.setAccessible(true);
         versionField.setInt(tournament, 0);
-        when(tournamentProvider.get(7)).thenReturn(Optional.of(tournament));
+        when(tournamentProvider.getForRegistrationUpdate(7)).thenReturn(Optional.of(tournament));
         when(qrProvider.getQr(anyString(), anyInt(), any(), any(Color.class), any(Color.class), anyString()))
                 .thenReturn(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB));
         TenantContext.setTenantId(3);
