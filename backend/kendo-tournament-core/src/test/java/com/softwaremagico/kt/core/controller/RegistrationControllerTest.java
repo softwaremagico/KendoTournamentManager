@@ -187,7 +187,7 @@ public class RegistrationControllerTest {
     }
 
     @Test
-    public void shouldReuseExistingParticipantAndAddBothPublicRoles() {
+    public void shouldReuseExistingParticipantAndFilterOrganizerRoleFromResponse() {
         final Tournament tournament = tournament(1);
         final Club club = club(4, "Existing club");
         final Participant existing = participant(9, "1234");
@@ -205,7 +205,7 @@ public class RegistrationControllerTest {
 
         final RegistrationRequestDTO request = request();
         request.setClubId(4);
-        request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
+        request.setRoles(List.of(RoleType.REFEREE));
         request.setTeamPreference("Ignored");
 
         final RegistrationResponseDTO response = controller.register(1, request, "public-registration");
@@ -220,6 +220,17 @@ public class RegistrationControllerTest {
         verify(participantProvider, never()).save(any(Participant.class));
         verify(roleProvider).createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true));
         verify(registrationTeamService, never()).assignParticipant(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldRejectMultiplePublicRolesBeforeChangingParticipants() {
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament(1)));
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
+        assertThatThrownBy(() -> controller.register(1, request, "public-registration"))
+                .isInstanceOf(ValidateBadRequestException.class);
+        verify(participantProvider, never()).save(any(Participant.class));
     }
 
     @Test
