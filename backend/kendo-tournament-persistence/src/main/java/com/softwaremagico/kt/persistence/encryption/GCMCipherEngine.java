@@ -40,8 +40,6 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.util.Base64;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static com.softwaremagico.kt.persistence.encryption.KeyProperty.getDatabaseEncryptionKey;
 
@@ -58,9 +56,10 @@ public class GCMCipherEngine implements ICipherEngine {
     private static final String SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int TAG_LENGTH_BIT = 128;
     private static final byte[] FIXED_SALT = "KendoTournamentManager-v2".getBytes(StandardCharsets.UTF_8);
-    private static final Map<String, SecretKeySpec> DERIVED_KEYS = new ConcurrentHashMap<>();
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private Cipher cipher;
+    private String cachedPassword;
+    private SecretKeySpec cachedKey;
 
     public static byte[] getRandomNonce(int numBytes) {
         final byte[] nonce = new byte[numBytes];
@@ -80,15 +79,14 @@ public class GCMCipherEngine implements ICipherEngine {
         return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), SECRET_KEY_ALGORITHM);
     }
 
-    private static synchronized SecretKeySpec getFixedKey(String password)
+    private SecretKeySpec getFixedKey(String password)
             throws NoSuchAlgorithmException, InvalidKeySpecException {
         final String cacheKey = password == null ? "" : password;
-        SecretKeySpec key = DERIVED_KEYS.get(cacheKey);
-        if (key == null) {
-            key = getAESKey(password, FIXED_SALT);
-            DERIVED_KEYS.put(cacheKey, key);
+        if (cachedKey == null || !cacheKey.equals(cachedPassword)) {
+            cachedKey = getAESKey(password, FIXED_SALT);
+            cachedPassword = cacheKey;
         }
-        return key;
+        return cachedKey;
     }
 
     // AES-GCM needs GCMParameterSpec

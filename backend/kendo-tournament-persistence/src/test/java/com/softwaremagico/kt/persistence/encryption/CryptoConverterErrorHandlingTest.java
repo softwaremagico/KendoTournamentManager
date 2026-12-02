@@ -12,6 +12,7 @@ import static org.testng.Assert.assertNull;
  * Invalid stored values must be reported without writing the decoded value to
  * the application log.
  */
+@Test(groups = "cryptoConverters")
 public class CryptoConverterErrorHandlingTest {
     private static final String INVALID_VALUE = "not-a-valid-value";
 

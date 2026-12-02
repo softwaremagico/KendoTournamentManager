@@ -29,6 +29,7 @@ import java.util.Base64;
 
 import static org.mockito.Mockito.mockStatic;
 
+@Test(groups = "cryptoConverters")
 public class VersionedCipherEngineTest {
     private static final String PASSWORD = "test-database-key";
     private static final String MESSAGE = "Sensitive value";

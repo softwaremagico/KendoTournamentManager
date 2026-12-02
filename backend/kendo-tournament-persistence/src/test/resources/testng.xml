@@ -66,6 +66,8 @@
             <class name="com.softwaremagico.kt.persistence.values.PersistenceValuesCoverageTest"/>
             <class name="com.softwaremagico.kt.persistence.encryption.DoubleCryptoConverterTest"/>
             <class name="com.softwaremagico.kt.persistence.encryption.GCMCipherEngineTest"/>
+            <class name="com.softwaremagico.kt.persistence.encryption.VersionedCipherEngineTest"/>
+            <class name="com.softwaremagico.kt.persistence.encryption.CryptoConverterErrorHandlingTest"/>
             <class name="com.softwaremagico.kt.persistence.encryption.IntegerCryptoConverterTest"/>
             <class name="com.softwaremagico.kt.persistence.encryption.SHA512HashGeneratorTest"/>
             <class name="com.softwaremagico.kt.persistence.encryption.StringCryptoConverterTest"/>
