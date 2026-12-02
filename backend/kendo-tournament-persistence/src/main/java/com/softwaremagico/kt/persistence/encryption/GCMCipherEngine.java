@@ -80,15 +80,13 @@ public class GCMCipherEngine implements ICipherEngine {
         return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), SECRET_KEY_ALGORITHM);
     }
 
-    private static SecretKeySpec getFixedKey(String password) throws NoSuchAlgorithmException, InvalidKeySpecException {
+    private static synchronized SecretKeySpec getFixedKey(String password)
+            throws NoSuchAlgorithmException, InvalidKeySpecException {
         final String cacheKey = password == null ? "" : password;
         SecretKeySpec key = DERIVED_KEYS.get(cacheKey);
         if (key == null) {
             key = getAESKey(password, FIXED_SALT);
-            final SecretKeySpec previous = DERIVED_KEYS.putIfAbsent(cacheKey, key);
-            if (previous != null) {
-                key = previous;
-            }
+            DERIVED_KEYS.put(cacheKey, key);
         }
         return key;
     }

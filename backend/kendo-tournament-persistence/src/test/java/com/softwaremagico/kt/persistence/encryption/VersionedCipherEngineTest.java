@@ -21,10 +21,13 @@ package com.softwaremagico.kt.persistence.encryption;
  * #L%
  */
 
+import org.mockito.MockedStatic;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.Base64;
+
+import static org.mockito.Mockito.mockStatic;
 
 public class VersionedCipherEngineTest {
     private static final String PASSWORD = "test-database-key";
@@ -38,6 +41,31 @@ public class VersionedCipherEngineTest {
         Assert.assertEquals(engine.decrypt(encrypted, PASSWORD), MESSAGE);
         final String legacy = new CBCCipherEngine().encrypt(MESSAGE, PASSWORD);
         Assert.assertEquals(engine.decrypt(legacy, PASSWORD), MESSAGE);
+    }
+
+    @Test
+    public void usesTheConfiguredKeyWhenNoPasswordIsGiven() {
+        try (MockedStatic<KeyProperty> keyProperty = mockStatic(KeyProperty.class)) {
+            keyProperty.when(KeyProperty::getDatabaseEncryptionKey).thenReturn(PASSWORD);
+            final VersionedCipherEngine engine = new VersionedCipherEngine();
+            final String encrypted = engine.encrypt(MESSAGE);
+            Assert.assertTrue(encrypted.startsWith("v2:"));
+            Assert.assertEquals(engine.decrypt(encrypted), MESSAGE);
+            final String legacy = new CBCCipherEngine().encrypt(MESSAGE, PASSWORD);
+            Assert.assertEquals(engine.decrypt(legacy), MESSAGE);
+        }
+    }
+
+    @Test
+    public void handlesNullValues() {
+        final VersionedCipherEngine engine = new VersionedCipherEngine();
+        Assert.assertNull(engine.encrypt(null, PASSWORD));
+        Assert.assertNull(engine.decrypt(null, PASSWORD));
+        try (MockedStatic<KeyProperty> keyProperty = mockStatic(KeyProperty.class)) {
+            keyProperty.when(KeyProperty::getDatabaseEncryptionKey).thenReturn(PASSWORD);
+            Assert.assertNull(engine.encrypt(null));
+            Assert.assertNull(engine.decrypt(null));
+        }
     }
 
     @Test

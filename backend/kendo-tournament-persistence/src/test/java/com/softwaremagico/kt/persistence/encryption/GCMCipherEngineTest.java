@@ -202,6 +202,17 @@ public class GCMCipherEngineTest {
     }
 
     @Test
+    public void testAESKeyGenerationFromConfiguredKey() throws Exception {
+        try (MockedStatic<KeyProperty> keyPropertyMocked = mockStatic(KeyProperty.class)) {
+            keyPropertyMocked.when(KeyProperty::getDatabaseEncryptionKey).thenReturn(TEST_PASSWORD);
+            var key = GCMCipherEngine.getAESKey(new byte[16]);
+
+            assertNotNull(key);
+            assertEquals(key.getAlgorithm(), "AES");
+        }
+    }
+
+    @Test
     public void testConsistentKeyDerivation() throws Exception {
         byte[] salt = GCMCipherEngine.getRandomNonce(16);
         var key1 = GCMCipherEngine.getAESKey(TEST_PASSWORD, salt);

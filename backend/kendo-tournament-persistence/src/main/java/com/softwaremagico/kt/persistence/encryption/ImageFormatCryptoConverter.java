@@ -47,7 +47,8 @@ public class ImageFormatCryptoConverter extends AbstractCryptoConverter<ImageFor
         try {
             return (dbData == null || dbData.isEmpty()) ? null : ImageFormat.getFormat(dbData);
         } catch (NumberFormatException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid type value '{}' in database. Cause: {}", dbData,
+                    ex.getMessage());
             return null;
         }
     }
