@@ -142,7 +142,7 @@ public class RegistrationController {
         // Reuse an existing record by normalized id card. Its personal data is
         // never overwritten by an anonymous registration, and no new club is
         // created just because the form offered one.
-        final Optional<Participant> existing = participantProvider.findByIdCard(normalizedIdCard);
+        final Optional<Participant> existing = participantProvider.findByIdCardForWrite(normalizedIdCard);
         final boolean isExisting = existing.isPresent();
         final Participant participant = existing.orElseGet(() -> {
             final Club club = resolveClub(request, createdBy);

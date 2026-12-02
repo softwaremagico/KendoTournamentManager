@@ -158,15 +158,37 @@ public class ParticipantProvider extends CrudProvider<Participant, Integer, Part
 
     public Optional<Participant> findByIdCard(String idCard) {
         if (KeyProperty.getDatabaseEncryptionKey() != null && !KeyProperty.getDatabaseEncryptionKey().isBlank()) {
-            final List<Participant> participants = getRepository().findAll();
-            for (Participant participant : participants) {
-                if (participant.getIdCard() != null && participant.getIdCard().equalsIgnoreCase(idCard)) {
-                    return Optional.of(participant);
-                }
+            if (idCard == null) {
+                return Optional.empty();
             }
-            return Optional.empty();
+            final Participant normalized = new Participant();
+            normalized.setIdCard(idCard);
+            final String card = normalized.getIdCard();
+            final String hash = com.softwaremagico.kt.persistence.encryption.SHA512HashGenerator.createHash(card);
+            return getRepository().findByIdCardHash(hash).or(() -> getRepository().findByIdCardHashIsNull().stream()
+                    .filter(participant -> participant.getIdCard() != null && participant.getIdCard().equalsIgnoreCase(card))
+                    .findFirst());
         }
         return getRepository().findByIdCard(idCard);
+    }
+
+    public Optional<Participant> findByIdCardForWrite(String idCard) {
+        if (KeyProperty.getDatabaseEncryptionKey() == null || KeyProperty.getDatabaseEncryptionKey().isBlank() || idCard == null) {
+            return findByIdCard(idCard);
+        }
+        final Participant normalized = new Participant();
+        normalized.setIdCard(idCard);
+        final String hash = com.softwaremagico.kt.persistence.encryption.SHA512HashGenerator.createHash(normalized.getIdCard());
+        final Optional<Participant> indexed = getRepository().findByIdCardHash(hash);
+        if (indexed.isPresent()) {
+            return indexed;
+        }
+        final Optional<Participant> participant = findByIdCard(idCard);
+        participant.ifPresent(value -> {
+            value.refreshIdCardHash();
+            save(value);
+        });
+        return participant;
     }
 
     public List<Participant> getYourWorstNightmare(Participant sourceParticipant) {

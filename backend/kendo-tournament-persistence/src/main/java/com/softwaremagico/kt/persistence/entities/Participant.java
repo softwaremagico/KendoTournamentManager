@@ -82,6 +82,7 @@ import java.util.Set;
         indexes = {
                 @Index(name = "ind_club", columnList = "club"),
                 @Index(name = "ind_token", columnList = "temporal_token"),
+                @Index(name = "ind_participant_id_hash", columnList = "tenant_id,id_card_hash"),
         })
 @SuppressWarnings("java:S2160")
 public class Participant extends Element implements Comparable<Participant>, IParticipantName, UserDetails, IAuthenticatedUser {
@@ -94,10 +95,14 @@ public class Participant extends Element implements Comparable<Participant>, IPa
     //Account expiration in days.
     private static final int TEMPORARY_PARTICIPANT_ACCOUNT_DURATION = 365;
     private static final int TOKEN_LENGTH = 15;
+    private static final int ID_CARD_HASH_LENGTH = 128;
 
     @Column(name = "id_card")
     @Convert(converter = StringCryptoConverter.class)
     private String idCard;
+
+    @Column(name = "id_card_hash", length = ID_CARD_HASH_LENGTH)
+    private String idCardHash;
 
     @Column(name = "name", nullable = false)
     @Convert(converter = StringCryptoConverter.class)
@@ -148,7 +153,12 @@ public class Participant extends Element implements Comparable<Participant>, IPa
     public void setIdCard(String value) {
         if (value != null) {
             idCard = value.replace("-", "").replace(" ", "").trim().toUpperCase();
+            refreshIdCardHash();
         }
+    }
+
+    public void refreshIdCardHash() {
+        idCardHash = com.softwaremagico.kt.persistence.encryption.SHA512HashGenerator.createHash(idCard);
     }
 
     public boolean isValid() {

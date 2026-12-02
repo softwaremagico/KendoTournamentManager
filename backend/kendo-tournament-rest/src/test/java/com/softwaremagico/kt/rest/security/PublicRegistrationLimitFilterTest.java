@@ -8,6 +8,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.nio.charset.StandardCharsets;
+
 public class PublicRegistrationLimitFilterTest {
     @Test
     public void limitsRequestsByRemoteAddress() throws Exception {
@@ -36,6 +38,34 @@ public class PublicRegistrationLimitFilterTest {
         final MockHttpServletResponse headerResponse = new MockHttpServletResponse();
         filter.doFilter(header, headerResponse, new MockFilterChain());
         Assert.assertEquals(headerResponse.getStatus(), HttpStatus.REQUEST_HEADER_FIELDS_TOO_LARGE.value());
+    }
+
+    @Test
+    public void preservesAcceptedRequestBody() throws Exception {
+        final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter();
+        final MockHttpServletRequest request = request("POST");
+        final byte[] body = "{\"name\":\"Ada\"}".getBytes(StandardCharsets.UTF_8);
+        request.setContent(body);
+        final MockFilterChain chain = new MockFilterChain();
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request, response, chain);
+        Assert.assertEquals(response.getStatus(), HttpStatus.OK.value());
+        Assert.assertEquals(chain.getRequest().getInputStream().readAllBytes(), body);
+    }
+
+    @Test
+    public void ignoresForwardedAddressWhenApplyingTheLimit() throws Exception {
+        final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter();
+        for (int i = 0; i < 30; i++) {
+            final MockHttpServletRequest request = request("GET");
+            request.addHeader("X-Forwarded-For", "192.0.2." + i);
+            filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+        }
+        final MockHttpServletRequest request = request("GET");
+        request.addHeader("X-Forwarded-For", "198.51.100.1");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request, response, new MockFilterChain());
+        Assert.assertEquals(response.getStatus(), HttpStatus.TOO_MANY_REQUESTS.value());
     }
 
     private MockHttpServletRequest request(String method) {

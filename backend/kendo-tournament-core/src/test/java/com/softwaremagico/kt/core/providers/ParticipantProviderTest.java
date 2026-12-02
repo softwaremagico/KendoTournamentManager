@@ -130,11 +130,35 @@ public class ParticipantProviderTest {
         KeyProperty.configure("encryption-key", null, null);
         final Participant p1 = mock(Participant.class);
         final Participant p2 = mock(Participant.class);
-        when(p1.getIdCard()).thenReturn("X-100");
-        when(p2.getIdCard()).thenReturn("X-200");
-        when(participantRepository.findAll()).thenReturn(List.of(p1, p2));
+        when(p1.getIdCard()).thenReturn("X100");
+        when(p2.getIdCard()).thenReturn("X200");
+        when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(p1, p2));
 
         assertThat(provider.findByIdCard("x-200")).contains(p2);
+        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+    }
+
+    @Test
+    public void shouldUseTheIdentityHashBeforeScanningLegacyRows() {
+        KeyProperty.configure("encryption-key", null, null);
+        final Participant participant = participant(2, "Indexed", "User");
+        final String hash = com.softwaremagico.kt.persistence.encryption.SHA512HashGenerator.createHash("X200");
+        when(participantRepository.findByIdCardHash(hash)).thenReturn(Optional.of(participant));
+        assertThat(provider.findByIdCard("x-200")).contains(participant);
+        verify(participantRepository, org.mockito.Mockito.never()).findByIdCardHashIsNull();
+        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+    }
+
+    @Test
+    public void shouldBackfillLegacyIdentityOnlyOnWritePath() {
+        KeyProperty.configure("encryption-key", null, null);
+        final Participant participant = participant(2, "Legacy", "User");
+        participant.setIdCard("X200");
+        when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(participant));
+        assertThat(provider.findByIdCard("x-200")).contains(participant);
+        verify(participantRepository, org.mockito.Mockito.never()).save(any(Participant.class));
+        assertThat(provider.findByIdCardForWrite("x-200")).contains(participant);
+        verify(participantRepository).save(participant);
     }
 
     @Test
@@ -142,7 +166,7 @@ public class ParticipantProviderTest {
         KeyProperty.configure("encryption-key", null, null);
         final Participant p1 = participant(1, "John", "A");
         p1.setIdCard("X-100");
-        when(participantRepository.findAll()).thenReturn(List.of(p1));
+        when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(p1));
 
         assertThat(provider.findByIdCard("X-999")).isEmpty();
     }
@@ -152,7 +176,7 @@ public class ParticipantProviderTest {
         KeyProperty.configure("encryption-key", null, null);
         final Participant p1 = mock(Participant.class);
         when(p1.getIdCard()).thenReturn(null);
-        when(participantRepository.findAll()).thenReturn(List.of(p1));
+        when(participantRepository.findByIdCardHashIsNull()).thenReturn(List.of(p1));
 
         assertThat(provider.findByIdCard("ANY")).isEmpty();
     }
@@ -296,7 +320,6 @@ public class ParticipantProviderTest {
         return duel;
     }
 }
-
 
 
 
