@@ -78,7 +78,7 @@ public class RegistrationReviewSubmissionServiceTest {
         request.setEmail("ada@example.com");
         request.setPhone("+34 600 123 456");
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
-        final RegistrationReview review = service.submit(7, request);
+        final RegistrationReview review = service.submit(7, request, 1);
         Assert.assertEquals(review.getStatus(), RegistrationReviewStatus.PENDING);
         Assert.assertEquals(review.getIdCard(), "1234");
         Assert.assertEquals(review.getTeamPreference(), "Team A");
@@ -89,17 +89,25 @@ public class RegistrationReviewSubmissionServiceTest {
     }
 
     @Test
+    public void rejectsRevokedInvitationUnderTournamentLock() {
+        tournament.setRegistrationVersion(2);
+        Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
+                () -> service.submit(7, request(), 1));
+        Mockito.verify(reviews, Mockito.never()).save(Mockito.any(RegistrationReview.class));
+    }
+
+    @Test
     public void rejectsMissingOrMultipleRolesWithoutSavingReview() {
         final RegistrationRequestDTO request = request();
         request.setRoles(null);
         Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
-                () -> service.submit(7, request));
+                () -> service.submit(7, request, 1));
         request.setRoles(List.of());
         Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
-                () -> service.submit(7, request));
+                () -> service.submit(7, request, 1));
         request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
         Assert.expectThrows(com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class,
-                () -> service.submit(7, request));
+                () -> service.submit(7, request, 1));
         Mockito.verify(reviews, Mockito.never()).save(Mockito.any(RegistrationReview.class));
     }
 
@@ -110,7 +118,7 @@ public class RegistrationReviewSubmissionServiceTest {
         request.setPhone("");
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
 
-        final RegistrationReview review = service.submit(7, request);
+        final RegistrationReview review = service.submit(7, request, 1);
 
         Assert.assertNull(review.getContactEmail());
         Assert.assertNull(review.getContactPhone());
@@ -120,14 +128,14 @@ public class RegistrationReviewSubmissionServiceTest {
     public void rejectsInvalidContactEmail() {
         final RegistrationRequestDTO request = request();
         request.setEmail("not-an-email");
-        service.submit(7, request);
+        service.submit(7, request, 1);
     }
 
     @Test(expectedExceptions = com.softwaremagico.kt.core.exceptions.ValidateBadRequestException.class)
     public void rejectsInvalidContactPhone() {
         final RegistrationRequestDTO request = request();
         request.setPhone("abc123");
-        service.submit(7, request);
+        service.submit(7, request, 1);
     }
 
     @Test
@@ -139,7 +147,7 @@ public class RegistrationReviewSubmissionServiceTest {
         request.setNewClubCountry("Spain");
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
 
-        final RegistrationReview review = service.submit(7, request);
+        final RegistrationReview review = service.submit(7, request, 1);
 
         Assert.assertNull(review.getClub());
         Assert.assertEquals(review.getNewClubName(), "Proposed Club");
@@ -159,7 +167,7 @@ public class RegistrationReviewSubmissionServiceTest {
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
         Mockito.when(reviews.findByTenantIdAndTournamentAndStatus(1, tournament, RegistrationReviewStatus.PENDING))
                 .thenReturn(List.of(first, second));
-        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request()));
+        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request(), 1));
         Mockito.verify(reviews, Mockito.never()).save(Mockito.any());
     }
 
@@ -169,7 +177,7 @@ public class RegistrationReviewSubmissionServiceTest {
         team.addMember(new com.softwaremagico.kt.persistence.entities.Participant());
         team.addMember(new com.softwaremagico.kt.persistence.entities.Participant());
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of(team));
-        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request()));
+        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request(), 1));
         Mockito.verify(reviews, Mockito.never()).save(Mockito.any());
     }
 
@@ -184,7 +192,7 @@ public class RegistrationReviewSubmissionServiceTest {
         Mockito.when(reviews.findByTenantIdAndTournamentAndStatus(1, tournament, RegistrationReviewStatus.PENDING))
                 .thenReturn(List.of(pending));
 
-        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request()));
+        Assert.expectThrows(RegistrationTeamFullException.class, () -> service.submit(7, request(), 1));
         Mockito.verify(reviews, Mockito.never()).save(Mockito.any());
     }
 
