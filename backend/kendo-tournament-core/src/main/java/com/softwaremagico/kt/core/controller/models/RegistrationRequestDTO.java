@@ -23,7 +23,8 @@ package com.softwaremagico.kt.core.controller.models;
 
 import com.softwaremagico.kt.persistence.values.RoleType;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -37,35 +38,48 @@ public class RegistrationRequestDTO implements Serializable {
     @Serial
     private static final long serialVersionUID = -3054415405925517371L;
 
+    private static final int MAX_FIELD_LENGTH = 255;
+    private static final int MAX_PHONE_LENGTH = 20;
+
     /** Id of an existing club, or {@code null} to create a new one. */
     private Integer clubId;
 
+    @Size(max = MAX_FIELD_LENGTH)
     private String newClubName;
 
+    @Size(max = MAX_FIELD_LENGTH)
     private String newClubCity;
 
+    @Size(max = MAX_FIELD_LENGTH)
     private String newClubCountry;
 
     @NotBlank
+    @Size(max = MAX_FIELD_LENGTH)
     private String idCard;
 
     @NotBlank
+    @Size(max = MAX_FIELD_LENGTH)
     private String name;
 
     @NotBlank
+    @Size(max = MAX_FIELD_LENGTH)
     private String lastname;
 
     /** Only COMPETITOR and REFEREE are accepted. */
-    @NotEmpty
+    @NotNull
+    @Size(min = 1, max = 1)
     private List<RoleType> roles = new ArrayList<>();
 
     /** Optional team name; ignored when the tournament has {@code teamSize <= 1}. */
+    @Size(max = MAX_FIELD_LENGTH)
     private String teamPreference;
 
     /** Optional contact email, shown to organizers during review only. */
+    @Size(max = MAX_FIELD_LENGTH)
     private String email;
 
     /** Optional contact phone, shown to organizers during review only. */
+    @Size(max = MAX_PHONE_LENGTH)
     private String phone;
 
     public Integer getClubId() {

@@ -153,7 +153,7 @@ public class RegistrationPublicServiceTest {
         Assert.assertTrue(acknowledgement.isPendingReview());
         Assert.assertNull(acknowledgement.getId());
         Assert.assertFalse(acknowledgement.isExistingParticipant());
-        verify(submissions).submit(7, request);
+        verify(submissions).submit(7, request, 1);
         Assert.assertNull(TenantContext.getTenantId());
     }
 

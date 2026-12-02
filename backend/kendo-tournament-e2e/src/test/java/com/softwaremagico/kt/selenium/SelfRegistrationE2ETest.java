@@ -89,6 +89,64 @@ public class SelfRegistrationE2ETest {
     }
 
     @Test
+    public void concurrentRenewalsIssueDistinctVersionsAndRevokePreviousLinks() {
+        final String tournamentName = "Concurrent renewal " + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        final int id = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String previous = tournaments.openRegistrationQrLink(tournamentName);
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> result = (Map<String, Object>) ((JavascriptExecutor) administrator).executeAsyncScript("""
+                const [id, previous, clubName, suffix, done] = arguments;
+                const config = window.__config || __config;
+                const headers = {Authorization: 'Bearer ' + localStorage.getItem('.jwt')};
+                const token = link => new URLSearchParams(new URL(link).hash.split('?')[1]).get('invitation');
+                const configStatus = ticket => fetch(config.backendUrl + '/registration/public/configuration', {
+                  headers: {'X-Registration-Invitation': ticket}
+                }).then(r => r.status);
+                const renew = () => fetch(config.backendUrl + '/qr/registration/tournament/' + id + '/renew', {
+                  method: 'POST', headers
+                }).then(async r => ({status:r.status, body:await r.json()}));
+                Promise.all([renew(), renew()]).then(async responses => {
+                  if (responses.some(r => r.status !== 200)) { done({responses}); return; }
+                  const tickets = responses.map(r => token(r.body.content));
+                  const versions = tickets.map(t => JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+                    .sub.split(':').pop());
+                  const statuses = await Promise.all([...tickets, token(previous)].map(configStatus));
+                  const active = tickets[statuses.findIndex(status => status === 200)];
+                  const configuration = await fetch(config.backendUrl + '/registration/public/configuration', {
+                    headers: {'X-Registration-Invitation': active}
+                  }).then(r => r.json());
+                  const club = configuration.clubs.find(c => c.name === clubName);
+                  if (!club) { done({error:'Existing club not found'}); return; }
+                  const submit = name => fetch(config.backendUrl + '/registration/public/register', {
+                    method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':active},
+                    body:JSON.stringify({clubId:club.id, idCard:name + suffix, name, lastname:'Player', roles:['COMPETITOR']})
+                  }).then(r => r.status);
+                  const [submissionStatus, renewal] = await Promise.all([submit('Race'), renew()]);
+                  const revokedSubmissionStatus = await submit('Revoked');
+                  done({versions, statuses, submissionStatus, renewalStatus:renewal.status, revokedSubmissionStatus});
+                }).catch(e => done({error:String(e)}));
+                """, id, previous, club, identifier);
+        Assert.assertNull(result.get("error"), String.valueOf(result));
+        @SuppressWarnings("unchecked")
+        final List<String> versions = (List<String>) result.get("versions");
+        Assert.assertEquals(versions.size(), 2, String.valueOf(result));
+        Assert.assertNotEquals(versions.getFirst(), versions.getLast(), "Concurrent renewals must issue distinct versions.");
+        @SuppressWarnings("unchecked")
+        final List<Number> statuses = (List<Number>) result.get("statuses");
+        Assert.assertEquals(statuses.stream().filter(status -> status.intValue() == 200).count(), 1L);
+        Assert.assertEquals(statuses.getLast().intValue(), 400, "The original invitation must be revoked.");
+        Assert.assertEquals(number(result, "renewalStatus"), 200);
+        Assert.assertTrue(List.of(200, 400).contains(number(result, "submissionStatus")),
+                "A concurrent submission must either commit before renewal or be rejected: " + result);
+        Assert.assertEquals(number(result, "revokedSubmissionStatus"), 400,
+                "A request made after renewal completes must reject the old invitation.");
+    }
+
+    @Test
     public void proposedClubAndTeamAreCreatedOnlyOnApprovalAndCanBeJoined() {
         final String tournamentName = "Approval lifecycle " + identifier;
         final String clubName = "Approval club " + identifier;
@@ -251,8 +309,8 @@ public class SelfRegistrationE2ETest {
         Assert.assertEquals(participantCount(name), 0, "Rejecting a request must not create a participant.");
         Assert.assertTrue(teamNames(tournamentId).isEmpty(), "Rejecting a request must not create a team.");
 
-        new org.openqa.selenium.support.ui.Select(adminClient.findVisible(By.id("registration-review-status")))
-                .selectByValue("REJECTED");
+        new com.softwaremagico.kt.selenium.components.Dropdown(adminClient, "registration-review-status")
+                .select("Rechazadas", "Rejected");
         table.waitUntilContainsText(name);
         Assert.assertFalse(adminClient.findVisible(By.id("registration-review-reject")).isEnabled());
     }
@@ -275,13 +333,12 @@ public class SelfRegistrationE2ETest {
                 const config = window.__config || __config;
                 const token = new URLSearchParams(new URL(link).hash.split('?')[1]).get('invitation');
                 const url = config.backendUrl + '/registration/public/';
-                const suffixQuery = '?invitation=' + encodeURIComponent(token);
-                fetch(url + 'configuration' + suffixQuery)
+                fetch(url + 'configuration', {headers:{'X-Registration-Invitation':token}})
                   .then(r => r.json()).then(async data => {
                     const club = data.clubs.find(c => c.name === clubName);
                     if (!club) { done({error:'Club not found'}); return; }
-                    const submit = n => fetch(url + 'register' + suffixQuery, {
-                      method:'POST', headers:{'Content-Type':'application/json'},
+                    const submit = n => fetch(url + 'register', {
+                      method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':token},
                       body:JSON.stringify({clubId:club.id, idCard:'RACE-' + n + suffix,
                         name:'Race' + n + suffix, lastname:'Player', roles:['COMPETITOR'], teamPreference:'Race Team'})
                     }).then(async r => ({status:r.status, body:await r.text()}));

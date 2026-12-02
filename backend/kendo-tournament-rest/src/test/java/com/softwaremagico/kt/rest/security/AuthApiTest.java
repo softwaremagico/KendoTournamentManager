@@ -114,13 +114,12 @@ public class AuthApiTest {
 		when(this.httpRequest.getHeader("X-Forwarded-For")).thenReturn(null);
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.bruteForceService.isBlocked("192.168.1.1")).thenReturn(true);
-		when(this.bruteForceService.getElementsTime("192.168.1.1")).thenReturn(10L);
-		when(this.bruteForceService.getExpirationTime()).thenReturn(300L);
+		when(this.bruteForceService.getRetryAfterSeconds("192.168.1.1")).thenReturn(120L);
 
 		final ResponseEntity<?> response = this.authApi.login(authRequest, this.httpRequest);
 
-		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.LOCKED);
-		assertThat(response.getHeaders().get(HttpHeaders.RETRY_AFTER)).isNotEmpty();
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+		assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("120");
 		verify(this.bruteForceService, times(1)).isBlocked("192.168.1.1");
 	}
 

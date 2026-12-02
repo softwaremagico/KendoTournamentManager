@@ -90,7 +90,8 @@ public class RegistrationControllerTest {
         team.addMember(participant(11, "999"));
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.getAll()).thenReturn(List.of(club));
-        when(registrationTeamService.getAvailableTeams(tournament, 4)).thenReturn(List.of(team));
+        when(registrationTeamService.getAvailableTeams(tournament, null)).thenReturn(List.of(team));
+        when(registrationTeamService.filterAvailableTeams(any(), eq(4))).thenReturn(List.of(team));
 
         final var configuration = controller.getConfiguration(1);
 
@@ -112,7 +113,8 @@ public class RegistrationControllerTest {
         reservation.setTeamPreference("Club Team");
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.getAll()).thenReturn(List.of(club));
-        when(registrationTeamService.getAvailableTeams(tournament, 4)).thenReturn(List.of(team));
+        when(registrationTeamService.getAvailableTeams(tournament, null)).thenReturn(List.of(team));
+        when(registrationTeamService.filterAvailableTeams(any(), eq(4))).thenReturn(List.of(team));
         when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(reservation));
 
         final var configuration = controller.getConfiguration(1);
@@ -187,7 +189,7 @@ public class RegistrationControllerTest {
     }
 
     @Test
-    public void shouldReuseExistingParticipantAndAddBothPublicRoles() {
+    public void shouldReuseExistingParticipantAndFilterOrganizerRoleFromResponse() {
         final Tournament tournament = tournament(1);
         final Club club = club(4, "Existing club");
         final Participant existing = participant(9, "1234");
@@ -199,13 +201,13 @@ public class RegistrationControllerTest {
         final List<Role> roles = List.of(competitorRole, refereeRole, organizerRole);
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.get(4)).thenReturn(Optional.of(club));
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
         when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
                 .thenReturn(roles);
 
         final RegistrationRequestDTO request = request();
         request.setClubId(4);
-        request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
+        request.setRoles(List.of(RoleType.REFEREE));
         request.setTeamPreference("Ignored");
 
         final RegistrationResponseDTO response = controller.register(1, request, "public-registration");
@@ -223,6 +225,17 @@ public class RegistrationControllerTest {
     }
 
     @Test
+    public void shouldRejectMultiplePublicRolesBeforeChangingParticipants() {
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament(1)));
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.COMPETITOR, RoleType.REFEREE));
+        assertThatThrownBy(() -> controller.register(1, request, "public-registration"))
+                .isInstanceOf(ValidateBadRequestException.class);
+        verify(participantProvider, never()).save(any(Participant.class));
+    }
+
+    @Test
     public void shouldCreateParticipantAndClubAndAssignPreferredTeam() {
         final Tournament tournament = tournament(3);
         final Club savedClub = club(5, "New club");
@@ -231,7 +244,7 @@ public class RegistrationControllerTest {
         when(clubProvider.findBy("New club", "Barcelona")).thenReturn(Optional.empty());
 
         when(clubProvider.save(any(Club.class))).thenReturn(savedClub);
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.empty());
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.empty());
         when(participantProvider.save(any(Participant.class))).thenAnswer(invocation -> {
             final Participant participant = invocation.getArgument(0);
             participant.setId(10);
@@ -270,7 +283,7 @@ public class RegistrationControllerTest {
         final Tournament tournament = tournament(1);
         final Participant existing = participant(9, "1234");
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
         when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(false)))
                 .thenReturn(List.of(new Role(tournament, existing, RoleType.COMPETITOR)));
         final RegistrationRequestDTO request = request();
@@ -289,7 +302,7 @@ public class RegistrationControllerTest {
         final Participant existing = participant(9, "1234");
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.get(4)).thenReturn(Optional.of(club(4, "Existing club")));
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
         when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
                 .thenReturn(List.of(new Role(tournament, existing, RoleType.REFEREE)));
 
@@ -312,7 +325,7 @@ public class RegistrationControllerTest {
         final Role competitorRole = new Role(tournament, existing, RoleType.COMPETITOR);
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.get(4)).thenReturn(Optional.of(club(4, "Existing club")));
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
         when(roleProvider.getAll(tournament, RoleType.COMPETITOR)).thenReturn(List.of(competitorRole));
         when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
                 .thenReturn(List.of(new Role(tournament, existing, RoleType.REFEREE)));
@@ -337,7 +350,7 @@ public class RegistrationControllerTest {
         final Role competitorRole = new Role(tournament, existing, RoleType.COMPETITOR);
         when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
         when(clubProvider.get(4)).thenReturn(Optional.of(club(4, "Existing club")));
-        when(participantProvider.findByIdCard("1234")).thenReturn(Optional.of(existing));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
         when(roleProvider.getAll(tournament, RoleType.COMPETITOR)).thenReturn(List.of(competitorRole));
         when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
                 .thenReturn(List.of(new Role(tournament, existing, RoleType.REFEREE),

@@ -138,9 +138,11 @@ public class QrController {
      * A renewed invitation increments the tournament version, invalidating links
      * on posters that were printed before the renewal.
      */
+    @org.springframework.transaction.annotation.Transactional
     public QrCodeDTO generateRegistrationQrCodeForTournament(Integer tournamentId, Integer port, boolean nightMode,
                                                              boolean renew) {
-        final Tournament tournament = tournamentProvider.get(tournamentId).orElseThrow(() ->
+        final Tournament tournament = (renew ? tournamentProvider.getForRegistrationUpdate(tournamentId)
+                : tournamentProvider.get(tournamentId)).orElseThrow(() ->
                 new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
         if (registrationTicketProvider == null) {
             throw new UnexpectedValueException(this.getClass(), "Registration links are not available in this context.");

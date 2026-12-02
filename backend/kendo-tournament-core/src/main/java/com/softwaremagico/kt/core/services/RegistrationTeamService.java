@@ -153,7 +153,11 @@ public class RegistrationTeamService {
         if (teamSize == null || teamSize <= 1) {
             return List.of();
         }
-        return teamProvider.getAll(tournament).stream()
+        return filterAvailableTeams(teamProvider.getAll(tournament), clubId);
+    }
+
+    public List<Team> filterAvailableTeams(List<Team> teams, Integer clubId) {
+        return teams.stream()
                 .filter(team -> clubId == null || hasNoMembers(team) || belongsToClub(team, clubId))
                 .sorted(Comparator.comparing(Team::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
