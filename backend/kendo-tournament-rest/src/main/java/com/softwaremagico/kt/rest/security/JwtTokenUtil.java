@@ -151,8 +151,24 @@ public class JwtTokenUtil implements GuestTicketProvider, RegistrationTicketProv
         final String registrationExpiration = jwtRegistrationExpiration != null && jwtRegistrationExpiration.isBlank()
                 ? null
                 : jwtRegistrationExpiration;
-        this.jwtRegistrationExpiration = resolveExpiration("jwt.registration.expiration", registrationExpiration,
-                REGISTRATION_EXPIRATION, true);
+        this.jwtRegistrationExpiration = resolveRegistrationExpiration(registrationExpiration);
+    }
+
+    private long resolveRegistrationExpiration(String value) {
+        if (value == null || "null".equals(value)) {
+            return REGISTRATION_EXPIRATION;
+        }
+        try {
+            final long duration = Long.parseLong(value);
+            if (duration <= 0 || duration > Long.MAX_VALUE - System.currentTimeMillis()) {
+                throw new IllegalArgumentException(
+                        "jwt.registration.expiration must be a positive, in-range number of milliseconds.");
+            }
+            return duration;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(
+                    "jwt.registration.expiration must be a positive, in-range number of milliseconds.", exception);
+        }
     }
 
     private long resolveExpiration(String propertyName, String configuredValue, long fallback, boolean warnOnInvalid) {
