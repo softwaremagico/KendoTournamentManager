@@ -160,3 +160,12 @@ Public registration is limited by default to 30 requests per minute per remote
 address per backend instance. `registration.public.max-requests-per-minute`
 must be positive if configured. For multiple instances, enforce a shared limit
 at a trusted gateway as well.
+
+After applying the participant hash migration, run the matching
+`3.8.0-participant-id-unique-mysql.sql` or
+`3.8.0-participant-id-unique-postgresql.sql` script. Back up the database and
+resolve any duplicate non-null identity hashes before creating the unique index;
+the migration fails rather than deleting or combining existing participants.
+Legacy rows with null hashes require backfill before their database uniqueness
+can be enforced. The MySQL script is guarded and safe to rerun after a partial
+failure.

@@ -32,6 +32,7 @@ import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.repositories.RegistrationReviewRepository;
 import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
+import com.softwaremagico.kt.persistence.repositories.TenantRepository;
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import com.softwaremagico.kt.persistence.values.RoleType;
 import java.time.LocalDateTime;
@@ -51,18 +52,24 @@ public class RegistrationReviewDecisionService {
     private final TournamentRepository tournaments;
     private final RegistrationController registrations;
     private final TeamProvider teams;
+    private final TenantRepository tenants;
 
     public RegistrationReviewDecisionService(RegistrationReviewRepository reviews, TournamentRepository tournaments,
-                                             RegistrationController registrations, TeamProvider teams) {
+                                             RegistrationController registrations, TeamProvider teams, TenantRepository tenants) {
         this.reviews = reviews;
         this.tournaments = tournaments;
         this.registrations = registrations;
         this.teams = teams;
+        this.tenants = tenants;
     }
 
     @Transactional
     public void decide(Integer reviewId, RegistrationReviewStatus decision, String actor) {
         final int tenantId = TenantContext.getRequiredTenantId();
+        // Different tournaments in the same organization can approve the same
+        // identity concurrently. Serialize approvals before locking a tournament.
+        tenants.findForRegistrationUpdate(tenantId)
+                .orElseThrow(() -> new ValidateBadRequestException(getClass(), "Organization not found."));
         // Lock the tournament first, matching the reservation submission order.
         final Integer tournamentId = reviews.findTournamentId(reviewId, tenantId)
                 .orElseThrow(() -> new ValidateBadRequestException(getClass(), "Registration request not found."));

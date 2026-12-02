@@ -89,6 +89,48 @@ public class SelfRegistrationE2ETest {
     }
 
     @Test
+    public void concurrentApprovalsAcrossTournamentsReuseOneIdentity() {
+        final String firstTournament = "Identity race A " + identifier;
+        final String secondTournament = "Identity race B " + identifier;
+        final String firstName = "IdentityRace" + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(firstTournament, LEAGUE_TEAM_SIZE);
+        final int firstId = tournamentId(firstTournament);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String firstLink = tournaments.openRegistrationQrLink(firstTournament);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(secondTournament, LEAGUE_TEAM_SIZE);
+        final int secondId = tournamentId(secondTournament);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String secondLink = tournaments.openRegistrationQrLink(secondTournament);
+        final RegistrationPage registration = openGuest(firstLink);
+        registration.registerWithExistingClub(firstName, "Player", "IDENTITY" + identifier,
+                club, "Competitor", "Identity Team A");
+        registration.open(secondLink);
+        registration.registerWithExistingClub(firstName, "Player", "IDENTITY" + identifier,
+                club, "Competitor", "Identity Team B");
+        Assert.assertEquals(participantCount(firstName), 0);
+        final List<Integer> ids = list(adminGet("/registration-reviews?status=PENDING")).stream()
+                .filter(item -> firstName.equals(item.get("participantName")))
+                .map(item -> number(item, "id")).toList();
+        Assert.assertEquals(ids.size(), 2);
+        @SuppressWarnings("unchecked")
+        final List<Number> statuses = (List<Number>) ((JavascriptExecutor) administrator).executeAsyncScript("""
+                const [ids, done] = arguments;
+                const config = window.__config || __config;
+                const headers = {Authorization: 'Bearer ' + localStorage.getItem('.jwt')};
+                Promise.all(ids.map(id => fetch(config.backendUrl + '/registration-reviews/' + id + '/approve', {
+                  method:'POST', headers
+                }).then(r => r.status))).then(done).catch(() => done([]));
+                """, ids);
+        Assert.assertEquals(statuses.stream().map(Number::intValue).sorted().toList(), List.of(200, 200));
+        Assert.assertEquals(participantCount(firstName), 1, "The same identity must be created only once.");
+        Assert.assertEquals(roleTypes(firstId, firstName), List.of(COMPETITOR));
+        Assert.assertEquals(roleTypes(secondId, firstName), List.of(COMPETITOR));
+    }
+
+    @Test
     public void concurrentRenewalsIssueDistinctVersionsAndRevokePreviousLinks() {
         final String tournamentName = "Concurrent renewal " + identifier;
         final TournamentPage tournaments = new TournamentPage(adminClient);
