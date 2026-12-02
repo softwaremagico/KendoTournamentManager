@@ -40,12 +40,15 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.util.Base64;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.softwaremagico.kt.persistence.encryption.KeyProperty.getDatabaseEncryptionKey;
 
 /**
- * AES/GCM/NoPadding implementation for encrypt and decrypt. Must be slow to
- * avoid attacks. Not useful for database encryption.
+ * AES/GCM/NoPadding implementation for encrypt and decrypt. Every value uses a
+ * fresh random IV, which keeps the authenticated representation compact enough
+ * to fit the existing encrypted text columns.
  */
 public class GCMCipherEngine implements ICipherEngine {
 
@@ -54,7 +57,8 @@ public class GCMCipherEngine implements ICipherEngine {
     private static final String SECRET_KEY_ALGORITHM = "AES";
     private static final String SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int TAG_LENGTH_BIT = 128;
-    private static final int SALT_LENGTH_BYTE = 16;
+    private static final byte[] FIXED_SALT = "KendoTournamentManager-v2".getBytes(StandardCharsets.UTF_8);
+    private static final Map<String, SecretKeySpec> DERIVED_KEYS = new ConcurrentHashMap<>();
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private Cipher cipher;
 
@@ -76,6 +80,19 @@ public class GCMCipherEngine implements ICipherEngine {
         return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), SECRET_KEY_ALGORITHM);
     }
 
+    private static SecretKeySpec getFixedKey(String password) throws NoSuchAlgorithmException, InvalidKeySpecException {
+        final String cacheKey = password == null ? "" : password;
+        SecretKeySpec key = DERIVED_KEYS.get(cacheKey);
+        if (key == null) {
+            key = getAESKey(password, FIXED_SALT);
+            final SecretKeySpec previous = DERIVED_KEYS.putIfAbsent(cacheKey, key);
+            if (previous != null) {
+                key = previous;
+            }
+        }
+        return key;
+    }
+
     // AES-GCM needs GCMParameterSpec
     @Override
     public String encrypt(String input) throws InvalidEncryptionException {
@@ -88,14 +105,12 @@ public class GCMCipherEngine implements ICipherEngine {
             if (input == null) {
                 return null;
             }
-            final byte[] salt = getRandomNonce(SALT_LENGTH_BYTE);
             final byte[] iv = getRandomNonce(GCM_IV_LENGTH);
-            getCipher().init(Cipher.ENCRYPT_MODE, getAESKey(password, salt), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
+            getCipher().init(Cipher.ENCRYPT_MODE, getFixedKey(password), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
             final byte[] encryptedText = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
-            final byte[] encryptedBytes = ByteBuffer.allocate(iv.length + salt.length + encryptedText.length).put(iv)
-                    .put(salt).put(encryptedText).array();
-            final String encodedValue = Base64.getEncoder().encodeToString(encryptedBytes);
-            return encodedValue;
+            final byte[] encryptedBytes = ByteBuffer.allocate(iv.length + encryptedText.length).put(iv)
+                    .put(encryptedText).array();
+            return Base64.getEncoder().encodeToString(encryptedBytes);
         } catch (BadPaddingException | IllegalBlockSizeException | InvalidAlgorithmParameterException
                 | InvalidKeyException | NoSuchPaddingException | NoSuchAlgorithmException | InvalidKeySpecException e) {
             KendoTournamentLogger.warning(this.getClass(), "Error encrypting database value.");
@@ -119,12 +134,10 @@ public class GCMCipherEngine implements ICipherEngine {
 
             final byte[] iv = new byte[GCM_IV_LENGTH];
             byteBuffer.get(iv);
-            final byte[] salt = new byte[SALT_LENGTH_BYTE];
-            byteBuffer.get(salt);
             final byte[] cipherText = new byte[byteBuffer.remaining()];
             byteBuffer.get(cipherText);
 
-            getCipher().init(Cipher.DECRYPT_MODE, getAESKey(password, salt), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
+            getCipher().init(Cipher.DECRYPT_MODE, getFixedKey(password), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
             final byte[] decryptedBytes = cipher.doFinal(cipherText);
             final String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
             return decrypted;

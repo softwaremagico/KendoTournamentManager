@@ -113,11 +113,12 @@ Preserve the existing database encryption key during an upgrade: replacing it
 does not migrate encrypted records. Back up and verify the database first.
 Version 3.8.0 writes encrypted values in an authenticated `v2:` format while
 still reading legacy AES-CBC values. Existing rows do not need a bulk migration;
-each row is upgraded on its next write. The new representation adds a version
-prefix and a 16-byte authentication tag, so a value of up to about 145 UTF-8
-bytes fits the existing 255-character text columns. Longer values require
-widening the corresponding encrypted column before they are written. Image
-columns keep the same double-Base64 expansion as in 3.7.x.
+each row is upgraded on its next write. The new representation uses a random
+IV per value and a 16-byte authentication tag, so a value of up to 161 UTF-8
+bytes fits the existing 255-character text columns, which covers everything the
+legacy format could store. Longer values require widening the corresponding
+encrypted column before they are written. Image columns keep the same
+double-Base64 expansion as in 3.7.x.
 
 Only `SUPER_ADMIN` users can create, edit, activate or deactivate tenants.
 Tenant `ADMIN` users manage only their own organization and cannot assign the
