@@ -91,6 +91,24 @@ public class JwtTokenUtilTest {
         assertTrue(participant > 1_199_000 && participant < 1_201_000);
     }
 
+    @DataProvider(name = "invalidRegistrationExpirations")
+    public Object[][] invalidRegistrationExpirations() {
+        return new Object[][]{{"0"}, {"-1"}, {"invalid"}, {"9223372036854775807"}, {"9223372036854775808"}};
+    }
+
+    @Test(dataProvider = "invalidRegistrationExpirations", groups = "jwtTokenUtil")
+    public void shouldRejectInvalidRegistrationExpirationAtStartup(String value) {
+        final IllegalArgumentException error = expectThrows(IllegalArgumentException.class,
+                () -> new JwtTokenUtil(SECRET, "1200000", null, null, value, this.networkController));
+        assertTrue(error.getMessage().contains("jwt.registration.expiration"));
+    }
+
+    @Test(groups = "jwtTokenUtil")
+    public void shouldAcceptConfiguredRegistrationExpiration() {
+        final JwtTokenUtil util = new JwtTokenUtil(SECRET, "1200000", null, null, "2592000000", this.networkController);
+        assertNotNull(util.createRegistrationTicket(7, 3, 1));
+    }
+
     @DataProvider(name = "invalidTokens")
     public Object[][] invalidTokens() {
         return new Object[][]{

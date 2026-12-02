@@ -155,15 +155,6 @@ export class NavbarComponent implements OnInit {
         },
         children: [
           {
-            path: Constants.PATHS.ADMINISTRATION.REGISTRATION_REVIEWS,
-            component: RegistrationReviewsComponent,
-            canActivate: [AuthGuardService],
-            title: 'registrationReviews',
-            data: {
-              hidden: !this.activityService.isAllowed(RbacActivity.EDIT_TOURNAMENT)
-            }
-          },
-          {
             path: Constants.PATHS.ADMINISTRATION.USERS,
             component: UserListComponent,
             canActivate: [AuthGuardService],
@@ -180,6 +171,15 @@ export class NavbarComponent implements OnInit {
             data: {
               hidden: !this.tenancyEnabled
                 || !this.user?.roles?.includes(UserRoles.SUPER_ADMIN)
+            }
+          },
+          {
+            path: Constants.PATHS.ADMINISTRATION.REGISTRATION_REVIEWS,
+            component: RegistrationReviewsComponent,
+            canActivate: [AuthGuardService],
+            title: 'registrationReviews',
+            data: {
+              hidden: !this.activityService.isAllowed(RbacActivity.EDIT_TOURNAMENT)
             }
           }]
       },

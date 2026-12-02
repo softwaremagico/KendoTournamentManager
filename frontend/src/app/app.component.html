@@ -1,4 +1,4 @@
-@if (sessionService.isLoggedIn && !hideMenu) {
+@if (sessionService.isLoggedIn && !hideMenu && !isRegistrationRoute) {
   <navbar></navbar>
 }
 <app-snackbar></app-snackbar>

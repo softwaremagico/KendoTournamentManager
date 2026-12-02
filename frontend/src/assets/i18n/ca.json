@@ -809,6 +809,7 @@
   "tournamentType": "Tipus",
   "tournamentUnlock": "Permet realitzar canvis al torneig",
   "tournamentUpdated": "El campionat ha sigut actualitzat.",
+  "tournament": "Torneig",
   "tournaments": "Torneigs",
   "tree": "Campionat (Tentori Shiai)",
   "treeHint": "Torneig en Arbre o Tentori Shiai",
@@ -879,7 +880,7 @@
   "registrationTeamPreference": "Equip preferit",
   "registrationTeamPreferenceHint": "Els equips tindran fins a {{teamSize}} membres.",
   "registrationSelectTeam": "Seleccioneu un equip",
-  "registrationNewTeam": "Escriviu un equip nou (opcional)",
+  "registrationNewTeam": "Escriviu un equip nou",
   "registrationTeamWithSlots": "{{team}} ({{slots}} places lliures)",
   "registrationTeamFull": "{{team}} (complet; es crearà un altre equip)",
   "registrationSubmit": "Inscriu-te",
@@ -890,7 +891,9 @@
   "registrationError": "No s’ha pogut carregar el formulari d’inscripció. L’enllaç d’invitació pot ser invàlid o haver caducat.",
   "registrationSubmitError": "No s’ha pogut completar la inscripció. Torna-ho a provar.",
   "registrationInvalidInvitation": "Cal un enllaç d’invitació vàlid per inscriure-s-hi.",
-  "registrationEmail": "Correu electrònic (opcional)",
-  "registrationPhone": "Telèfon (opcional)",
-  "registrationContactOptional": "Opcional. Visible només per als organitzadors durant la revisió."
+  "registrationExistingTeam": "Equip existent",
+  "registrationCreateTeam": "Equip nou",
+  "registrationEmail": "Correu electrònic",
+  "registrationPhone": "Telèfon",
+  "registrationContactOptional": "Visible només per als organitzadors durant la revisió."
 }

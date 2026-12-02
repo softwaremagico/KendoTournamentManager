@@ -137,6 +137,53 @@ public class RegistrationControllerTest {
         assertThat(teams).hasSize(1);
         assertThat(teams.getFirst().getName()).isEqualTo("Proposed");
         assertThat(teams.getFirst().getFreeSlots()).isEqualTo(1);
+        assertThat(teams.getFirst().isPending()).isTrue();
+    }
+
+    @Test
+    public void shouldOfferPendingClubAndTeamWithoutCreatingThem() {
+        final Tournament tournament = tournament(2);
+        final RegistrationReview request = new RegistrationReview();
+        request.setNewClubName("Sakura");
+        request.setNewClubCity("Madrid");
+        request.setNewClubCountry("Spain");
+        request.setRequestedRole(RoleType.COMPETITOR);
+        request.setTeamPreference("Sakura A");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(request));
+
+        final var clubs = controller.getConfiguration(1).getClubs();
+
+        assertThat(clubs).hasSize(1);
+        assertThat(clubs.getFirst().isPending()).isTrue();
+        assertThat(clubs.getFirst().getName()).isEqualTo("Sakura");
+        assertThat(clubs.getFirst().getTeams()).hasSize(1);
+        assertThat(clubs.getFirst().getTeams().getFirst().getFreeSlots()).isEqualTo(1);
+        assertThat(clubs.getFirst().getTeams().getFirst().isPending()).isTrue();
+        verify(clubProvider, never()).save(any(Club.class));
+    }
+
+    @Test
+    public void shouldCombinePendingClubProposalsAndHideFullyReservedTeam() {
+        final Tournament tournament = tournament(2);
+        final RegistrationReview first = new RegistrationReview();
+        first.setNewClubName("Sakura");
+        first.setNewClubCity("Madrid");
+        first.setNewClubCountry("Spain");
+        first.setRequestedRole(RoleType.COMPETITOR);
+        first.setTeamPreference("Sakura A");
+        final RegistrationReview second = new RegistrationReview();
+        second.setNewClubName("sakura");
+        second.setNewClubCity("MADRID");
+        second.setNewClubCountry("Spain");
+        second.setRequestedRole(RoleType.COMPETITOR);
+        second.setTeamPreference("Sakura A");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(reviewQueries.pendingForTournament(tournament)).thenReturn(List.of(first, second));
+
+        final var clubs = controller.getConfiguration(1).getClubs();
+        assertThat(clubs).hasSize(1);
+        assertThat(clubs.getFirst().getTeams()).isEmpty();
     }
 
     @Test

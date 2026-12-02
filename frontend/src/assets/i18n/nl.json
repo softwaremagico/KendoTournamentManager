@@ -793,6 +793,7 @@
   "tournamentTeamSize": "Team Grootte",
   "tournamentUnlock": "Hiermee kunt u wijzigingen aanbrengen in het toernooi",
   "tournamentUpdated": "De gegevens van het toernooi zijn in de database aangepast.",
+  "tournament": "Toernooi",
   "tournaments": "Toernooien",
   "tree": "Kampioenschap (Tentori Shiai)",
   "treeHint": "Toernooi in knock-outsysteem (Tentori Shiai)",
@@ -879,7 +880,7 @@
   "registrationTeamPreference": "Voorkeursteam",
   "registrationTeamPreferenceHint": "Teams hebben maximaal {{teamSize}} leden.",
   "registrationSelectTeam": "Selecteer een team",
-  "registrationNewTeam": "Typ een nieuw team (optioneel)",
+  "registrationNewTeam": "Typ een nieuw team",
   "registrationTeamWithSlots": "{{team}} ({{slots}} vrije plaatsen)",
   "registrationTeamFull": "{{team}} (vol - er wordt een nieuw team aangemaakt)",
   "registrationSubmit": "Inschrijven",
@@ -890,7 +891,9 @@
   "registrationError": "Het inschrijvingsformulier kon niet worden geladen. De uitnodigingslink is mogelijk ongeldig of verlopen.",
   "registrationSubmitError": "De inschrijving kon niet worden voltooid. Probeer het opnieuw.",
   "registrationInvalidInvitation": "Een geldige uitnodigingslink is vereist om in te schrijven.",
-  "registrationEmail": "E-mail (optioneel)",
-  "registrationPhone": "Telefoon (optioneel)",
-  "registrationContactOptional": "Optioneel. Alleen zichtbaar voor organisatoren tijdens beoordeling."
+  "registrationExistingTeam": "Bestaand team",
+  "registrationCreateTeam": "Nieuw team",
+  "registrationEmail": "E-mail",
+  "registrationPhone": "Telefoon",
+  "registrationContactOptional": "Alleen zichtbaar voor organisatoren tijdens beoordeling."
 }
