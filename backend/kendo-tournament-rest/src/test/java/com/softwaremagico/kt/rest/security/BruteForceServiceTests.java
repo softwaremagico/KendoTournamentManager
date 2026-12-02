@@ -38,6 +38,7 @@ public class BruteForceServiceTests {
     private static final String TEST_IP = "192.168.1.100";
     private static final String TEST_USERNAME = "testuser";
     private static final String ANOTHER_IP = "192.168.1.101";
+    private static final long MILLIS_PER_SECOND = 1000L;
 
     private BruteForceService bruteForceService;
 
@@ -77,6 +78,19 @@ public class BruteForceServiceTests {
         this.bruteForceService.loginFailed(TEST_IP);
         assertTrue(this.bruteForceService.isBlocked(TEST_IP),
                 "Should be blocked after " + BruteForceService.MAX_ATTEMPTS + " attempts");
+    }
+
+    @Test
+    public void retryAfterIsRemainingSecondsAndClearsAfterSuccess() {
+        assertEquals(this.bruteForceService.getRetryAfterSeconds(TEST_IP), 0L);
+        for (int i = 0; i < BruteForceService.MAX_ATTEMPTS; i++) {
+            this.bruteForceService.loginFailed(TEST_IP);
+        }
+        assertTrue(this.bruteForceService.getRetryAfterSeconds(TEST_IP) > 0);
+        assertTrue(this.bruteForceService.getRetryAfterSeconds(TEST_IP)
+                <= this.bruteForceService.getExpirationTime() / MILLIS_PER_SECOND);
+        this.bruteForceService.loginSucceeded(TEST_IP);
+        assertEquals(this.bruteForceService.getRetryAfterSeconds(TEST_IP), 0L);
     }
 
     @Test
@@ -266,4 +280,3 @@ public class BruteForceServiceTests {
         assertFalse(this.bruteForceService.isBlocked(TEST_USERNAME));
     }
 }
-
