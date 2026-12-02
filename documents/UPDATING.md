@@ -147,3 +147,8 @@ For indexed participant identity lookup, also run the matching
 script. Existing encrypted identity values are indexed lazily on the write path;
 until then, lookups fall back to scanning only rows without a hash. The MySQL
 script is not rerunnable; restore a verified backup after a partial failure.
+
+Public registration is limited by default to 30 requests per minute per remote
+address per backend instance. `registration.public.max-requests-per-minute`
+must be positive if configured. For multiple instances, enforce a shared limit
+at a trusted gateway as well.

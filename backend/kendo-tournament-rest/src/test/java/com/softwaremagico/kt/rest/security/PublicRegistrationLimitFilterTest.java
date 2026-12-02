@@ -50,6 +50,16 @@ public class PublicRegistrationLimitFilterTest {
     }
 
     @Test
+    public void validatesAndAppliesConfiguredLimit() throws Exception {
+        Assert.expectThrows(IllegalArgumentException.class, () -> new PublicRegistrationLimitFilter(0));
+        final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter(1);
+        filter.doFilter(request("GET"), new MockHttpServletResponse(), new MockFilterChain());
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request("GET"), response, new MockFilterChain());
+        Assert.assertEquals(response.getStatus(), HttpStatus.TOO_MANY_REQUESTS.value());
+    }
+
+    @Test
     public void rejectsOversizedBodyAndInvitation() throws Exception {
         final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter();
         final MockHttpServletRequest body = request("POST");

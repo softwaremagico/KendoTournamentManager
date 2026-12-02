@@ -30,6 +30,8 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -49,7 +51,21 @@ public class PublicRegistrationLimitFilter extends OncePerRequestFilter {
     private static final int MAX_BODY_BYTES = 16 * 1024;
     private static final int MAX_INVITATION_LENGTH = 4096;
     private static final int MAX_HEADER_BYTES = 16 * 1024;
+    private final int maxRequests;
     private final Map<String, Window> clients = new HashMap<>();
+    private long nextCleanup;
+
+    public PublicRegistrationLimitFilter() {
+        this(MAX_REQUESTS);
+    }
+
+    @Autowired
+    public PublicRegistrationLimitFilter(@Value("${registration.public.max-requests-per-minute:30}") int maxRequests) {
+        if (maxRequests <= 0) {
+            throw new IllegalArgumentException("registration.public.max-requests-per-minute must be positive.");
+        }
+        this.maxRequests = maxRequests;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -95,15 +111,22 @@ public class PublicRegistrationLimitFilter extends OncePerRequestFilter {
 
     private synchronized long retryAfter(String client) {
         final long now = System.currentTimeMillis();
-        clients.entrySet().removeIf(entry -> now - entry.getValue().start() >= WINDOW_MILLIS);
+        if (now >= nextCleanup) {
+            clients.entrySet().removeIf(entry -> now - entry.getValue().start() >= WINDOW_MILLIS);
+            nextCleanup = now + WINDOW_MILLIS;
+        }
         Window window = clients.get(client);
+        if (window != null && now - window.start() >= WINDOW_MILLIS) {
+            clients.remove(client);
+            window = null;
+        }
         if (window == null) {
             if (clients.size() >= MAX_CLIENTS) {
                 return WINDOW_MILLIS / MILLIS_PER_SECOND;
             }
             window = new Window(now, 0);
         }
-        if (window.count() >= MAX_REQUESTS) {
+        if (window.count() >= maxRequests) {
             return Math.max(1, (WINDOW_MILLIS - (now - window.start()) + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND);
         }
         clients.put(client, new Window(window.start(), window.count() + 1));
