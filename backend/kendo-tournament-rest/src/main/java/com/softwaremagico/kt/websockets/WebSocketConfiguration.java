@@ -155,6 +155,12 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
             public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
                 final StompHeaderAccessor accessor =
                         MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+                // All application broadcasts originate on the server. Client SEND frames
+                // must never reach the simple broker (including another tenant's topics).
+                if (accessor != null && StompCommand.SEND.equals(accessor.getCommand())) {
+                    throw new InvalidJwtException(WebSocketConfiguration.this.getClass(),
+                            "Client websocket messages are not allowed.");
+                }
                 if (accessor != null && requiresAuthentication(accessor)) {
                     authenticateIfPossible(accessor);
                 }
