@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -26,8 +27,17 @@ import java.util.Enumeration;
 public class TrustedProxyAddressFilter extends OncePerRequestFilter {
     private final String trustedProxyHost;
 
-    public TrustedProxyAddressFilter(@Value("${security.trusted-proxy-host:}") String trustedProxyHost) {
+    @Autowired
+    public TrustedProxyAddressFilter(@Value("${security.trusted-proxy-host:}") String trustedProxyHost,
+                                     @Value("${server.forward-headers-strategy:none}") String forwardedStrategy) {
         this.trustedProxyHost = trustedProxyHost == null ? "" : trustedProxyHost.trim();
+        if (!this.trustedProxyHost.isEmpty() && !"none".equalsIgnoreCase(forwardedStrategy)) {
+            throw new IllegalArgumentException("Trusted proxy filtering requires server.forward-headers-strategy=none.");
+        }
+    }
+
+    TrustedProxyAddressFilter(String trustedProxyHost) {
+        this(trustedProxyHost, "none");
     }
 
     @Override

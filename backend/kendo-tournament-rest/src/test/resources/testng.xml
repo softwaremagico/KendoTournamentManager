@@ -81,6 +81,7 @@
             <class name="com.softwaremagico.kt.rest.security.JwtTokenUtilTest"/>
             <class name="com.softwaremagico.kt.rest.services.RegistrationPublicServiceTest"/>
             <class name="com.softwaremagico.kt.rest.security.PublicRegistrationLimitFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.TrustedProxyAddressFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.JwtTokenFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.BruteForceServiceTests"/>
             <class name="com.softwaremagico.kt.logger.FrontendLoggerTest"/>

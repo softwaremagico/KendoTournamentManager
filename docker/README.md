@@ -301,9 +301,9 @@ socket peer. Traefik must discard forwarding headers from untrusted clients.
 Do not enable Traefik's insecure forwarded-header mode. If an upstream proxy or
 load balancer is present, configure Traefik's trusted IPs explicitly.
 
-The default Spring forwarded-header strategy remains `none`. Do not enable a
-separate forwarded-header strategy without restricting its trusted proxies:
-it can change the socket address before this check. For a different reverse
+The Spring forwarded-header strategy must remain `none` when this filter is
+enabled; startup fails for conflicting configurations because they can change
+the socket address before this check. For a different reverse
 proxy, configure `SECURITY_TRUSTED_PROXY_HOST` to its trusted hostname only
 after ensuring it sanitizes forwarded headers and direct access to the backend
 is restricted. Leave the setting empty for direct connections.

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertThrows;
 
 public class TrustedProxyAddressFilterTest {
     private String address(String trustedProxy, String peer, String... forwarded) throws ServletException, IOException {
@@ -37,6 +38,11 @@ public class TrustedProxyAddressFilterTest {
         assertEquals(address("127.0.0.1", "127.0.0.1", "999.999.999.999"), "127.0.0.1");
         assertEquals(address("invalid host", "127.0.0.1", "198.51.100.1"), "127.0.0.1");
         assertEquals(address("127.0.0.1", "127.0.0.1"), "127.0.0.1");
+    }
+
+    @Test
+    public void rejectsConflictingForwardedHeaderStrategy() {
+        assertThrows(IllegalArgumentException.class, () -> new TrustedProxyAddressFilter("proxy", "native"));
     }
 
     @Test
