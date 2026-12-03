@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertThrows;
 
+@Test(groups = "trustedProxy")
 public class TrustedProxyAddressFilterTest {
     private String address(String trustedProxy, String peer, String... forwarded) throws ServletException, IOException {
         final MockHttpServletRequest request = new MockHttpServletRequest();

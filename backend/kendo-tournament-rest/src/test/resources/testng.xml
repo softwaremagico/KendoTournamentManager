@@ -26,6 +26,7 @@
                 <include name="restErrorResponse"/>
                 <include name="createUserRequest"/>
                 <include name="jwtTokenUtil"/>
+                <include name="trustedProxy"/>
                 <include name="registrationPublic"/>
                 <include name="exceptionAdvice"/>
                 <include name="websocketMessages"/>
