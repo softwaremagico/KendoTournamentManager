@@ -59,8 +59,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "4200"
     volumes:
       - /dev/urandom:/dev/random
       - "./config.js:/www/config/config.js"
@@ -86,8 +84,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "8080"
     volumes:
       - /dev/urandom:/dev/random
       - ./application.properties:/opt/kendo-tournament-backend/application.properties

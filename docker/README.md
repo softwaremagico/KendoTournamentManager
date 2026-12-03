@@ -288,6 +288,10 @@ Configure your external proxy to forward:
 - `/<any path>/` → `kendo-tournament-frontend:4200`
 - `/kendo-tournament-backend/` → `kendo-tournament-backend:8080`
 
+The proxy must share a Docker network with those services. The Traefik Compose
+configurations do not publish their frontend or backend ports on the host; avoid
+publishing them directly, which bypasses the proxy's TLS and access controls.
+
 ---
 
 ## Security checklist

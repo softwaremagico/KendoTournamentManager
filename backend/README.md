@@ -141,8 +141,8 @@ docker compose up -d
 ```
 
 These configurations use Traefik and require the domain, protocol and TLS
-settings to match your deployment. The backend is routed through the proxy;
-port 8080 is not published at a fixed host port in the main Compose file.
+settings to match your deployment. The frontend and backend are routed through
+the proxy; their container ports are not published on the host.
 For a local HTTP setup with fixed frontend and backend ports, use the
 `localhost-without-reverse-proxy` example or the manual testing script in the
 repository's main README.

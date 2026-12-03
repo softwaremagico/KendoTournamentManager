@@ -76,8 +76,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "4200"
     volumes:
       - /dev/urandom:/dev/random
     container_name: kendo-tournament-frontend
@@ -128,8 +126,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "8080"
     volumes:
       - /dev/urandom:/dev/random
     container_name: kendo-tournament-backend
