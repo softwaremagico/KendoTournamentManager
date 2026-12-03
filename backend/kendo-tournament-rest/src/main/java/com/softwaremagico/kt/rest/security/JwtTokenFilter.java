@@ -252,7 +252,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String userTokenIp = this.jwtTokenUtil.getUserIp(token);
         final List<String> clientIps = this.getClientIpAddress(request);
         final boolean invalidIp = userTokenIp == null || userTokenIp.isEmpty()
-                || clientIps.stream().filter(Objects::nonNull).noneMatch(ip -> ip.contains(userTokenIp));
+                || clientIps.stream().filter(Objects::nonNull).noneMatch(ip -> ip.equals(userTokenIp));
         if (this.checkClientIp && !participantUser && invalidIp) {
             throw new InvalidIpException(this.getClass(), "User token issued for ip '" + userTokenIp + "'.");
         }

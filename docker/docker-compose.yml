@@ -143,6 +143,7 @@ services:
       - JWT_SECRET=${jwt_secret:?Set jwt_secret in .env}
       - JWT_REGISTRATION_EXPIRATION=${JWT_REGISTRATION_EXPIRATION:-2592000000}
       - SERVER_FORWARD_HEADERS_STRATEGY=${SERVER_FORWARD_HEADERS_STRATEGY:-none}
+      - SECURITY_TRUSTED_PROXY_HOST=kendo-tournament-rproxy
     depends_on:
       - "kendo-tournament-database"
     labels:
