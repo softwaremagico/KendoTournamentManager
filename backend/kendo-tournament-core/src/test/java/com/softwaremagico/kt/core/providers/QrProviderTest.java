@@ -21,6 +21,7 @@ package com.softwaremagico.kt.core.providers;
  * #L%
  */
 
+import io.github.simonscholz.qrcode.QrCodeDotStyler;
 import io.github.simonscholz.qrcode.QrPositionalSquaresConfig;
 import org.testng.annotations.Test;
 import org.w3c.dom.Document;
@@ -253,6 +254,16 @@ public class QrProviderTest {
     @Test
     public void testGetQrWithExistingPngLogo() {
         final BufferedImage qrImage = provider.getQr("TestPngLogo", 200, Color.BLACK, Color.BLACK, Color.WHITE, "/qr/dot.png");
+        assertThat(qrImage).isNotNull();
+    }
+
+    @Test
+    public void testGetQrWithCustomDotStyler() {
+        final QrCodeDotStyler dotStyler = (x, y, dotSize, graphics) -> graphics.fillRect(x, y, dotSize, dotSize);
+
+        final BufferedImage qrImage = provider.getQr("TestCustomDotStyler", 200, Color.BLACK, Color.WHITE, Color.WHITE,
+                null, null, dotStyler);
+
         assertThat(qrImage).isNotNull();
     }
 
