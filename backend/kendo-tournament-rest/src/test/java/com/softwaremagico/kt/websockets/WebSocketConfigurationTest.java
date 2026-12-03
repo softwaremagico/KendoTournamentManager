@@ -120,6 +120,21 @@ public class WebSocketConfigurationTest {
     }
 
     @Test
+    public void preSend_withClientSend_expectRejectedForAnyDestinationOrRole() {
+        final ChannelInterceptor interceptor = captureInterceptor();
+        for (String destination : Arrays.asList("/topic/tenant/1/fights", "/topic/tenant/2/messages", "/backend/echo")) {
+            for (Set<String> roles : Arrays.asList(Set.of("GUEST"), Set.of("VIEWER"), Set.of("ADMIN"))) {
+                final StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SEND);
+                accessor.setDestination(destination);
+                accessor.setUser(new WebSocketConfiguration.UserPrincipal("user", 1, roles));
+                final var message = org.springframework.messaging.support.MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+                assertThrows(com.softwaremagico.kt.rest.exceptions.InvalidJwtException.class,
+                        () -> interceptor.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
+            }
+        }
+    }
+
+    @Test
     public void preSend_withConnectCommandAndNoJwtHeader_expectInvalidJwt() {
         final ChannelInterceptor interceptor = captureInterceptor();
         final StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
