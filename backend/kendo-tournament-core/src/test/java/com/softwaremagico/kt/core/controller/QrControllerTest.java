@@ -77,7 +77,7 @@ public class QrControllerTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
         final ObjectProvider<GuestTicketProvider> ticketProvider = mock(ObjectProvider.class);
-        when(ticketProvider.getIfAvailable()).thenReturn((tournamentId, tenantId) -> "signed-ticket");
+        when(ticketProvider.getIfAvailable()).thenReturn((tournamentId, tenantId, version) -> "signed-ticket");
         final ObjectProvider<RegistrationTicketProvider> registrationProvider = mock(ObjectProvider.class);
         when(registrationProvider.getIfAvailable())
                 .thenReturn((tournamentId, tenantId, version) -> "registration-ticket-" + version);

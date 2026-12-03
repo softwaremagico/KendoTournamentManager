@@ -139,6 +139,10 @@ public class Tournament extends Element implements IName {
     @Column(name = "registration_version", nullable = false)
     private int registrationVersion = 1;
 
+    /** Version used to revoke guest access links independently of registration links. */
+    @Column(name = "guest_invitation_version", nullable = false)
+    private int guestInvitationVersion = 1;
+
     /**
      * Timestamp at which the first fight was started, or {@code null} if not yet
      * begun.
@@ -259,6 +263,15 @@ public class Tournament extends Element implements IName {
         // produces a version that no previously issued invitation can match.
         setRegistrationVersion(getRegistrationVersion() + 1);
         return getRegistrationVersion();
+    }
+
+    public int getGuestInvitationVersion() {
+        return Math.max(1, guestInvitationVersion);
+    }
+
+    public int renewGuestInvitation() {
+        guestInvitationVersion = Math.addExact(getGuestInvitationVersion(), 1);
+        return guestInvitationVersion;
     }
 
     public LocalDateTime getLockedAt() {

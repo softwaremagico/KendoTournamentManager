@@ -78,6 +78,7 @@ import java.util.UUID;
 public class JwtTokenUtil implements GuestTicketProvider, RegistrationTicketProvider {
     private static final String JWT_ISSUER = "com.softwaremagico";
     private static final String GUEST_TICKET_PREFIX = "guest:";
+    private static final int GUEST_TICKET_FIELDS = 3;
     private static final String REGISTRATION_TICKET_PREFIX = "registration:";
     private static final int REGISTRATION_FIELDS = 3;
     private static final int REGISTRATION_VERSION_INDEX = 2;
@@ -216,13 +217,15 @@ public class JwtTokenUtil implements GuestTicketProvider, RegistrationTicketProv
     }
 
     @Override
-    public String createGuestTicket(Integer tournamentId, Integer tenantId) {
-        if (tournamentId == null || tenantId == null) {
+    public String createGuestTicket(Integer tournamentId, Integer tenantId, int version) {
+        if (tournamentId == null || tenantId == null || version < 1) {
             throw new IllegalArgumentException("A guest ticket requires a tournament and a tenant.");
         }
+        final Instant issuedAt = Instant.now();
         return Jwts.builder()
-                .subject(GUEST_TICKET_PREFIX + tournamentId + ":" + tenantId)
-                .issuer(JWT_ISSUER).issuedAt(toLegacyDate(Instant.now()))
+                .subject(GUEST_TICKET_PREFIX + tournamentId + ":" + tenantId + ":" + version)
+                .issuer(JWT_ISSUER).issuedAt(toLegacyDate(issuedAt))
+                .expiration(toLegacyDate(issuedAt.plusMillis(REGISTRATION_EXPIRATION)))
                 .signWith(this.signingKey, Jwts.SIG.HS512)
                 .compact();
     }
@@ -233,16 +236,38 @@ public class JwtTokenUtil implements GuestTicketProvider, RegistrationTicketProv
             return null;
         }
         try {
-            final String subject = this.getClaims(ticket).getSubject();
+            final Claims claims = this.getClaims(ticket);
+            final String subject = claims.getSubject();
+            if (claims.getExpiration() == null) {
+                return null;
+            }
             if (subject == null || !subject.startsWith(GUEST_TICKET_PREFIX)) {
                 return null;
             }
             final String[] fields = subject.substring(GUEST_TICKET_PREFIX.length()).split(":");
-            if (fields.length != 2 || !tournamentId.toString().equals(fields[0])) {
+            if (fields.length != GUEST_TICKET_FIELDS || !tournamentId.toString().equals(fields[0]) || Integer.parseInt(fields[2]) < 1) {
                 return null;
             }
             return Integer.valueOf(fields[1]);
         } catch (JwtException | IllegalArgumentException _) {
+            return null;
+        }
+    }
+
+    public Integer getGuestTicketVersion(String ticket) {
+        try {
+            final Claims claims = getClaims(ticket);
+            final String subject = claims.getSubject();
+            if (claims.getExpiration() == null || subject == null || !subject.startsWith(GUEST_TICKET_PREFIX)) {
+                return null;
+            }
+            final String[] fields = subject.substring(GUEST_TICKET_PREFIX.length()).split(":");
+            if (fields.length != GUEST_TICKET_FIELDS) {
+                return null;
+            }
+            final int version = Integer.parseInt(fields[2]);
+            return version > 0 ? version : null;
+        } catch (JwtException | IllegalArgumentException ignored) {
             return null;
         }
     }

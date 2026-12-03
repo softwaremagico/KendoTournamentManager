@@ -234,6 +234,14 @@ public class QrServiceUnitTests {
     }
 
     @Test
+    public void shouldRenewGuestQr() {
+        final QrCodeDTO renewed = new QrCodeDTO();
+        when(qrController.renewGuestQrCodeForTournament(11, 4200, true)).thenReturn(renewed);
+        assertSame(qrService.renewGuestQrCodeForTournament(11, Optional.of(4200), Optional.of(true)), renewed);
+        verify(qrController).renewGuestQrCodeForTournament(11, 4200, true);
+    }
+
+    @Test
     public void shouldGenerateAndRenewRegistrationQrJson() {
         final QrCodeDTO current = new QrCodeDTO();
         current.setContent("registration-link");

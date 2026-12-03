@@ -164,4 +164,28 @@ public class GuestQrAccessIntegrationTest extends AbstractTestNGSpringContextTes
                 .andExpect(MockMvcResultMatchers.status().isAccepted())
                 .andExpect(MockMvcResultMatchers.content().string(containsString("guest")));
     }
+
+    @Test(dependsOnMethods = "guestQrLoginIgnoresForwardedHeaderAndTokenWorksForSignedRequests")
+    public void renewedGuestQrRejectsOldTicketAndAcceptsNewTicket() throws Exception {
+        TenantContext.setTenantId(tenantId);
+        final QrCodeDTO renewed;
+        try {
+            renewed = qrController.renewGuestQrCodeForTournament(tournamentId, null, false);
+        } finally {
+            TenantContext.clear();
+        }
+        final String newTicket = queryParameter(renewed.getContent().split("\\?", 2)[1], "ticket");
+        final AuthGuestRequest request = new AuthGuestRequest();
+        request.setTournamentId(tournamentId);
+        request.setTicket(guestTicket);
+        mockMvc.perform(post("/auth/public/login/guest")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)).with(fromSocket(SOCKET_IP)))
+                .andExpect(MockMvcResultMatchers.status().is4xxClientError());
+        request.setTicket(newTicket);
+        mockMvc.perform(post("/auth/public/login/guest")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)).with(fromSocket(SOCKET_IP)))
+                .andExpect(MockMvcResultMatchers.status().isOk());
+    }
 }

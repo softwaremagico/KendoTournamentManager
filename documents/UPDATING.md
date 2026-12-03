@@ -169,3 +169,11 @@ the migration fails rather than deleting or combining existing participants.
 Legacy rows with null hashes require backfill before their database uniqueness
 can be enforced. The MySQL script is guarded and safe to rerun after a partial
 failure.
+
+After those scripts, run `3.8.0-guest-invitation-mysql.sql` or
+`3.8.0-guest-invitation-postgresql.sql` for your database. This adds an
+independent guest invitation version. Existing guest QR codes lack an expiry
+and version and will no longer work; generate and distribute new codes after
+the upgrade. Guest links expire after 30 days. An editor or administrator can
+revoke them using `POST /qr/guest/tournament/{tournamentId}/renew`; guest JWTs
+already issued remain valid until their own expiry.

@@ -28,7 +28,7 @@ package com.softwaremagico.kt.core.security;
  */
 public interface GuestTicketProvider {
 
-    String createGuestTicket(Integer tournamentId, Integer tenantId);
+    String createGuestTicket(Integer tournamentId, Integer tenantId, int version);
 
     /**
      * @return the tenant ID encoded in the ticket, or {@code null} if the ticket is
