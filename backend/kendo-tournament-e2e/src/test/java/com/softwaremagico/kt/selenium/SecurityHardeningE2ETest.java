@@ -66,6 +66,17 @@ public class SecurityHardeningE2ETest {
     }
 
     @Test
+    public void contentSecurityPolicyBlocksInlineScripts() {
+        final Boolean blocked = (Boolean) ((JavascriptExecutor) administratorDriver).executeScript(
+                "window.__cspProbe = false;"
+                        + "const script = document.createElement('script');"
+                        + "script.textContent = 'window.__cspProbe = true';"
+                        + "document.body.appendChild(script);"
+                        + "script.remove(); return !window.__cspProbe;");
+        Assert.assertTrue(blocked, "Inline injected scripts must be blocked by the frontend CSP.");
+    }
+
+    @Test
     public void onlyConfiguredOriginCanCallBackendFromBrowser() {
         final String allowedResult = probeCrossOriginFetch(BASE_URL);
         Assert.assertTrue(allowedResult.startsWith("status:200"),

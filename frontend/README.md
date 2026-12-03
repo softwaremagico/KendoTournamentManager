@@ -10,6 +10,17 @@
 
 ---
 
+## Browser content security
+
+The frontend HTML includes a Content Security Policy that blocks inline scripts,
+objects and scripts from other origins. Inline styles remain allowed for Angular
+and Material; Google Fonts are permitted. HTTP(S) and WebSocket connections
+remain permitted for deployments where the API is on another origin. Operators
+can apply a stricter HTTP response header for their specific API origins. A
+meta policy cannot enforce `frame-ancestors`; configure that response header at
+the reverse proxy. CSP is defense in depth and does not make browser-stored
+credentials inaccessible to JavaScript.
+
 ## Description
 
 This is the **Angular frontend** for the [Kendo Tournament Manager NG](https://github.com/softwaremagico/KendoTournamentManager),
