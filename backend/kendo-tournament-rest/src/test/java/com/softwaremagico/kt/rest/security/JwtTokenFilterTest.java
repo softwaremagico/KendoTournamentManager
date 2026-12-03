@@ -224,6 +224,23 @@ public class JwtTokenFilterTest {
     }
 
     @Test(groups = {"jwtTokenUtil"})
+    public void shouldRejectAddressContainingTokenAddress() {
+        final JwtTokenFilter localFilter = new JwtTokenFilter("true", "false", jwtTokenUtil, authenticatedUserProvider,
+                participantProvider, networkController);
+        final AuthenticatedUser user = new AuthenticatedUser("admin");
+        user.setTenantId(1);
+        when(request.getHeader(HttpHeaders.AUTHORIZATION)).thenReturn("Bearer token-ip");
+        when(request.getRemoteAddr()).thenReturn("10.10.10.100");
+        when(jwtTokenUtil.validate("token-ip")).thenReturn(true);
+        when(jwtTokenUtil.getUsername("token-ip")).thenReturn("admin");
+        when(jwtTokenUtil.getTenantId("token-ip")).thenReturn(1);
+        when(jwtTokenUtil.getUserIp("token-ip")).thenReturn("10.10.10.10");
+        when(authenticatedUserProvider.findByUsername("admin")).thenReturn(Optional.of(user));
+        when(authenticatedUserProvider.belongsToTenant(user, 1)).thenReturn(true);
+        assertThrows(InvalidIpException.class, () -> localFilter.doFilterInternal(request, response, chain));
+    }
+
+    @Test(groups = {"jwtTokenUtil"})
     public void shouldThrowInvalidMacWhenMacDoesNotMatchToken() {
         final JwtTokenFilter localFilter = new JwtTokenFilter("true", "false", jwtTokenUtil, authenticatedUserProvider,
                 participantProvider, networkController);

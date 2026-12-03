@@ -292,6 +292,25 @@ The proxy must share a Docker network with those services. The Traefik Compose
 configurations do not publish their frontend or backend ports on the host; avoid
 publishing them directly, which bypasses the proxy's TLS and access controls.
 
+### Client IP addresses and rate limits
+
+The bundled Traefik configurations set `SECURITY_TRUSTED_PROXY_HOST` to the
+proxy's Docker hostname. The backend accepts the last `X-Forwarded-For`
+address only when the socket peer resolves to that host; otherwise it uses the
+socket peer. Traefik must discard forwarding headers from untrusted clients.
+Do not enable Traefik's insecure forwarded-header mode. If an upstream proxy or
+load balancer is present, configure Traefik's trusted IPs explicitly.
+
+The default Spring forwarded-header strategy remains `none`. Do not enable a
+separate forwarded-header strategy without restricting its trusted proxies:
+it can change the socket address before this check. For a different reverse
+proxy, configure `SECURITY_TRUSTED_PROXY_HOST` to its trusted hostname only
+after ensuring it sanitizes forwarded headers and direct access to the backend
+is restricted. Leave the setting empty for direct connections.
+
+Backend login and registration counters are per application instance. Multiple
+backend replicas also require shared per-client rate limiting at the gateway.
+
 ---
 
 ## Security checklist

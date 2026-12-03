@@ -105,6 +105,7 @@ services:
       # Same origin as the URLs in config.js (https, no port) and WebSocket origin.
       - SERVER_CORS_DOMAINS=${SERVER_CORS_DOMAINS:-https://${machine_domain}}
       - SERVER_FORWARD_HEADERS_STRATEGY=${SERVER_FORWARD_HEADERS_STRATEGY:-none}
+      - SECURITY_TRUSTED_PROXY_HOST=kendo-tournament-rproxy
     labels:
       - "traefik.enable=true"
       - "traefik.backend=kendo-tournament-backend"

@@ -45,6 +45,10 @@ def main():
         assert settings["DATABASE_ENCRYPTION_KEY"] == "test-key", name
         assert settings["BOOTSTRAP_SUPER_ADMIN_USERNAME"] == "admin@example.test", name
         assert settings["BOOTSTRAP_SUPER_ADMIN_PASSWORD"] == "test-bootstrap", name
+        if name in ("docker/docker-compose.yml",
+                    "docker-examples/localhost-with-reverse-proxy/docker-compose.yml",
+                    "docker-examples/official-docker-image/docker-compose.yml"):
+            assert settings["SECURITY_TRUSTED_PROXY_HOST"] == "kendo-tournament-rproxy", name
         if "official-docker-image" not in name:
             health = render(path, overrides, service="kendo-tournament-database", field="healthcheck")
             assert "POSTGRES_USER" in health["test"][1] and "POSTGRES_DB" in health["test"][1], name
