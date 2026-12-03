@@ -32,6 +32,7 @@ import com.softwaremagico.kt.rest.security.JwtTokenUtil;
 import com.softwaremagico.kt.persistence.repositories.TenantRepository;
 import com.softwaremagico.kt.security.AvailableRole;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
@@ -40,6 +41,8 @@ import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -51,11 +54,14 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.security.Principal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
 
 @Configuration
@@ -103,6 +109,12 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
     private final TenantRepository tenantRepository;
     private AuthenticatedUserProvider authenticatedUserProvider;
     private ParticipantProvider participantProvider;
+    private final ConcurrentMap<String, String> sessionTokens = new ConcurrentHashMap<>();
+
+    @EventListener
+    public void onDisconnect(SessionDisconnectEvent event) {
+        sessionTokens.remove(event.getSessionId());
+    }
 
 
     @Autowired
@@ -155,6 +167,10 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
             public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
                 final StompHeaderAccessor accessor =
                         MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+                if (accessor != null && StompCommand.DISCONNECT.equals(accessor.getCommand())
+                        && accessor.getSessionId() != null) {
+                    sessionTokens.remove(accessor.getSessionId());
+                }
                 // All application broadcasts originate on the server. Client SEND frames
                 // must never reach the simple broker (including another tenant's topics).
                 if (accessor != null && StompCommand.SEND.equals(accessor.getCommand())) {
@@ -165,6 +181,39 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
                     authenticateIfPossible(accessor);
                 }
                 return message;
+            }
+        });
+    }
+
+    @Override
+    public void configureClientOutboundChannel(ChannelRegistration registration) {
+        registration.interceptors(new ChannelInterceptor() {
+            @Override
+            @Nullable
+            public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
+                if (!SimpMessageType.MESSAGE.equals(SimpMessageHeaderAccessor.getMessageType(message.getHeaders()))) {
+                    return message;
+                }
+                final String sessionId = SimpMessageHeaderAccessor.getSessionId(message.getHeaders());
+                final String token = sessionId == null ? null : sessionTokens.get(sessionId);
+                try {
+                    if (token == null || !jwtTokenUtil.validate(token)) {
+                        return null;
+                    }
+                    final String username = jwtTokenUtil.getUsername(token);
+                    final Integer tenantId = jwtTokenUtil.getTenantId(token);
+                    if (username == null || tenantId == null) {
+                        return null;
+                    }
+                    final StompHeaderAccessor subscription = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+                    subscription.setUser(new UserPrincipal(username, tenantId, resolveCurrentRoles(token, username, tenantId)));
+                    subscription.setDestination(SimpMessageHeaderAccessor.getDestination(message.getHeaders()));
+                    validateTenantDestination(subscription);
+                    return message;
+                } catch (RuntimeException ex) {
+                    WebsocketsLogger.warning(WebSocketConfiguration.this.getClass(), "Websocket delivery denied: {}", ex.getMessage());
+                    return null;
+                }
             }
         });
     }
@@ -193,6 +242,9 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
             if (username != null && !username.isEmpty() && tenantId != null
                     && (tenantRepository == null || tenantRepository.existsByIdAndActiveTrue(tenantId))) {
                 accessor.setUser(new UserPrincipal(username, tenantId, roles));
+                if (accessor.getSessionId() != null) {
+                    sessionTokens.put(accessor.getSessionId(), token);
+                }
                 WebsocketsLogger.debug(this.getClass(), "JWT token ({}) accepted for websockets.", username);
             } else {
                 throw new InvalidJwtException(this.getClass(), "No valid user found on JWT token");

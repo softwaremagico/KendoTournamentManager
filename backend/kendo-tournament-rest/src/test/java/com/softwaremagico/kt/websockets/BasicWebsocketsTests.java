@@ -153,6 +153,43 @@ public class BasicWebsocketsTests extends AbstractTestNGSpringContextTests {
         session.disconnect();
     }
 
+    @Test
+    public void deletedUserCannotReceiveExistingSubscription() throws Exception {
+        final AuthenticatedUser user = authenticatedUserController.createUser(null, "deleted.socket.user",
+                "Deleted", "User", USER_PASSWORD, USER_ROLES);
+        final StompHeaders login = new StompHeaders();
+        login.add("JWT-Token", jwtTokenUtil.generateAccessToken(user, "127.0.0.1"));
+        final StompSession session = webSocketStompClient.connectAsync(getWsPath(), new WebSocketHttpHeaders(), login,
+                new StompSessionHandlerAdapter() { }).get(1, TimeUnit.SECONDS);
+        final BlockingQueue<String> received = new ArrayBlockingQueue<>(10);
+        final String destination = WebSocketConfiguration.SOCKET_SEND_PREFIX + "/tenant/" + user.getTenantId()
+                + EchoWebSocketController.ECHO_MAPPING;
+        try {
+            session.subscribe(destination, new StompFrameHandler() {
+                @Override
+                public Type getPayloadType(StompHeaders headers) {
+                    return String.class;
+                }
+
+                @Override
+                public void handleFrame(StompHeaders headers, Object payload) {
+                    received.offer((String) payload);
+                }
+            });
+            String first = null;
+            for (int attempt = 0; attempt < 5 && first == null; attempt++) {
+                messagingTemplate.convertAndSend(destination, TESTING_MESSAGE);
+                first = received.poll(1, TimeUnit.SECONDS);
+            }
+            assertThat(first).isEqualTo(TESTING_MESSAGE);
+            authenticatedUserProvider.delete(user);
+            messagingTemplate.convertAndSend(destination, TESTING_MESSAGE);
+            assertThat(received.poll(1, TimeUnit.SECONDS)).isNull();
+        } finally {
+            session.disconnect();
+        }
+    }
+
 
     @AfterClass
     public void deleteUser() {
