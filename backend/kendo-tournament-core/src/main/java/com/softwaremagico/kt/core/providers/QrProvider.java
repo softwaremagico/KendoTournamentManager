@@ -166,52 +166,67 @@ public class QrProvider {
     }
 
     private QrCodeConfig generateQrCode(String content, Integer size, QrRenderOptions options) {
-        return generateQrCode(content, size, options.borderColor(), options.ink(), options.background(), options.resourceLogo(),
-                options.qrPositionalSquaresConfig(), options.qrCodeDotStyler());
+        final QrCodeConfig.Builder builder = new QrCodeConfig.Builder(content);
+        configureSize(builder, size);
+        configureBorder(builder, options.borderColor());
+        configureColors(builder, options.ink(), options.background());
+        configurePositionalSquares(builder, options.qrPositionalSquaresConfig());
+        configureDotStyler(builder, options.qrCodeDotStyler());
+        return configureLogo(builder, size, options).build();
     }
 
-    private QrCodeConfig generateQrCode(String content, Integer size, Color borderColor, Color ink, Color background, String resourceLogo,
-                                        QrPositionalSquaresConfig qrPositionalSquaresConfig, QrCodeDotStyler qrCodeDotStyler) {
-
-        QrCodeConfig.Builder builder = new QrCodeConfig.Builder(content);
-
+    private void configureSize(QrCodeConfig.Builder builder, Integer size) {
         if (size != null) {
             builder.qrCodeSize(size);
         }
+    }
 
-
+    private void configureBorder(QrCodeConfig.Builder builder, Color borderColor) {
         if (borderColor != null) {
             builder.qrBorderConfig(borderColor, BORDER_RELATIVE_SIZE, BORDER_RADIUS);
         }
+    }
 
+    private void configureColors(QrCodeConfig.Builder builder, Color ink, Color background) {
         if (ink != null) {
             builder.qrCodeColorConfig(background != null ? background : new Color(0, 0, 0, 0), ink);
         }
+    }
 
+    private void configurePositionalSquares(QrCodeConfig.Builder builder, QrPositionalSquaresConfig qrPositionalSquaresConfig) {
         if (qrPositionalSquaresConfig != null) {
             builder.qrPositionalSquaresConfig(qrPositionalSquaresConfig);
         }
+    }
 
+    private void configureDotStyler(QrCodeConfig.Builder builder, QrCodeDotStyler qrCodeDotStyler) {
         if (qrCodeDotStyler != null) {
             builder.qrCodeDotStyler(qrCodeDotStyler);
         }
+    }
 
-        if (resourceLogo != null) {
-            try {
-                final BufferedImage logoImage;
-                if (resourceLogo.endsWith(".svg")) {
-                    logoImage = readSvgResource(resourceLogo, size != null ? (float) size : DEFAULT_SVG_SIZE, ink, background);
-                } else {
-                    logoImage = readImageResource(resourceLogo);
-                }
-                if (logoImage != null) {
-                    builder = builder.qrLogoConfig(logoImage);
-                }
-            } catch (IOException | TranscoderException e) {
-                KendoTournamentLogger.errorMessage(this.getClass(), e);
-            }
+    private QrCodeConfig.Builder configureLogo(QrCodeConfig.Builder builder, Integer size, QrRenderOptions options) {
+        if (options.resourceLogo() == null) {
+            return builder;
         }
-        return builder.build();
+        final BufferedImage logoImage = readLogo(size, options);
+        if (logoImage == null) {
+            return builder;
+        }
+        return builder.qrLogoConfig(logoImage);
+    }
+
+    private BufferedImage readLogo(Integer size, QrRenderOptions options) {
+        try {
+            if (options.resourceLogo().endsWith(".svg")) {
+                return readSvgResource(options.resourceLogo(), size != null ? (float) size : DEFAULT_SVG_SIZE,
+                        options.ink(), options.background());
+            }
+            return readImageResource(options.resourceLogo());
+        } catch (IOException | TranscoderException e) {
+            KendoTournamentLogger.errorMessage(this.getClass(), e);
+            return null;
+        }
     }
 
     public void drawDotImage(final int x, final int y, final int dotSize, final Graphics2D graphics, final String resourceImage) {
