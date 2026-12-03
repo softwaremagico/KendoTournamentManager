@@ -321,18 +321,32 @@ public class JwtTokenUtilTest {
     public void shouldCreateAndValidateGuestTicket() {
         final JwtTokenUtil util = new JwtTokenUtil(SECRET, "1200000", "1200000", "1200000", this.networkController);
 
-        final String ticket = util.createGuestTicket(7, 3);
+        final String ticket = util.createGuestTicket(7, 3, 1);
 
         assertNotNull(ticket);
         assertEquals(util.validateGuestTicket(ticket, 7), Integer.valueOf(3));
+        assertEquals(util.getGuestTicketVersion(ticket), Integer.valueOf(1));
+    }
+
+    @Test(groups = "jwtTokenUtil")
+    public void shouldRejectExpiredAndLegacyGuestTickets() {
+        final JwtTokenUtil util = new JwtTokenUtil(SECRET, "1200000", "1200000", "1200000", this.networkController);
+        final String expired = Jwts.builder().subject("guest:7:3:1")
+                .expiration(new java.util.Date(System.currentTimeMillis() - 60000))
+                .signWith(signingKey(SECRET), Jwts.SIG.HS512).compact();
+        final String legacy = Jwts.builder().subject("guest:7:3")
+                .signWith(signingKey(SECRET), Jwts.SIG.HS512).compact();
+        assertNull(util.validateGuestTicket(expired, 7));
+        assertNull(util.validateGuestTicket(legacy, 7));
+        assertNull(util.getGuestTicketVersion(expired));
     }
 
     @Test(groups = "jwtTokenUtil")
     public void shouldRejectGuestTicketCreationWithoutTournamentOrTenant() {
         final JwtTokenUtil util = new JwtTokenUtil(SECRET, "1200000", "1200000", "1200000", this.networkController);
 
-        assertThrows(IllegalArgumentException.class, () -> util.createGuestTicket(null, 3));
-        assertThrows(IllegalArgumentException.class, () -> util.createGuestTicket(7, null));
+        assertThrows(IllegalArgumentException.class, () -> util.createGuestTicket(null, 3, 1));
+        assertThrows(IllegalArgumentException.class, () -> util.createGuestTicket(7, null, 1));
     }
 
     @Test(groups = "jwtTokenUtil")
@@ -347,7 +361,7 @@ public class JwtTokenUtilTest {
     @Test(groups = "jwtTokenUtil")
     public void shouldRejectGuestTicketIssuedForAnotherTournament() {
         final JwtTokenUtil util = new JwtTokenUtil(SECRET, "1200000", "1200000", "1200000", this.networkController);
-        final String ticket = util.createGuestTicket(7, 3);
+        final String ticket = util.createGuestTicket(7, 3, 1);
 
         assertNull(util.validateGuestTicket(ticket, 8));
     }

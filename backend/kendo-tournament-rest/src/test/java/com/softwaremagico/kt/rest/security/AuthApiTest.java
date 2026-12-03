@@ -337,6 +337,7 @@ public class AuthApiTest {
 		when(this.httpRequest.getHeader("X-Forwarded-For")).thenReturn(null);
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.empty());
@@ -360,6 +361,7 @@ public class AuthApiTest {
 
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
 
 		assertThatThrownBy(() -> guestEnabledApi.loginAsGuest(guestRequest, this.httpRequest))
@@ -391,6 +393,7 @@ public class AuthApiTest {
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.of(guestUser));
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(lockedTournament));
 
 		assertThatThrownBy(() -> guestEnabledApi.loginAsGuest(guestRequest, this.httpRequest))
@@ -421,6 +424,7 @@ public class AuthApiTest {
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.of(guestUser));
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(unlockedTournament));
 		when(this.jwtTokenUtil.getJwtGuestExpirationTime()).thenReturn(1800000L);
 		when(this.jwtTokenUtil.getJwtGuestExpirationDuration()).thenReturn(1800000L);

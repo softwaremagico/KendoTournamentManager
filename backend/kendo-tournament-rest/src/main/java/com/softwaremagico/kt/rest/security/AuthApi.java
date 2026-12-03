@@ -234,6 +234,9 @@ public class AuthApi {
             if (!ticketTenantId.equals(tournamentTenantId)) {
                 throw new GuestDisabledException(this.getClass(), "Invalid guest ticket.");
             }
+            if (!Integer.valueOf(tournament.getGuestInvitationVersion()).equals(jwtTokenUtil.getGuestTicketVersion(request.getTicket()))) {
+                throw new GuestDisabledException(this.getClass(), "Guest ticket has been revoked.");
+            }
             if (tournament.isLocked()) {
                 throw new GuestDisabledException(this.getClass(), "Tournament is finished and guest users are not allowed any more.");
             }

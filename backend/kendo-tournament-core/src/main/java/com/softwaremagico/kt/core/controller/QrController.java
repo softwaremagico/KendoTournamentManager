@@ -38,7 +38,6 @@ import com.softwaremagico.kt.persistence.values.ImageFormat;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Controller;
 import org.w3c.dom.Document;
 
@@ -108,15 +107,14 @@ public class QrController {
         this.registrationTicketProvider = registrationTicketProvider == null ? null : registrationTicketProvider.getIfAvailable();
     }
 
-    @Cacheable(cacheNames = "qr-codes", key = "T(com.softwaremagico.kt.persistence.entities.TenantContext).getRequiredTenantId() "
-            + "+ ':' + #tournamentId + ':' + #port + ':' + #nightMode")
     public QrCodeDTO generateGuestQrCodeForTournamentFights(Integer tournamentId, Integer port, boolean nightMode) {
         //Check that exists.
         final Tournament tournament = tournamentProvider.get(tournamentId).orElseThrow(() ->
                 new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
         try {
             final String ticket = guestTicketProvider == null ? null
-                    : guestTicketProvider.createGuestTicket(tournament.getId(), TenantContext.getRequiredTenantId());
+                    : guestTicketProvider.createGuestTicket(tournament.getId(), TenantContext.getRequiredTenantId(),
+                            tournament.getGuestInvitationVersion());
             final String link = frontendOrigin(port) + TOURNAMENT_FIGHTS_URL
                     + "?tournamentId=" + tournament.getId() + "&user=guest"
                     + (ticket == null ? "" : "&ticket=" + URLEncoder.encode(ticket, StandardCharsets.UTF_8));
@@ -131,6 +129,15 @@ public class QrController {
         } catch (IOException e) {
             throw new UnexpectedValueException(this.getClass(), e);
         }
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public QrCodeDTO renewGuestQrCodeForTournament(Integer tournamentId, Integer port, boolean nightMode) {
+        final Tournament tournament = tournamentProvider.getForRegistrationUpdate(tournamentId).orElseThrow(() ->
+                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+        tournament.renewGuestInvitation();
+        tournamentProvider.save(tournament);
+        return generateGuestQrCodeForTournamentFights(tournamentId, port, nightMode);
     }
 
     /**
