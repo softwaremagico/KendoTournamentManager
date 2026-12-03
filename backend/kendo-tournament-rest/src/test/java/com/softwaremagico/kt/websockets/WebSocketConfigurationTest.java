@@ -33,11 +33,14 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.StompWebSocketEndpointRegistration;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -106,6 +109,44 @@ public class WebSocketConfigurationTest {
         final ArgumentCaptor<ChannelInterceptor[]> captor = ArgumentCaptor.forClass(ChannelInterceptor[].class);
         verify(registration).interceptors(captor.capture());
         return captor.getValue()[0];
+    }
+
+    @Test
+    public void outboundMessagesRequireCurrentTokenAndAuthorization() {
+        final ChannelInterceptor inbound = captureInterceptor();
+        final ChannelRegistration outboundRegistration = mock(ChannelRegistration.class);
+        configuration.configureClientOutboundChannel(outboundRegistration);
+        final ArgumentCaptor<ChannelInterceptor[]> captor = ArgumentCaptor.forClass(ChannelInterceptor[].class);
+        verify(outboundRegistration).interceptors(captor.capture());
+        final ChannelInterceptor outbound = captor.getValue()[0];
+
+        final StompHeaderAccessor connect = StompHeaderAccessor.create(StompCommand.CONNECT);
+        connect.setSessionId("session");
+        connect.setLeaveMutable(true);
+        connect.addNativeHeader("JWT-Token", "token");
+        when(mockJwtTokenUtil.validate("token")).thenReturn(true);
+        when(mockJwtTokenUtil.getUsername("token")).thenReturn("john");
+        when(mockJwtTokenUtil.getTenantId("token")).thenReturn(1);
+        when(mockJwtTokenUtil.getRoles("token")).thenReturn(Set.of("VIEWER"));
+        when(tenantRepository.existsByIdAndActiveTrue(1)).thenReturn(true);
+        inbound.preSend(org.springframework.messaging.support.MessageBuilder.createMessage(new byte[0], connect.getMessageHeaders()),
+                mock(org.springframework.messaging.MessageChannel.class));
+
+        final SimpMessageHeaderAccessor delivery = SimpMessageHeaderAccessor.create(SimpMessageType.MESSAGE);
+        delivery.setSessionId("session");
+        delivery.setDestination("/topic/tenant/1/groups");
+        final var message = org.springframework.messaging.support.MessageBuilder.createMessage(new byte[0], delivery.getMessageHeaders());
+        assertNotNull(outbound.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
+        when(mockJwtTokenUtil.getRoles("token")).thenReturn(Set.of("GUEST"));
+        assertNull(outbound.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
+        when(mockJwtTokenUtil.validate("token")).thenReturn(false);
+        assertNull(outbound.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
+        when(mockJwtTokenUtil.validate("token")).thenReturn(true);
+        when(mockJwtTokenUtil.getRoles("token")).thenReturn(Set.of("VIEWER"));
+        final SessionDisconnectEvent disconnect = mock(SessionDisconnectEvent.class);
+        when(disconnect.getSessionId()).thenReturn("session");
+        configuration.onDisconnect(disconnect);
+        assertNull(outbound.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
     }
 
     @Test
