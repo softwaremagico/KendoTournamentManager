@@ -74,6 +74,17 @@ public class RegistrationRequestDTO implements Serializable {
     @Size(max = MAX_FIELD_LENGTH)
     private String teamPreference;
 
+    /** Whether the preference proposes a new team rather than joining one. */
+    private boolean newTeam;
+
+    public boolean isNewTeam() {
+        return newTeam;
+    }
+
+    public void setNewTeam(boolean newTeam) {
+        this.newTeam = newTeam;
+    }
+
     /** Optional contact email, shown to organizers during review only. */
     @Size(max = MAX_FIELD_LENGTH)
     private String email;

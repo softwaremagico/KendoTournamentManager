@@ -24,6 +24,7 @@ package com.softwaremagico.kt.core.services;
 import com.softwaremagico.kt.core.controller.models.RegistrationRequestDTO;
 import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.TeamProvider;
 import com.softwaremagico.kt.persistence.entities.Club;
@@ -82,7 +83,7 @@ public class RegistrationReviewSubmissionService {
         final RoleType role = request.getRoles().getFirst();
         final String preference = role == RoleType.COMPETITOR && tournament.getTeamSize() != null
                 && tournament.getTeamSize() > 1 ? trimToNull(request.getTeamPreference()) : null;
-        final Team reservedTeam = reserveTeam(tournament, preference, tenantId);
+        final Team reservedTeam = reserveTeam(tournament, preference, tenantId, request.isNewTeam());
         final Participant normalized = new Participant();
         normalized.setIdCard(request.getIdCard());
         final RegistrationReview review = new RegistrationReview();
@@ -103,7 +104,7 @@ public class RegistrationReviewSubmissionService {
         return reviews.save(review);
     }
 
-    private Team reserveTeam(Tournament tournament, String preference, int tenantId) {
+    private Team reserveTeam(Tournament tournament, String preference, int tenantId, boolean newTeam) {
         if (preference == null) {
             return null;
         }
@@ -114,6 +115,9 @@ public class RegistrationReviewSubmissionService {
                 .findFirst().orElse(null);
         final long members = team == null || team.getMembers() == null ? 0 : team.getMembers().size();
         final long reservations = RegistrationCapacity.pendingForTeam(pending, preference);
+        if (newTeam && (team != null || reservations > 0)) {
+            throw new RegistrationTeamNameExistsException();
+        }
         if (RegistrationCapacity.availableSlots(tournament.getTeamSize(), members, reservations) == 0) {
             throw new RegistrationTeamFullException();
         }

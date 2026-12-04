@@ -4,6 +4,7 @@
   "registrationReviewProposed": "Nou",
   "registrationReviewExisting": "Existent",
   "registrationSelectedTeamFull": "L'equip seleccionat ja és complet. Seleccioneu-ne un altre.",
+  "registrationTeamNameExists": "Aquest nom d'equip ja existeix. Tria un altre nom o uneix-te a l'equip existent si té places.",
   "registrationReviewDate": "Data de sol·licitud",
   "registrationReviewStatus": "Estat",
   "registrationReviewProcessedBy": "Processada per",

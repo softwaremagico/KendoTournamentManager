@@ -59,7 +59,7 @@ describe('RegistrationComponent', () => {
     ]);
   });
 
-  it('offers only teams with available slots in the selected club', () => {
+  it('shows full teams as disabled and allows teams with available slots', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
       clubs: [
@@ -72,13 +72,28 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     component.onClubChange('7');
-    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team']);
+    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.teamOptions[1].disabled).toBeFalse();
+    expect(component.teamOptions[2].disabled).toBeTrue();
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';
     component.onClubChange('8');
     expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Other Team']);
     expect(component.request.teamPreference).toBeUndefined();
+  });
+
+  it('rejects duplicate new team names ignoring case and whitespace', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of({...configuration, takenTeamNames: ['Existing Team']}));
+    component.ngOnInit();
+    fillRequiredFields();
+    component.teamMode = 'new';
+    component.request.teamPreference = ' existing TEAM ';
+    expect(component.isTeamNameTaken()).toBeTrue();
+    expect(component.isValid()).toBeFalse();
+    component.teamMode = 'existing';
+    expect(component.isValid()).toBeTrue();
   });
 
   it('clears the team preference when switching team or club modes', () => {

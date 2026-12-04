@@ -22,6 +22,7 @@ export interface RegistrationConfiguration {
   teamSelectionEnabled: boolean;
   clubs: RegistrationClub[];
   availableRoles: RoleType[];
+  takenTeamNames?: string[];
 }
 
 /** Fields sent to the public registration endpoint (no credentials are included). */
@@ -37,6 +38,7 @@ export interface RegistrationRequest {
   phone?: string;
   roles: RoleType[];
   teamPreference?: string;
+  newTeam?: boolean;
 }
 
 export interface RegistrationResponse {

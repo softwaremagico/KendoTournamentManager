@@ -23,6 +23,7 @@ package com.softwaremagico.kt.core.services;
 
 import com.softwaremagico.kt.core.controller.models.RegistrationRequestDTO;
 import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.TeamProvider;
 import com.softwaremagico.kt.persistence.entities.Club;
@@ -154,6 +155,28 @@ public class RegistrationReviewSubmissionServiceTest {
         Assert.assertEquals(review.getNewClubCity(), "Madrid");
         Assert.assertEquals(review.getNewClubCountry(), "Spain");
         Mockito.verifyNoInteractions(clubs);
+    }
+
+    @Test
+    public void rejectsDuplicateNewTeamNameUnderTournamentLock() {
+        final RegistrationRequestDTO request = request();
+        request.setNewTeam(true);
+        Mockito.when(teams.getAll(tournament)).thenReturn(List.of(new Team("team a", tournament)));
+        Assert.expectThrows(RegistrationTeamNameExistsException.class, () -> service.submit(7, request, 1));
+        Mockito.verify(reviews, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    public void rejectsDuplicatePendingNewTeamName() {
+        final RegistrationRequestDTO request = request();
+        request.setNewTeam(true);
+        final RegistrationReview pending = new RegistrationReview();
+        pending.setRequestedRole(RoleType.COMPETITOR);
+        pending.setTeamPreference(" team a ");
+        Mockito.when(teams.getAll(tournament)).thenReturn(List.of());
+        Mockito.when(reviews.findByTenantIdAndTournamentAndStatus(1, tournament, RegistrationReviewStatus.PENDING))
+                .thenReturn(List.of(pending));
+        Assert.expectThrows(RegistrationTeamNameExistsException.class, () -> service.submit(7, request, 1));
     }
 
     @Test

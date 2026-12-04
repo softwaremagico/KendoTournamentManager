@@ -35,7 +35,7 @@ export class RegistrationComponent implements OnInit {
   selectedRole: RoleType | undefined = RoleType.COMPETITOR;
   clubOptions: { value: string; label: string }[] = [];
   roleOptions: { value: string; label: string }[] = [];
-  teamOptions: { value: string; label: string }[] = [];
+  teamOptions: { value: string; label: string; disabled?: boolean }[] = [];
   request: RegistrationRequest = {
     idCard: '', name: '', lastname: '', email: '', phone: '', roles: [RoleType.COMPETITOR]
   };
@@ -113,8 +113,9 @@ export class RegistrationComponent implements OnInit {
     const club = this.configuration?.clubs.find(candidate => candidate.id === this.selectedClubId);
     this.teamOptions = [
       {value: '', label: this.translate('registrationSelectTeam')},
-      ...(club?.teams ?? []).filter(team => team.freeSlots > 0).map(team => ({
+      ...(club?.teams ?? []).map(team => ({
         value: team.name,
+        disabled: team.freeSlots <= 0,
         label: `${this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})}${team.pending
           ? ` — ${this.translate('registrationReviewPending')}` : ''}`
       }))
@@ -141,6 +142,11 @@ export class RegistrationComponent implements OnInit {
     return !!this.configuration?.teamSelectionEnabled && this.selectedRole === RoleType.COMPETITOR;
   }
 
+  isTeamNameTaken(): boolean {
+    const name = this.request.teamPreference?.trim().toLocaleLowerCase();
+    return !!name && (this.configuration?.takenTeamNames ?? []).some(team => team.trim().toLocaleLowerCase() === name);
+  }
+
   isValid(): boolean {
     const hasClub: boolean = this.clubMode === 'existing' ? this.selectedClubId !== undefined
       : !!(this.request.newClubName?.trim() && this.request.newClubCity?.trim() && this.request.newClubCountry?.trim());
@@ -149,7 +155,8 @@ export class RegistrationComponent implements OnInit {
     const validEmail: boolean = !email || TypeValidations.isEmail(email);
     const validPhone: boolean = !phone || TypeValidations.isPhoneNumber(phone);
     return !!(this.request.name?.trim() && this.request.lastname?.trim() && this.request.idCard?.trim()
-      && this.selectedRole && hasClub && validEmail && validPhone);
+      && this.selectedRole && hasClub && validEmail && validPhone
+      && !(this.isTeamSelectionVisible() && this.teamMode === 'new' && this.isTeamNameTaken()));
   }
 
   submit(): void {
@@ -172,7 +179,8 @@ export class RegistrationComponent implements OnInit {
         ? this.selectedClub()?.city : undefined,
       newClubCountry: this.clubMode === 'new' ? this.request.newClubCountry?.trim() : this.selectedClub()?.pending
         ? this.selectedClub()?.country : undefined,
-      teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined
+      teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined,
+      newTeam: this.isTeamSelectionVisible() && this.teamMode === 'new'
     };
     this.registrationService.register(this.invitation, request).subscribe({
       next: response => {
@@ -185,8 +193,14 @@ export class RegistrationComponent implements OnInit {
       },
       error: error => {
         this.submitting = false;
-        this.errorMessage = error instanceof HttpErrorResponse && error.status === 409
-          && error.error?.code === 'registration_team_full' ? 'registrationSelectedTeamFull' : 'registrationSubmitError';
+        this.errorMessage = 'registrationSubmitError';
+        if (error instanceof HttpErrorResponse && error.status === 409) {
+          if (error.error?.code === 'registration_team_name_exists') {
+            this.errorMessage = 'registrationTeamNameExists';
+          } else if (error.error?.code === 'registration_team_full') {
+            this.errorMessage = 'registrationSelectedTeamFull';
+          }
+        }
       }
     });
   }

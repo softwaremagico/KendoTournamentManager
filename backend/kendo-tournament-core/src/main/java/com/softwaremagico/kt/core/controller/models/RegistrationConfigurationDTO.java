@@ -48,6 +48,16 @@ public class RegistrationConfigurationDTO implements Serializable {
 
     private List<RoleType> availableRoles = new ArrayList<>();
 
+    private List<String> takenTeamNames = new ArrayList<>();
+
+    public List<String> getTakenTeamNames() {
+        return takenTeamNames;
+    }
+
+    public void setTakenTeamNames(List<String> takenTeamNames) {
+        this.takenTeamNames = takenTeamNames;
+    }
+
     public String getTournamentName() {
         return tournamentName;
     }
