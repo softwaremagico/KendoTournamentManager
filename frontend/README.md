@@ -13,13 +13,19 @@
 ## Browser content security
 
 The frontend HTML includes a Content Security Policy that blocks inline scripts,
-objects and scripts from other origins. Inline styles remain allowed for Angular
-and Material; Google Fonts are permitted. HTTP(S) and WebSocket connections
-remain permitted for deployments where the API is on another origin. Operators
-can apply a stricter HTTP response header for their specific API origins. A
-meta policy cannot enforce `frame-ancestors`; configure that response header at
-the reverse proxy. CSP is defense in depth and does not make browser-stored
-credentials inaccessible to JavaScript.
+objects and scripts from other origins. Angular component styles use a per-response
+nonce: the frontend server must replace every occurrence of `__CSP_NONCE__` in
+`index.html` with the same fresh, unpredictable nonce on each response and must
+not cache the resulting HTML. The supplied nginx configurations use `$request_id`
+and `Cache-Control: no-store`. A static server without this substitution will
+block component styles; never replace the placeholder with a fixed value.
+
+Google Fonts are permitted. HTTP(S) and WebSocket connections remain permitted
+for deployments where the API is on another origin. Operators can apply a
+stricter HTTP response header for their specific API origins. A meta policy
+cannot enforce `frame-ancestors`; configure that response header at the reverse
+proxy. CSP is defense in depth and does not make browser-stored credentials
+inaccessible to JavaScript.
 
 ## Description
 

@@ -34,8 +34,14 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * End-to-end coverage for the security hardening introduced after the audit:
@@ -74,6 +80,36 @@ public class SecurityHardeningE2ETest {
                         + "document.body.appendChild(script);"
                         + "script.remove(); return !window.__cspProbe;");
         Assert.assertTrue(blocked, "Inline injected scripts must be blocked by the frontend CSP.");
+    }
+
+    @Test
+    public void contentSecurityPolicyBlocksUntrustedStyles() {
+        final Boolean blocked = (Boolean) ((JavascriptExecutor) administratorDriver).executeScript(
+                "const style = document.createElement('style');"
+                        + "style.textContent = 'body { color: rgb(1, 2, 3) }';"
+                        + "document.head.appendChild(style);"
+                        + "const blocked = style.sheet === null; style.remove(); return blocked;");
+        Assert.assertTrue(blocked, "A style without the response nonce must be blocked.");
+    }
+
+    @Test
+    public void contentSecurityPolicyUsesFreshNonces() throws Exception {
+        final HttpClient client = HttpClient.newHttpClient();
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(BASE_URL + "/index.html")).GET().build();
+        final HttpResponse<String> first = client.send(request, HttpResponse.BodyHandlers.ofString());
+        final HttpResponse<String> second = client.send(request, HttpResponse.BodyHandlers.ofString());
+        Assert.assertEquals(first.statusCode(), 200);
+        Assert.assertEquals(second.statusCode(), 200);
+        Assert.assertTrue(first.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
+        final Pattern pattern = Pattern.compile("ngcspnonce=\"([a-f0-9]{32})\"", Pattern.CASE_INSENSITIVE);
+        final Matcher firstNonce = pattern.matcher(first.body());
+        final Matcher secondNonce = pattern.matcher(second.body());
+        Assert.assertTrue(firstNonce.find(), "The server must replace the nonce placeholder.");
+        Assert.assertTrue(secondNonce.find(), "The server must replace the nonce placeholder on every request.");
+        Assert.assertNotEquals(firstNonce.group(1), secondNonce.group(1), "Each response must use a fresh nonce.");
+        Assert.assertTrue(first.body().contains("'nonce-" + firstNonce.group(1) + "'"),
+                "The policy and Angular must receive the same nonce.");
+        Assert.assertFalse(first.body().contains("__CSP_NONCE__"));
     }
 
     @Test

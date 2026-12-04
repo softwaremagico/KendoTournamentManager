@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http: https:; connect-src 'self' http: https: ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'">
+        content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'nonce-__CSP_NONCE__' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http: https:; connect-src 'self' http: https: ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'">
   <title>Kendo Tournament Manager</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,6 @@
   <script src="config/config.js"></script>
 </head>
 <body class="mat-typography">
-<app-root>Loading Kendo Tournament Manager NG...</app-root>
+<app-root ngCspNonce="__CSP_NONCE__">Loading Kendo Tournament Manager NG...</app-root>
 </body>
 </html>

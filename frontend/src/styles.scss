@@ -204,3 +204,9 @@ datatable-body-row.locked-row:hover {
     color: var(--table-text-hover-locked-color) !important;
   }
 }
+// The dropdown's wrapper uses an inline style attribute blocked by the CSP.
+biit-dropdown > div:has(> .dropdown-list) {
+  position: relative;
+  height: 0;
+  width: 100%;
+}
