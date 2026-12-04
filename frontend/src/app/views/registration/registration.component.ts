@@ -193,10 +193,14 @@ export class RegistrationComponent implements OnInit {
       },
       error: error => {
         this.submitting = false;
-        this.errorMessage = error instanceof HttpErrorResponse && error.status === 409
-          ? error.error?.code === 'registration_team_name_exists' ? 'registrationTeamNameExists'
-            : error.error?.code === 'registration_team_full' ? 'registrationSelectedTeamFull' : 'registrationSubmitError'
-          : 'registrationSubmitError';
+        this.errorMessage = 'registrationSubmitError';
+        if (error instanceof HttpErrorResponse && error.status === 409) {
+          if (error.error?.code === 'registration_team_name_exists') {
+            this.errorMessage = 'registrationTeamNameExists';
+          } else if (error.error?.code === 'registration_team_full') {
+            this.errorMessage = 'registrationSelectedTeamFull';
+          }
+        }
       }
     });
   }
