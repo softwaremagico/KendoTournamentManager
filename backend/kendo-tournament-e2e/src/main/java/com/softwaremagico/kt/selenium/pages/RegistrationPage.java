@@ -95,7 +95,8 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
         new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
-        new Dropdown(webDriverClient, "registration-team").select(teamName);
+        new org.openqa.selenium.support.ui.Select(webDriverClient.findVisible(By.id("registration-team")))
+                .selectByValue(teamName);
         webDriverClient.clickWizardryButton(By.id("registration-submit"));
         webDriverClient.findVisible(By.cssSelector(".registration-success"));
     }
@@ -104,12 +105,27 @@ public class RegistrationPage {
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
         new Dropdown(webDriverClient, "registration-club").select(clubName);
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
-        webDriverClient.findVisible(By.cssSelector("#registration-team input")).click();
-        webDriverClient.findVisible(By.cssSelector("#registration-team .dropdown-open"));
-        final boolean found = webDriverClient.findAll(By.cssSelector("#registration-team button[role='option']")).stream()
-                .anyMatch(option -> option.isDisplayed() && option.getText().contains(teamName));
-        if (found) {
-            throw new AssertionError("A full team was offered: " + teamName);
+        final var options = new org.openqa.selenium.support.ui.Select(webDriverClient.findVisible(By.id("registration-team")))
+                .getOptions();
+        final var option = options.stream().filter(candidate -> teamName.equals(candidate.getAttribute("value"))).findFirst()
+                .orElseThrow(() -> new AssertionError("A full team must remain visible: " + teamName));
+        if (option.isEnabled()) {
+            throw new AssertionError("A full team must be disabled: " + teamName);
+        }
+    }
+
+    public void assertDuplicateTeamNameRejected(String clubName, String teamName) {
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
+        new Dropdown(webDriverClient, "registration-club").select(clubName);
+        new InputField(webDriverClient, "registration-name").setValue("Duplicate");
+        new InputField(webDriverClient, "registration-lastname").setValue("Player");
+        new InputField(webDriverClient, "registration-id-card").setValue("DUPLICATE");
+        new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
+        webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
+        new InputField(webDriverClient, "registration-team-preference").setValue(teamName.toUpperCase());
+        webDriverClient.findVisible(By.cssSelector(".registration-error[role='alert']"));
+        if (webDriverClient.findVisible(By.id("registration-submit")).isEnabled()) {
+            throw new AssertionError("A duplicate team name must prevent submission");
         }
     }
 

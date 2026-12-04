@@ -30,6 +30,7 @@ import com.softwaremagico.kt.core.exceptions.LevelNotFinishedException;
 import com.softwaremagico.kt.core.exceptions.NoContentException;
 import com.softwaremagico.kt.core.exceptions.NotFoundException;
 import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
 import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.exceptions.TokenExpiredException;
 import com.softwaremagico.kt.logger.RestServerExceptionLogger;
@@ -57,6 +58,12 @@ import java.util.Map;
 public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
     private static final String BAD_REQUEST_CODE = "BAD_REQUEST";
+
+    @ExceptionHandler(RegistrationTeamNameExistsException.class)
+    public ResponseEntity<Object> registrationTeamNameExists(RegistrationTeamNameExistsException ex) {
+        return new ResponseEntity<>(new ErrorResponse("The team name is already in use.", "registration_team_name_exists"),
+                HttpStatus.CONFLICT);
+    }
 
     @ExceptionHandler(RegistrationTeamFullException.class)
     public ResponseEntity<Object> registrationTeamFull(RegistrationTeamFullException ex) {

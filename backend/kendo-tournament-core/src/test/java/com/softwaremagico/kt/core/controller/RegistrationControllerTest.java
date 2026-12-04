@@ -103,7 +103,7 @@ public class RegistrationControllerTest {
     }
 
     @Test
-    public void shouldExcludeTeamsFilledByPendingRequests() {
+    public void shouldShowTeamsFilledByPendingRequestsWithNoSlots() {
         final Tournament tournament = tournament(2);
         final Club club = club(4, "Existing club");
         final Team team = new Team("Club Team", tournament);
@@ -119,7 +119,9 @@ public class RegistrationControllerTest {
 
         final var configuration = controller.getConfiguration(1);
 
-        assertThat(configuration.getClubs().getFirst().getTeams()).isEmpty();
+        assertThat(configuration.getClubs().getFirst().getTeams()).hasSize(1);
+        assertThat(configuration.getClubs().getFirst().getTeams().getFirst().getFreeSlots()).isZero();
+        assertThat(configuration.getTakenTeamNames()).contains("Club Team");
     }
 
     @Test
@@ -166,7 +168,7 @@ public class RegistrationControllerTest {
     }
 
     @Test
-    public void shouldCombinePendingClubProposalsAndHideFullyReservedTeam() {
+    public void shouldCombinePendingClubProposalsAndShowFullyReservedTeam() {
         final Tournament tournament = tournament(2);
         final RegistrationReview first = new RegistrationReview();
         first.setNewClubName("Sakura");
@@ -185,7 +187,8 @@ public class RegistrationControllerTest {
 
         final var clubs = controller.getConfiguration(1).getClubs();
         assertThat(clubs).hasSize(1);
-        assertThat(clubs.getFirst().getTeams()).isEmpty();
+        assertThat(clubs.getFirst().getTeams()).hasSize(1);
+        assertThat(clubs.getFirst().getTeams().getFirst().getFreeSlots()).isZero();
     }
 
     @Test

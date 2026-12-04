@@ -4,6 +4,7 @@
   "registrationReviewProposed": "Nuevo",
   "registrationReviewExisting": "Existente",
   "registrationSelectedTeamFull": "El equipo seleccionado ya está completo. Selecciona otro equipo.",
+  "registrationTeamNameExists": "Este nombre de equipo ya existe. Elige otro nombre o únete al equipo existente si tiene plazas.",
   "registrationReviewDate": "Fecha de solicitud",
   "registrationReviewStatus": "Estado",
   "registrationReviewProcessedBy": "Procesada por",

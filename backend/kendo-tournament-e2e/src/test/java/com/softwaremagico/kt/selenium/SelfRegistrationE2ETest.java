@@ -240,6 +240,8 @@ public class SelfRegistrationE2ETest {
         registration.registerWithNewClub(first, "Player", "SHARED1" + identifier, clubName, "Madrid", "Spain",
                 "Competitor", teamName);
         registration.open(link);
+        registration.assertDuplicateTeamNameRejected(clubName, teamName);
+        registration.open(link);
         registration.registerWithExistingTeam(second, "Player", "SHARED2" + identifier, clubName, teamName);
         Assert.assertFalse(clubExists(clubName));
         Assert.assertFalse(teamNames(id).contains(teamName));
@@ -283,8 +285,8 @@ public class SelfRegistrationE2ETest {
         Assert.assertEquals(participantCount("Repeated" + identifier), 1);
 
         registration.open(link);
-        registration.registerWithExistingClub("Repeated" + identifier, "Player", "SEL-A" + identifier,
-                club, "Competitor", WINNING_TEAM);
+        registration.registerWithExistingTeam("Repeated" + identifier, "Player", "SEL-A" + identifier,
+                club, WINNING_TEAM);
         decideReview(tournamentId, "Repeated" + identifier, "approve");
         Assert.assertEquals(participantCount("Repeated" + identifier), 1,
                 "A second registration with the same ID card must reuse the participant.");
@@ -293,7 +295,7 @@ public class SelfRegistrationE2ETest {
         final String newClub = "New Self Registration Club " + identifier;
         registration.open(link);
         registration.registerWithNewClub("New Club Player" + identifier, "Player", "SEL-B" + identifier,
-                newClub, "Valencia", "Spain", "Competitor", WINNING_TEAM);
+                newClub, "Valencia", "Spain", "Competitor", null);
         Assert.assertFalse(clubExists(newClub), "A pending request must not create its proposed club.");
         decideReview(tournamentId, "New Club Player" + identifier, "approve");
         Assert.assertTrue(clubExists(newClub), "A new club entered in the public form must be persisted.");
@@ -311,8 +313,8 @@ public class SelfRegistrationE2ETest {
                 "The last public role chosen by the participant must prevail.");
 
         registration.open(link);
-        registration.registerWithExistingClub("Fourth" + identifier, "Player", "SEL-D" + identifier,
-                club, "Competitor", "Team 2");
+        registration.registerWithExistingTeam("Fourth" + identifier, "Player", "SEL-D" + identifier,
+                club, "Team 2");
         decideReview(tournamentId, "Fourth" + identifier, "approve");
         Assert.assertEquals(teamNames(tournamentId), List.of("Team 1", "Team 2"));
         assertMemberCounts(tournamentId, LEAGUE_TEAM_SIZE);
@@ -443,8 +445,14 @@ public class SelfRegistrationE2ETest {
         leagueRegistration.assertTeamSizeHint(LEAGUE_TEAM_SIZE);
         for (int index = 0; index < LEAGUE_TEAM_SIZE * 2; index++) {
             leagueRegistration.open(leagueLink);
-            leagueRegistration.registerWithExistingClub("League" + identifier + index, "Player",
-                    "LGA" + identifier + index, club, "Competitor", "Team " + (1 + index / LEAGUE_TEAM_SIZE));
+            final String team = "Team " + (1 + index / LEAGUE_TEAM_SIZE);
+            if (index % LEAGUE_TEAM_SIZE == 0) {
+                leagueRegistration.registerWithExistingClub("League" + identifier + index, "Player",
+                        "LGA" + identifier + index, club, "Competitor", team);
+            } else {
+                leagueRegistration.registerWithExistingTeam("League" + identifier + index, "Player",
+                        "LGA" + identifier + index, club, team);
+            }
             decideReview(leagueId, "League" + identifier + index, "approve");
         }
         Assert.assertEquals(teamNames(leagueId), List.of("Team 1", "Team 2"));
@@ -466,8 +474,14 @@ public class SelfRegistrationE2ETest {
         final int competitorCount = CHAMPIONSHIP_TEAM_COUNT * CHAMPIONSHIP_TEAM_SIZE;
         for (int index = 0; index < competitorCount; index++) {
             championshipRegistration.open(championshipLink);
-            championshipRegistration.registerWithExistingClub("Champion" + identifier + index, "Player",
-                    "CHA" + identifier + index, club, "Competitor", "Team " + (1 + index / CHAMPIONSHIP_TEAM_SIZE));
+            final String team = "Team " + (1 + index / CHAMPIONSHIP_TEAM_SIZE);
+            if (index % CHAMPIONSHIP_TEAM_SIZE == 0) {
+                championshipRegistration.registerWithExistingClub("Champion" + identifier + index, "Player",
+                        "CHA" + identifier + index, club, "Competitor", team);
+            } else {
+                championshipRegistration.registerWithExistingTeam("Champion" + identifier + index, "Player",
+                        "CHA" + identifier + index, club, team);
+            }
             decideReview(championshipId, "Champion" + identifier + index, "approve");
         }
         Assert.assertEquals(teamNames(championshipId).size(), CHAMPIONSHIP_TEAM_COUNT);

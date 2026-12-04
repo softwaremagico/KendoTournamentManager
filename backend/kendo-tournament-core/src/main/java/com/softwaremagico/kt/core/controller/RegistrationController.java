@@ -98,6 +98,11 @@ public class RegistrationController {
         configuration.setAvailableRoles(PUBLIC_ROLES);
         final List<RegistrationReview> pending = reviewQueries.pendingForTournament(tournament);
         final List<Team> allTeams = registrationTeamService.getAvailableTeams(tournament, null);
+        configuration.setTakenTeamNames(java.util.stream.Stream.concat(
+                allTeams.stream().map(Team::getName),
+                pending.stream().map(RegistrationReview::getTeamPreference))
+                .filter(Objects::nonNull).map(String::trim).filter(name -> !name.isEmpty())
+                .distinct().toList());
         final List<RegistrationClubDTO> clubs = new ArrayList<>(clubProvider.getAll().stream()
                 .map(club -> toPublicClub(club, tournament, pending, allTeams)).toList());
         for (RegistrationReview review : pending) {
@@ -247,7 +252,6 @@ public class RegistrationController {
         dto.setCountry(club.getCountry());
         final List<RegistrationTeamDTO> available = new ArrayList<>(registrationTeamService.filterAvailableTeams(allTeams, club.getId()).stream()
                 .map(team -> toPublicTeam(team, tournament.getTeamSize(), pending))
-                .filter(team -> team.getFreeSlots() > 0)
                 .toList());
         if (isTeamSelectionEnabled(tournament)) {
             pending.stream()
@@ -262,13 +266,11 @@ public class RegistrationController {
                     .forEach(name -> {
                         final int slots = RegistrationCapacity.availableSlots(tournament.getTeamSize(), 0,
                                 RegistrationCapacity.pendingForTeam(pending, name));
-                        if (slots > 0) {
-                            final RegistrationTeamDTO team = new RegistrationTeamDTO();
-                            team.setName(name);
-                            team.setFreeSlots(slots);
-                            team.setPending(true);
-                            available.add(team);
-                        }
+                        final RegistrationTeamDTO team = new RegistrationTeamDTO();
+                        team.setName(name);
+                        team.setFreeSlots(slots);
+                        team.setPending(true);
+                        available.add(team);
                     });
         }
         dto.setTeams(available);
@@ -291,13 +293,11 @@ public class RegistrationController {
                 continue;
             }
             final int slots = RegistrationCapacity.availableSlots(teamSize, 0, RegistrationCapacity.pendingForTeam(pending, name));
-            if (slots > 0) {
-                final RegistrationTeamDTO team = new RegistrationTeamDTO();
-                team.setName(name);
-                team.setFreeSlots(slots);
-                team.setPending(true);
-                result.add(team);
-            }
+            final RegistrationTeamDTO team = new RegistrationTeamDTO();
+            team.setName(name);
+            team.setFreeSlots(slots);
+            team.setPending(true);
+            result.add(team);
         }
         return result;
     }

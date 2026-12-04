@@ -4,6 +4,7 @@
   "registrationReviewProposed": "Nieuw",
   "registrationReviewExisting": "Bestaand",
   "registrationSelectedTeamFull": "Het geselecteerde team is vol. Kies een ander team.",
+  "registrationTeamNameExists": "Deze teamnaam bestaat al. Kies een andere naam of sluit je aan bij het bestaande team als er plaats is.",
   "registrationReviewDate": "Aanvraagdatum",
   "registrationReviewStatus": "Status",
   "registrationReviewProcessedBy": "Verwerkt door",
