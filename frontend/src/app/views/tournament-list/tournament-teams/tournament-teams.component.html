@@ -25,7 +25,7 @@
         [cdkDropListData]="userListData.filteredParticipants"
         cdkDropList
         class="teams-list">
-        <user-list [userListData]="userListData"></user-list>
+        <user-list [userListData]="userListData" [showClubTooltip]="true"></user-list>
       </div>
       <div class="right-panel">
         <fight-statistics-panel [teams]="true" [tournament]="tournament"></fight-statistics-panel>

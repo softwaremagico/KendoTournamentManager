@@ -22,6 +22,7 @@ describe('UserListComponent', () => {
 
   it('should have default input values', () => {
     expect(component.showAvatars).toBeFalse();
+    expect(component.showClubTooltip).toBeFalse();
   });
 
   it('should delegate filter calls to userListData', () => {
@@ -140,4 +141,3 @@ describe('UserListComponent', () => {
     expect(userListData.filteredParticipants).toEqual([participant1, participant2]);
   });
 });
-
