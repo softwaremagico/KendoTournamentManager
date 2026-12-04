@@ -92,13 +92,12 @@
                 </biit-radio-button>
               </div>
               @if (teamMode === 'existing' && clubMode === 'existing') {
-                <label for="registration-team">{{ t('registrationSelectTeam') }}</label>
-                <select id="registration-team" [ngModel]="request.teamPreference ?? ''"
-                  (ngModelChange)="request.teamPreference = $event || undefined" [ngModelOptions]="{standalone: true}">
-                  @for (team of teamOptions; track team.value) {
-                    <option [value]="team.value" [disabled]="team.disabled">{{ team.label }}</option>
-                  }
-                </select>
+                <biit-dropdown id="registration-team"
+                  [ngModel]="(request.teamPreference ?? '') | dropdownInterface: teamOptions"
+                  (ngModelChange)="request.teamPreference = $event.value || undefined"
+                  [ngModelOptions]="{standalone: true}"
+                  [data]="teamOptions" [label]="'label'" [value]="'value'" [disabledField]="'disabled'"
+                  [title]="t('registrationSelectTeam')"></biit-dropdown>
               } @else {
                 <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
                   [ngModelOptions]="{standalone: true}"

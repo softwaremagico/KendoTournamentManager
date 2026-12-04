@@ -116,8 +116,7 @@ export class RegistrationComponent implements OnInit {
       ...(club?.teams ?? []).map(team => ({
         value: team.name,
         disabled: team.freeSlots <= 0,
-        label: `${this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})}${team.pending
-          ? ` — ${this.translate('registrationReviewPending')}` : ''}`
+        label: this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
       }))
     ];
   }
