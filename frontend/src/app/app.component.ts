@@ -63,8 +63,12 @@ export class AppComponent extends RbacBasedComponent {
       this.translocoService.setActiveLang(storedLanguage);
       this.selectedLanguage = storedLanguage;
     } else {
-      const language: string | undefined = clientLanguages.find(lang => languages.some(available =>
-        (typeof available === 'string' ? available : available.id) === lang));
+      const availableLanguages: string[] = languages.map(available =>
+        typeof available === 'string' ? available : available.id);
+      const language: string | undefined = clientLanguages
+        .flatMap(lang => [lang, lang.split('-')[0]])
+        .map(lang => availableLanguages.find(available => available.toLowerCase() === lang.toLowerCase()))
+        .find((lang): lang is string => lang !== undefined);
       if (language) {
         this.translocoService.setActiveLang(language);
         this.selectedLanguage = language;

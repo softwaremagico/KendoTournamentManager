@@ -185,4 +185,25 @@ describe('AppComponent', () => {
     expect(translocoServiceSpy.setActiveLang).toHaveBeenCalledWith('en');
     expect(component.selectedLanguage).toBe('en');
   });
+
+  it('should use the base language of a regional browser preference before later preferences', () => {
+    userSessionServiceSpy.getLanguage.and.returnValue('');
+    spyOnProperty(navigator, 'languages', 'get').and.returnValue(['es-ES', 'en-US']);
+    (component as any).setLanguage();
+    expect(component.selectedLanguage).toBe('es');
+  });
+
+  it('should prefer an available exact regional language over its base language', () => {
+    userSessionServiceSpy.getLanguage.and.returnValue('');
+    translocoServiceSpy.getAvailableLangs.and.returnValue(['es', 'es-MX', 'en']);
+    spyOnProperty(navigator, 'languages', 'get').and.returnValue(['es-MX']);
+    (component as any).setLanguage();
+    expect(component.selectedLanguage).toBe('es-MX');
+  });
+
+  it('should retain the stored language over regional browser preferences', () => {
+    spyOnProperty(navigator, 'languages', 'get').and.returnValue(['en-US']);
+    (component as any).setLanguage();
+    expect(component.selectedLanguage).toBe('es');
+  });
 });

@@ -120,6 +120,12 @@ svg {
   color: var(--icon-color);
 }
 
+// The search SVG relies on an inline fill rule, which is blocked by our CSP.
+biit-table #search-field biit-icon path,
+biit-datatable #search biit-icon path {
+  fill-rule: evenodd;
+}
+
 /* Preserve a visible keyboard focus indicator for themed text inputs. */
 .dark-mode biit-input-text .input-object:focus-visible {
   outline: 2px solid var(--text-highlighted);

@@ -21,6 +21,7 @@ export interface RegistrationConfiguration {
   teamSize?: number;
   teamSelectionEnabled: boolean;
   clubs: RegistrationClub[];
+  teams?: RegistrationTeam[];
   availableRoles: RoleType[];
   takenTeamNames?: string[];
 }

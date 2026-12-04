@@ -12,16 +12,22 @@
           <p class="registration-error" role="alert">{{ t(errorMessage) }}</p>
         }
 
-        <form (ngSubmit)="submit()">
+        <form (ngSubmit)="submit()" novalidate>
+          @if (validationErrors.length) {
+            <div class="registration-error" role="alert">
+              <p>{{ t('registrationInvalidFields') }}</p>
+              <ul>@for (error of validationErrors; track $index) { <li>{{ error }}</li> }</ul>
+            </div>
+          }
           <fieldset class="registration-fieldset">
             <legend>{{ t('club') }}</legend>
             <div class="registration-radio-list">
               <biit-radio-button id="registration-existing-club" name="clubMode"
-                [(ngModel)]="clubMode" (ngModelChange)="onClubModeChange()" [ngModelOptions]="{standalone: true}" value="existing">
+                [(ngModel)]="clubMode" [ngModelOptions]="{standalone: true}" value="existing">
                 {{ t('registrationExistingClub') }}
               </biit-radio-button>
               <biit-radio-button id="registration-new-club" name="clubMode"
-                [(ngModel)]="clubMode" (ngModelChange)="onClubModeChange()" [ngModelOptions]="{standalone: true}" value="new">
+                [(ngModel)]="clubMode" [ngModelOptions]="{standalone: true}" value="new">
                 {{ t('registrationNewClub') }}
               </biit-radio-button>
             </div>
@@ -80,23 +86,21 @@
             <fieldset class="registration-fieldset">
               <legend>{{ t('registrationTeamPreference') }}</legend>
               <div class="registration-radio-list">
-                @if (clubMode === 'existing') {
                   <biit-radio-button id="registration-existing-team" name="teamMode"
                     [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="existing">
                     {{ t('registrationExistingTeam') }}
                   </biit-radio-button>
-                }
                 <biit-radio-button id="registration-new-team" name="teamMode"
                   [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="new">
                   {{ t('registrationCreateTeam') }}
                 </biit-radio-button>
               </div>
-              @if (teamMode === 'existing' && clubMode === 'existing') {
+              @if (teamMode === 'existing') {
                 <biit-dropdown id="registration-team"
                   [ngModel]="(request.teamPreference ?? '') | dropdownInterface: teamOptions"
                   (ngModelChange)="request.teamPreference = $event.value || undefined"
                   [ngModelOptions]="{standalone: true}"
-                  [data]="teamOptions" [label]="'label'" [value]="'value'" [disabledField]="'disabled'"
+                  [data]="teamOptions" [label]="'label'" [value]="'value'" [descriptionLabel]="'description'" [disabledField]="'disabled'"
                   [title]="t('registrationSelectTeam')"></biit-dropdown>
               } @else {
                 <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
@@ -107,18 +111,19 @@
                   <p class="registration-error" role="alert">{{ t('registrationTeamNameExists') }}</p>
                 }
               }
+              <p>{{ t('registrationTeamOptionalHint') }}</p>
             </fieldset>
           }
 
           <div class="registration-actions">
             <button biit-button id="registration-submit" type="submit" primary
-              [disabled]="submitting || !isValid()">{{ t('registrationSubmit') }}</button>
+              [disabled]="submitting">{{ t('registrationSubmit') }}</button>
           </div>
         </form>
       </div>
     }
 
-    @if (!loading && (!configuration || errorMessage) && !registered) {
+    @if (!loading && !configuration && !registered) {
       <div class="registration-card registration-error" role="alert">
         {{ t(errorMessage ?? 'registrationError') }}
       </div>

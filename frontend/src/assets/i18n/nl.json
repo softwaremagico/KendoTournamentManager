@@ -1,4 +1,9 @@
 {
+  "registrationTeamOptionalHint": "Een team kiezen is optioneel. Als je geen team kiest, wordt er later een toegewezen.",
+  "registrationTeamFreeSlots": "{{slots}} vrije plaatsen",
+  "registrationInvalidFields": "Controleer de volgende velden:",
+  "registrationInvalidEmail": "Het e-mailadres is ongeldig.",
+  "registrationInvalidPhone": "Het telefoonnummer is ongeldig.",
   "registrationReviewClubKind": "Clubtype",
   "registrationReviewTeamKind": "Teamtype",
   "registrationReviewProposed": "Nieuw",
@@ -878,7 +883,7 @@
   "registrationSelectClub": "Selecteer een club",
   "registrationNewClub": "Nieuwe club aanmaken",
   "registrationNewClubName": "Clubnaam",
-  "registrationTeamPreference": "Voorkeursteam",
+  "registrationTeamPreference": "Team",
   "registrationTeamPreferenceHint": "Teams hebben maximaal {{teamSize}} leden.",
   "registrationSelectTeam": "Selecteer een team",
   "registrationNewTeam": "Typ een nieuw team",

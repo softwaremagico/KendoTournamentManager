@@ -28,6 +28,7 @@ export class RegistrationComponent implements OnInit {
   submitting: boolean = false;
   registered: RegistrationResponse | undefined;
   errorMessage: string | undefined;
+  validationErrors: string[] = [];
 
   clubMode: 'existing' | 'new' = 'existing';
   teamMode: 'existing' | 'new' = 'existing';
@@ -35,7 +36,7 @@ export class RegistrationComponent implements OnInit {
   selectedRole: RoleType | undefined = RoleType.COMPETITOR;
   clubOptions: { value: string; label: string }[] = [];
   roleOptions: { value: string; label: string }[] = [];
-  teamOptions: { value: string; label: string; disabled?: boolean }[] = [];
+  teamOptions: { value: string; label: string; description?: string; disabled?: boolean }[] = [];
   request: RegistrationRequest = {
     idCard: '', name: '', lastname: '', email: '', phone: '', roles: [RoleType.COMPETITOR]
   };
@@ -96,13 +97,6 @@ export class RegistrationComponent implements OnInit {
 
   onClubChange(value: string): void {
     this.selectedClubId = value ? Number(value) : undefined;
-    this.request.teamPreference = undefined;
-    this.updateTeamOptions();
-  }
-
-  onClubModeChange(): void {
-    this.request.teamPreference = undefined;
-    this.teamMode = this.clubMode === 'new' ? 'new' : 'existing';
   }
 
   onTeamModeChange(): void {
@@ -110,13 +104,13 @@ export class RegistrationComponent implements OnInit {
   }
 
   private updateTeamOptions(): void {
-    const club = this.configuration?.clubs.find(candidate => candidate.id === this.selectedClubId);
     this.teamOptions = [
       {value: '', label: this.translate('registrationSelectTeam')},
-      ...(club?.teams ?? []).map(team => ({
+      ...(this.configuration?.teams ?? []).map(team => ({
         value: team.name,
         disabled: team.freeSlots <= 0,
-        label: this.translate('registrationTeamWithSlots', {team: team.name, slots: team.freeSlots})
+        label: team.name,
+        description: this.translate('registrationTeamFreeSlots', {slots: team.freeSlots})
       }))
     ];
   }
@@ -159,7 +153,32 @@ export class RegistrationComponent implements OnInit {
   }
 
   submit(): void {
-    if (!this.isValid() || this.submitting) {
+    if (this.submitting) {
+      return;
+    }
+    this.validationErrors = [];
+    if (!this.request.name?.trim()) this.validationErrors.push(this.translate('name'));
+    if (!this.request.lastname?.trim()) this.validationErrors.push(this.translate('lastname'));
+    if (!this.request.idCard?.trim()) this.validationErrors.push(this.translate('idCard'));
+    if (!this.selectedRole) this.validationErrors.push(this.translate('registrationRoles'));
+    if (this.clubMode === 'existing' && this.selectedClubId === undefined) {
+      this.validationErrors.push(this.translate('registrationSelectClub'));
+    }
+    if (this.clubMode === 'new') {
+      if (!this.request.newClubName?.trim()) this.validationErrors.push(this.translate('registrationNewClubName'));
+      if (!this.request.newClubCity?.trim()) this.validationErrors.push(this.translate('city'));
+      if (!this.request.newClubCountry?.trim()) this.validationErrors.push(this.translate('country'));
+    }
+    if (this.request.email?.trim() && !TypeValidations.isEmail(this.request.email.trim())) {
+      this.validationErrors.push(this.translate('registrationInvalidEmail'));
+    }
+    if (this.request.phone?.trim() && !TypeValidations.isPhoneNumber(this.request.phone.trim())) {
+      this.validationErrors.push(this.translate('registrationInvalidPhone'));
+    }
+    if (this.teamMode === 'new' && this.isTeamSelectionVisible() && this.isTeamNameTaken()) {
+      this.validationErrors.push(this.translate('registrationTeamNameExists'));
+    }
+    if (!this.isValid()) {
       return;
     }
     this.submitting = true;

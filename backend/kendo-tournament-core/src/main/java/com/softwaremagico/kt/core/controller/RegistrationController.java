@@ -98,6 +98,12 @@ public class RegistrationController {
         configuration.setAvailableRoles(PUBLIC_ROLES);
         final List<RegistrationReview> pending = reviewQueries.pendingForTournament(tournament);
         final List<Team> allTeams = registrationTeamService.getAvailableTeams(tournament, null);
+        final List<RegistrationTeamDTO> tournamentTeams = new ArrayList<>(allTeams.stream()
+                .map(team -> toPublicTeam(team, tournament.getTeamSize(), pending)).toList());
+        if (isTeamSelectionEnabled(tournament)) {
+            tournamentTeams.addAll(proposedTeams(pending, pending, allTeams, tournament.getTeamSize()));
+        }
+        configuration.setTeams(tournamentTeams);
         configuration.setTakenTeamNames(java.util.stream.Stream.concat(
                 allTeams.stream().map(Team::getName),
                 pending.stream().map(RegistrationReview::getTeamPreference))
@@ -172,8 +178,10 @@ public class RegistrationController {
         final String teamPreference = teamSelectionEnabled ? trimToNull(request.getTeamPreference()) : null;
         final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, effectiveRoles, teamPreference, pendingReview);
         final String teamName;
-        if (teamSelectionEnabled) {
+        if (teamSelectionEnabled && teamPreference != null) {
             teamName = registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy);
+        } else if (teamSelectionEnabled) {
+            teamName = registrationTeamService.getTeamName(tournament, participant);
         } else {
             registrationTeamService.removeParticipant(tournament, participant);
             teamName = keepCompetitorAfterStart ? registrationTeamService.getTeamName(tournament, participant) : null;

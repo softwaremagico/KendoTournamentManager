@@ -138,7 +138,7 @@ public class RegistrationReviewDecisionServiceTest {
     }
 
     @Test
-    public void automaticAssignmentDoesNotUseAReservedPlace() {
+    public void approvalWithoutPreferenceDoesNotAssignAReservedPlace() {
         review.setTeamPreference(null);
         final Team team = new Team("Team 1", tournament);
         team.addMember(new Participant());
@@ -153,7 +153,7 @@ public class RegistrationReviewDecisionServiceTest {
 
         final ArgumentCaptor<RegistrationRequestDTO> request = ArgumentCaptor.forClass(RegistrationRequestDTO.class);
         Mockito.verify(registrations).registerApproved(Mockito.eq(7), request.capture(), Mockito.eq("editor"));
-        Assert.assertEquals(request.getValue().getTeamPreference(), "Team 2");
+        Assert.assertNull(request.getValue().getTeamPreference());
     }
 
     @Test
@@ -178,7 +178,7 @@ public class RegistrationReviewDecisionServiceTest {
     }
 
     @Test
-    public void automaticAssignmentUsesTeamWithSpaceAfterReservations() {
+    public void approvalWithoutPreferenceDoesNotAssignAnAvailableTeam() {
         review.setTeamPreference(null);
         final Team team = new Team("Existing Team", tournament);
         Mockito.when(teams.getAll(tournament)).thenReturn(List.of(team));
@@ -189,7 +189,7 @@ public class RegistrationReviewDecisionServiceTest {
 
         final ArgumentCaptor<RegistrationRequestDTO> request = ArgumentCaptor.forClass(RegistrationRequestDTO.class);
         Mockito.verify(registrations).registerApproved(Mockito.eq(7), request.capture(), Mockito.eq("editor"));
-        Assert.assertEquals(request.getValue().getTeamPreference(), "Existing Team");
+        Assert.assertNull(request.getValue().getTeamPreference());
     }
 
     @Test

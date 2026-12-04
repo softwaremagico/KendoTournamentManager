@@ -34,12 +34,9 @@ import com.softwaremagico.kt.persistence.repositories.RegistrationReviewReposito
 import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import com.softwaremagico.kt.persistence.repositories.TenantRepository;
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
-import com.softwaremagico.kt.persistence.values.RoleType;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,49 +83,10 @@ public class RegistrationReviewDecisionService {
             }
             ensureTeamStillAvailable(review, tournament);
             final RegistrationRequestDTO request = toRequest(review);
-            assignAvailableTeamWhenUnspecified(review, tournament, request, tenantId);
             registrations.registerApproved(tournament.getId(), request, actor);
         }
         review.process(decision, actor, LocalDateTime.now(ZoneId.systemDefault()));
         reviews.save(review);
-    }
-
-    private void assignAvailableTeamWhenUnspecified(RegistrationReview review, Tournament tournament,
-                                                     RegistrationRequestDTO request, int tenantId) {
-        if (review.getRequestedRole() != RoleType.COMPETITOR || review.getTeamPreference() != null
-                || tournament.getTeamSize() == null || tournament.getTeamSize() <= 1) {
-            return;
-        }
-        final List<Team> existing = teams.getAll(tournament);
-        final List<RegistrationReview> pending = reviews.findByTenantIdAndTournamentAndStatus(
-                tenantId, tournament, RegistrationReviewStatus.PENDING);
-        final Team selected = existing.stream()
-                .filter(team -> RegistrationCapacity.availableSlots(tournament.getTeamSize(), team.getMembers().size(),
-                        RegistrationCapacity.pendingForTeam(pending, team.getName())) > 0)
-                .max(Comparator.comparingInt((Team team) -> sameClubMembers(team, review))
-                        .thenComparingInt(team -> team.getMembers().size()))
-                .orElse(null);
-        if (selected != null) {
-            request.setTeamPreference(selected.getName());
-            return;
-        }
-        int index = 1;
-        while (true) {
-            final String candidate = "Team " + index++;
-            if (existing.stream().noneMatch(team -> candidate.equalsIgnoreCase(team.getName()))
-                    && RegistrationCapacity.pendingForTeam(pending, candidate) == 0) {
-                request.setTeamPreference(candidate);
-                return;
-            }
-        }
-    }
-
-    private int sameClubMembers(Team team, RegistrationReview review) {
-        if (review.getClub() == null) {
-            return 0;
-        }
-        return (int) team.getMembers().stream().filter(member -> member != null && member.getClub() != null
-                && Objects.equals(member.getClub().getId(), review.getClub().getId())).count();
     }
 
     private void ensureTeamStillAvailable(RegistrationReview review, Tournament tournament) {

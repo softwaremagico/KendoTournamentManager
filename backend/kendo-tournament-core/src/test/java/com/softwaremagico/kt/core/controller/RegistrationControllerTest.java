@@ -100,6 +100,8 @@ public class RegistrationControllerTest {
         assertThat(configuration.getClubs().get(0).getTeams()).hasSize(1);
         assertThat(configuration.getClubs().get(0).getTeams().get(0).getName()).isEqualTo("Club Team");
         assertThat(configuration.getClubs().get(0).getTeams().get(0).getFreeSlots()).isEqualTo(2);
+        assertThat(configuration.getTeams()).hasSize(1);
+        assertThat(configuration.getTeams().getFirst().getName()).isEqualTo("Club Team");
     }
 
     @Test
@@ -122,6 +124,7 @@ public class RegistrationControllerTest {
         assertThat(configuration.getClubs().getFirst().getTeams()).hasSize(1);
         assertThat(configuration.getClubs().getFirst().getTeams().getFirst().getFreeSlots()).isZero();
         assertThat(configuration.getTakenTeamNames()).contains("Club Team");
+        assertThat(configuration.getTeams().getFirst().getFreeSlots()).isZero();
     }
 
     @Test

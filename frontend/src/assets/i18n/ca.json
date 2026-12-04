@@ -1,4 +1,9 @@
 {
+  "registrationTeamOptionalHint": "Escollir equip és opcional. Si no n'esculls cap, se n'assignarà un més endavant.",
+  "registrationTeamFreeSlots": "{{slots}} places lliures",
+  "registrationInvalidFields": "Revisa els camps següents:",
+  "registrationInvalidEmail": "L'adreça electrònica no és vàlida.",
+  "registrationInvalidPhone": "El telèfon no és vàlid.",
   "registrationReviewClubKind": "Tipus de club",
   "registrationReviewTeamKind": "Tipus d'equip",
   "registrationReviewProposed": "Nou",
@@ -878,7 +883,7 @@
   "registrationSelectClub": "Selecciona un club",
   "registrationNewClub": "Crea un club nou",
   "registrationNewClubName": "Nom del club",
-  "registrationTeamPreference": "Equip preferit",
+  "registrationTeamPreference": "Equip",
   "registrationTeamPreferenceHint": "Els equips tindran fins a {{teamSize}} membres.",
   "registrationSelectTeam": "Seleccioneu un equip",
   "registrationNewTeam": "Escriviu un equip nou",

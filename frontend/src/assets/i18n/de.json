@@ -1,4 +1,9 @@
 {
+  "registrationTeamOptionalHint": "Die Teamauswahl ist optional. Wenn du kein Team auswählst, wird später eines zugeteilt.",
+  "registrationTeamFreeSlots": "{{slots}} freie Plätze",
+  "registrationInvalidFields": "Bitte überprüfe die folgenden Felder:",
+  "registrationInvalidEmail": "Die E-Mail-Adresse ist ungültig.",
+  "registrationInvalidPhone": "Die Telefonnummer ist ungültig.",
   "registrationReviewClubKind": "Vereinstyp",
   "registrationReviewTeamKind": "Teamtyp",
   "registrationReviewProposed": "Neu",
@@ -878,7 +883,7 @@
   "registrationSelectClub": "Verein auswählen",
   "registrationNewClub": "Neuen Verein anlegen",
   "registrationNewClubName": "Vereinsname",
-  "registrationTeamPreference": "Bevorzugtes Team",
+  "registrationTeamPreference": "Team",
   "registrationTeamPreferenceHint": "Teams haben bis zu {{teamSize}} Mitgliedern.",
   "registrationSelectTeam": "Team auswählen",
   "registrationNewTeam": "Neues Team eingeben",

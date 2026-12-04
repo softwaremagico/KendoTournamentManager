@@ -62,6 +62,7 @@ describe('RegistrationComponent', () => {
   it('shows full teams as disabled and allows teams with available slots', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
+      teams: [{name: 'Club Team', freeSlots: 2, pending: true}, {name: 'Full Team', freeSlots: 0, pending: true}],
       clubs: [
         {id: 7, name: 'Kendo Club', teams: [
           {name: 'Club Team', freeSlots: 2, pending: true}, {name: 'Full Team', freeSlots: 0, pending: true}
@@ -73,18 +74,19 @@ describe('RegistrationComponent', () => {
     registrationService.configuration.and.returnValue(of(withTeams));
     component.ngOnInit();
 
-    component.onClubChange('7');
     expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
     expect(component.teamOptions[1].disabled).toBeFalse();
     expect(component.teamOptions[2].disabled).toBeTrue();
-    expect(component.teamOptions[1].label).toBe('registrationTeamWithSlots');
-    expect(component.teamOptions[2].label).toBe('registrationTeamWithSlots');
+    expect(component.teamOptions[1].label).toBe('Club Team');
+    expect(component.teamOptions[1].description).toBe('registrationTeamFreeSlots');
+    expect(component.teamOptions[2].label).toBe('Full Team');
+    expect(component.teamOptions[2].description).toBe('registrationTeamFreeSlots');
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';
     component.onClubChange('8');
-    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Other Team']);
-    expect(component.request.teamPreference).toBeUndefined();
+    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.request.teamPreference).toBe('Club Team');
   });
 
   it('rejects duplicate new team names ignoring case and whitespace', () => {
@@ -100,7 +102,17 @@ describe('RegistrationComponent', () => {
     expect(component.isValid()).toBeTrue();
   });
 
-  it('clears the team preference when switching team or club modes', () => {
+  it('reports missing fields when submitting instead of sending the request', () => {
+    createComponent('jwt.invitation');
+    component.submit();
+    expect(component.validationErrors).toContain('name');
+    expect(component.validationErrors).toContain('lastname');
+    expect(component.validationErrors).toContain('idCard');
+    expect(component.validationErrors).toContain('registrationSelectClub');
+    expect(registrationService.register).not.toHaveBeenCalled();
+  });
+
+  it('clears the team preference when switching team modes, but not club modes', () => {
     createComponent('jwt.invitation');
     component.request.teamPreference = 'Existing Team';
     component.teamMode = 'new';
@@ -108,16 +120,14 @@ describe('RegistrationComponent', () => {
     expect(component.request.teamPreference).toBeUndefined();
     component.request.teamPreference = 'Proposed Team';
     component.clubMode = 'new';
-    component.onClubModeChange();
     expect(component.teamMode).toBe('new');
-    expect(component.request.teamPreference).toBeUndefined();
+    expect(component.request.teamPreference).toBe('Proposed Team');
     component.clubMode = 'existing';
-    component.onClubModeChange();
-    expect(component.teamMode).toBe('existing');
+    expect(component.teamMode).toBe('new');
   });
 
   it('submits a selected pending club as a proposal without a persisted club id', () => {
-    const pendingClub: RegistrationConfiguration = {...configuration, clubs: [{
+    const pendingClub: RegistrationConfiguration = {...configuration, teams: [{name: 'Sakura A', freeSlots: 1, pending: true}], clubs: [{
       id: -1, pending: true, name: 'Sakura', city: 'Madrid', country: 'Spain',
       teams: [{name: 'Sakura A', freeSlots: 1, pending: true}]
     }]};
