@@ -95,8 +95,7 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
         new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
-        new org.openqa.selenium.support.ui.Select(webDriverClient.findVisible(By.id("registration-team")))
-                .selectByValue(teamName);
+        new Dropdown(webDriverClient, "registration-team").select(teamName);
         webDriverClient.clickWizardryButton(By.id("registration-submit"));
         webDriverClient.findVisible(By.cssSelector(".registration-success"));
     }
@@ -105,9 +104,10 @@ public class RegistrationPage {
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
         new Dropdown(webDriverClient, "registration-club").select(clubName);
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
-        final var options = new org.openqa.selenium.support.ui.Select(webDriverClient.findVisible(By.id("registration-team")))
-                .getOptions();
-        final var option = options.stream().filter(candidate -> teamName.equals(candidate.getAttribute("value"))).findFirst()
+        webDriverClient.findVisible(By.cssSelector("#registration-team input")).click();
+        webDriverClient.findVisible(By.cssSelector("#registration-team .dropdown-open"));
+        final var options = webDriverClient.findAll(By.cssSelector("#registration-team button[role='option']"));
+        final var option = options.stream().filter(candidate -> candidate.getText().contains(teamName)).findFirst()
                 .orElseThrow(() -> new AssertionError("A full team must remain visible: " + teamName));
         if (option.isEnabled()) {
             throw new AssertionError("A full team must be disabled: " + teamName);
