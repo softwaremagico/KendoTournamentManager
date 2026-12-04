@@ -63,7 +63,9 @@ describe('RegistrationComponent', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
       clubs: [
-        {id: 7, name: 'Kendo Club', teams: [{name: 'Club Team', freeSlots: 2}, {name: 'Full Team', freeSlots: 0}]},
+        {id: 7, name: 'Kendo Club', teams: [
+          {name: 'Club Team', freeSlots: 2, pending: true}, {name: 'Full Team', freeSlots: 0, pending: true}
+        ]},
         {id: 8, name: 'Other Club', teams: [{name: 'Other Team', freeSlots: 1}]}
       ]
     };
@@ -75,6 +77,8 @@ describe('RegistrationComponent', () => {
     expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
     expect(component.teamOptions[1].disabled).toBeFalse();
     expect(component.teamOptions[2].disabled).toBeTrue();
+    expect(component.teamOptions[1].label).toBe('registrationTeamWithSlots');
+    expect(component.teamOptions[2].label).toBe('registrationTeamWithSlots');
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';
