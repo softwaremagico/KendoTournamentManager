@@ -18,6 +18,9 @@ export class UserListComponent implements OnInit {
   @Input()
   showAvatars: boolean = false;
 
+  @Input()
+  showClubTooltip: boolean = false;
+
   @Output()
   userSelected: EventEmitter<Participant> = new EventEmitter();
 
