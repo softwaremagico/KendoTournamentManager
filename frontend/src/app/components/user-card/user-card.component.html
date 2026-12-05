@@ -10,7 +10,7 @@
       <mat-card-subtitle class="user-card-subtitle">{{ user.club ? user.club.name : "" }}</mat-card-subtitle>
     }
     @if (user.locked) {
-      <biit-icon [name]="'exclamation'" [svgStyle]="{backgroundColor: 'transparent'}" [pathStyle]="{fill: '#001fff'}"
+      <biit-icon [name]="'exclamation'" [svgStyle]="{backgroundColor: 'transparent', width: '24px', height: '24px'}" [pathStyle]="{fill: '#001fff'}"
       style="width: 24px; height: 24px; position: absolute; right: 16px; top: 16px;"></biit-icon>
     }
   </mat-card-header>
