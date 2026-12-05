@@ -124,9 +124,11 @@ public class RegistrationPage {
         webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
         new InputField(webDriverClient, "registration-team-preference").setValue(teamName.toUpperCase());
         webDriverClient.findVisible(By.cssSelector(".registration-error[role='alert']"));
-        if (webDriverClient.findVisible(By.id("registration-submit")).isEnabled()) {
-            throw new AssertionError("A duplicate team name must prevent submission");
+        if (!webDriverClient.findVisible(By.id("registration-submit")).isEnabled()) {
+            throw new AssertionError("The submit button must remain enabled for validation");
         }
+        webDriverClient.findVisible(By.id("registration-submit")).click();
+        webDriverClient.findVisible(By.cssSelector(".registration-error[role='alert'] ul li"));
     }
 
     public void registerWithNewClub(String name, String lastname, String idCard, String clubName, String city,

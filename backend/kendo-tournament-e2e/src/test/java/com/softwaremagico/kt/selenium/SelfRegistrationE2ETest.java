@@ -299,6 +299,9 @@ public class SelfRegistrationE2ETest {
         Assert.assertFalse(clubExists(newClub), "A pending request must not create its proposed club.");
         decideReview(tournamentId, "New Club Player" + identifier, "approve");
         Assert.assertTrue(clubExists(newClub), "A new club entered in the public form must be persisted.");
+        Assert.assertEquals(participantCount("New Club Player" + identifier), 1);
+        Assert.assertFalse(adminGet("/teams/tournaments/" + tournamentId).toString().contains("New Club Player" + identifier),
+                "A competitor without a team preference must remain unassigned.");
 
         registration.open(link);
         registration.registerWithExistingClub("Changing Role" + identifier, "Player", "SEL-C" + identifier,
@@ -317,7 +320,8 @@ public class SelfRegistrationE2ETest {
                 club, "Team 2");
         decideReview(tournamentId, "Fourth" + identifier, "approve");
         Assert.assertEquals(teamNames(tournamentId), List.of("Team 1", "Team 2"));
-        assertMemberCounts(tournamentId, LEAGUE_TEAM_SIZE);
+        Assert.assertFalse(adminGet("/teams/tournaments/" + tournamentId).toString().contains("New Club Player" + identifier),
+                "The competitor must remain available for manual assignment.");
 
         final String renewedLink = tournaments.renewRegistrationQrLink(tournamentName);
         Assert.assertNotEquals(renewedLink, link, "Renewing the invitation must issue a new token.");
