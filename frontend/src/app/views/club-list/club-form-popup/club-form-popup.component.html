@@ -21,6 +21,7 @@
         [title]="t('uploadCsvFile')" [attr.aria-label]="t('uploadCsvFile')">
         <mat-icon class="kendo-icon" svgIcon="csv-file-small"></mat-icon>
       </button>
+      <label class="visually-hidden" for="club-csv-file-input">{{ t('uploadCsvFile') }}</label>
       <input id="club-csv-file-input" #fileInput (change)="handleFileInput($event)" accept="text/csv" hidden
         type="file"/>
     }

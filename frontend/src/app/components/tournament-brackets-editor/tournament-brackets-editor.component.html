@@ -51,6 +51,7 @@
           [title]="t('uploadCsvFile')" [attr.aria-label]="t('uploadCsvFile')">
           <mat-icon class="kendo-icon" svgIcon="csv-file-small"></mat-icon>
         </button>
+        <label class="visually-hidden" for="tournament-brackets-csv-file-input">{{ t('uploadCsvFile') }}</label>
         <input id="tournament-brackets-csv-file-input" #fileInput (change)="handleFileInput($event)" accept="text/csv" hidden
           type="file"/>
       }
