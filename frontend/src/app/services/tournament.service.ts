@@ -89,19 +89,7 @@ export class TournamentService {
   }
 
   getAccreditations(tournamentId: number, newOnes: boolean | undefined, roles: RoleType[]): Observable<Blob> {
-    this.systemOverloadService.isBusy.next(true);
-    const url: string = `${this.baseUrl}/` + tournamentId + '/accreditations';
-    return this.http.get<Blob>(url, {
-      responseType: 'blob' as 'json', observe: 'body', headers: new HttpHeaders({
-        'Content-Type': 'application/json'
-      }),
-      params: new HttpParams({
-        fromObject: {
-          'roles': roles,
-          'onlyNew': newOnes!
-        }
-      })
-    }).pipe(this.monitor.track<Blob>(`getting tournament accreditations`, () => `getting tournament accreditations`));
+    return this.getTournamentDocument(tournamentId, newOnes, roles, 'accreditations');
   }
 
   getParticipantAccreditation(tournamentId: number, participant: Participant, roleType: RoleType | undefined): Observable<Blob> {
@@ -116,8 +104,13 @@ export class TournamentService {
   }
 
   getDiplomas(tournamentId: number, newOnes: boolean | undefined, roles: RoleType[]): Observable<Blob> {
+    return this.getTournamentDocument(tournamentId, newOnes, roles, 'diplomas');
+  }
+
+  private getTournamentDocument(tournamentId: number, newOnes: boolean | undefined, roles: RoleType[],
+                                document: string): Observable<Blob> {
     this.systemOverloadService.isBusy.next(true);
-    const url: string = `${this.baseUrl}/` + tournamentId + '/diplomas';
+    const url: string = `${this.baseUrl}/${tournamentId}/${document}`;
     return this.http.get<Blob>(url, {
       responseType: 'blob' as 'json', observe: 'body', headers: new HttpHeaders({
         'Content-Type': 'application/json'
@@ -128,7 +121,7 @@ export class TournamentService {
           'onlyNew': newOnes!
         }
       })
-    }).pipe(this.monitor.track<Blob>(`getting tournament diplomas`, () => `getting tournament diplomas`));
+    }).pipe(this.monitor.track<Blob>(`getting tournament ${document}`, () => `getting tournament ${document}`));
   }
 
   getParticipantDiploma(tournamentId: number, participant: Participant): Observable<Blob> {
