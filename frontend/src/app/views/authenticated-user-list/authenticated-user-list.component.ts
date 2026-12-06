@@ -12,7 +12,7 @@ import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-th
 import {combineLatest} from "rxjs";
 import {UserSessionService} from "../../services/user-session.service";
 import {DatePipe} from "@angular/common";
-import {Constants} from "../../constants";
+import {datePipeTransform, translatedLabels} from "../../utils/datatable-translations";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -50,25 +50,13 @@ export class AuthenticatedUserListComponent extends RbacBasedComponent implement
    }
 
   datePipe() {
-    return {
-      transform: (value: number | string | Date | null | undefined = 0) => this._datePipe.transform(value, Constants.FORMAT.DATE)
-    }
+    return datePipeTransform(this._datePipe);
   }
 
   ngAfterViewInit() {
-    combineLatest(
-      [
-        this.transloco.selectTranslate('id'),
-        this.transloco.selectTranslate('username'),
-        this.transloco.selectTranslate('name'),
-        this.transloco.selectTranslate('lastname'),
-        this.transloco.selectTranslate('roles'),
-        this.transloco.selectTranslate('createdBy'),
-        this.transloco.selectTranslate('createdAt'),
-        this.transloco.selectTranslate('updatedBy'),
-        this.transloco.selectTranslate('updatedAt'),
-      ]
-    ).subscribe(([id, username, name, lastname, roles, createdBy, createdAt, updatedBy, updatedAt]) => {
+    translatedLabels(this.transloco, [
+      'id', 'username', 'name', 'lastname', 'roles', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'
+    ]).subscribe(([id, username, name, lastname, roles, createdBy, createdAt, updatedBy, updatedAt]) => {
       this.columns = [
         new DatatableColumn(id, 'id', false, 80),
         new DatatableColumn(name, 'name'),

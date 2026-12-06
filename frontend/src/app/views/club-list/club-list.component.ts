@@ -11,7 +11,7 @@ import {SystemOverloadService} from "../../services/notifications/system-overloa
 import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {CustomDatePipe} from "../../pipes/visualization/custom-date-pipe";
-import {Constants} from "../../constants";
+import {datePipeTransform, translatedLabels} from "../../utils/datatable-translations";
 
 
 @Component({
@@ -48,28 +48,14 @@ export class ClubListComponent extends RbacBasedComponent implements AfterViewIn
    }
 
   datePipe() {
-    return {
-      transform: (value: number | string | Date | null | undefined = 0) => this._datePipe.transform(value, Constants.FORMAT.DATE)
-    }
+    return datePipeTransform(this._datePipe);
   }
 
   ngAfterViewInit() {
-    combineLatest(
-      [
-        this.transloco.selectTranslate('id'),
-        this.transloco.selectTranslate('name'),
-        this.transloco.selectTranslate('country'),
-        this.transloco.selectTranslate('city'),
-        this.transloco.selectTranslate('address'),
-        this.transloco.selectTranslate('email'),
-        this.transloco.selectTranslate('phone'),
-        this.transloco.selectTranslate('web'),
-        this.transloco.selectTranslate('createdBy'),
-        this.transloco.selectTranslate('createdAt'),
-        this.transloco.selectTranslate('updatedBy'),
-        this.transloco.selectTranslate('updatedAt'),
-      ]
-    ).subscribe(([id, name, country, city, address, email, phone, web, createdBy, createdAt, updatedBy, updatedAt]) => {
+    translatedLabels(this.transloco, [
+      'id', 'name', 'country', 'city', 'address', 'email', 'phone', 'web',
+      'createdBy', 'createdAt', 'updatedBy', 'updatedAt'
+    ]).subscribe(([id, name, country, city, address, email, phone, web, createdBy, createdAt, updatedBy, updatedAt]) => {
       this.columns = [
         new DatatableColumn(id, 'id', false, 80),
         new DatatableColumn(name, 'name'),
