@@ -163,8 +163,12 @@ public class SelfRegistrationE2ETest {
                   }).then(r => r.json());
                   const club = configuration.clubs.find(c => c.name === clubName);
                   if (!club) { done({error:'Existing club not found'}); return; }
-                  const submit = name => fetch(config.backendUrl + '/registration/public/register', {
-                    method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':active},
+                 let address = 0;
+                 const proxy = window.location.origin + '/e2e-registration-proxy'
+                   + new URL(config.backendUrl).pathname;
+                 const submit = name => fetch(proxy + '/registration/public/register', {
+                   method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':active,
+                     'X-Forwarded-For':'192.0.2.' + (++address)},
                     body:JSON.stringify({clubId:club.id, idCard:name + suffix, name, lastname:'Player', roles:['COMPETITOR']})
                   }).then(r => r.status);
                   const [submissionStatus, renewal] = await Promise.all([submit('Race'), renew()]);
@@ -385,8 +389,11 @@ public class SelfRegistrationE2ETest {
                   .then(r => r.json()).then(async data => {
                     const club = data.clubs.find(c => c.name === clubName);
                     if (!club) { done({error:'Club not found'}); return; }
-                    const submit = n => fetch(url + 'register', {
-                      method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':token},
+                     const proxy = window.location.origin + '/e2e-registration-proxy'
+                       + new URL(config.backendUrl).pathname + '/registration/public/register';
+                     const submit = n => fetch(proxy, {
+                       method:'POST', headers:{'Content-Type':'application/json', 'X-Registration-Invitation':token,
+                         'X-Forwarded-For': n === 'B' ? '192.0.2.21' : '192.0.2.22'},
                       body:JSON.stringify({clubId:club.id, idCard:'RACE-' + n + suffix,
                         name:'Race' + n + suffix, lastname:'Player', roles:['COMPETITOR'], teamPreference:'Race Team'})
                     }).then(async r => ({status:r.status, body:await r.text()}));

@@ -94,7 +94,7 @@ public class PublicRegistrationLimitFilter extends OncePerRequestFilter {
         final long retryAfter = retryAfter(request.getRemoteAddr());
         if (retryAfter > 0) {
             response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(retryAfter));
-            response.sendError(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             return;
         }
         final String invitation = request.getHeader("X-Registration-Invitation");
@@ -126,7 +126,7 @@ public class PublicRegistrationLimitFilter extends OncePerRequestFilter {
             final long retry = actionRetryAfter(request.getRemoteAddr() + ":" + path, limit);
             if (retry > 0) {
                 response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(retry));
-                response.sendError(HttpStatus.TOO_MANY_REQUESTS.value());
+                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
                 return;
             }
         }
