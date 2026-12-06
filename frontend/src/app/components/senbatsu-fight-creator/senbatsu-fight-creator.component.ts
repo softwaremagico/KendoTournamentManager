@@ -21,7 +21,7 @@ import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
 })
 export class SenbatsuFightCreatorComponent extends FightCreator implements OnInit {
 
-  override listHorizontal: boolean = true;
+  override horizontalClass: string = 'list-horizontal';
   private originalTeams: Team[];
 
   constructor(
