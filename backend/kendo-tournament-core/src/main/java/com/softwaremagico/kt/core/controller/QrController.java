@@ -64,6 +64,7 @@ public class QrController {
     private static final String PARTICIPANT_STATISTICS_URL = "/#/participants/statistics";
     private static final String LOGO_RESOURCE = "/kote.svg";
     private static final String QR_FORMAT = "png";
+    private static final String TOURNAMENT_NOT_FOUND = "No tournament found with id '";
     private static final Integer QR_SIZE = 500;
     private static final Color QR_COLOR_LIGHT_MODE = Color.decode("#001239");
     private static final Color QR_COLOR_NIGHT_MODE = Color.decode("#b0a3d5");
@@ -110,7 +111,7 @@ public class QrController {
     public QrCodeDTO generateGuestQrCodeForTournamentFights(Integer tournamentId, Integer port, boolean nightMode) {
         //Check that exists.
         final Tournament tournament = tournamentProvider.get(tournamentId).orElseThrow(() ->
-                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
         try {
             final String ticket = guestTicketProvider == null ? null
                     : guestTicketProvider.createGuestTicket(tournament.getId(), TenantContext.getRequiredTenantId(),
@@ -134,7 +135,7 @@ public class QrController {
     @org.springframework.transaction.annotation.Transactional
     public QrCodeDTO renewGuestQrCodeForTournament(Integer tournamentId, Integer port, boolean nightMode) {
         final Tournament tournament = tournamentProvider.getForRegistrationUpdate(tournamentId).orElseThrow(() ->
-                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
         tournament.renewGuestInvitation();
         tournamentProvider.save(tournament);
         return generateGuestQrCodeForTournamentFights(tournamentId, port, nightMode);
@@ -150,7 +151,7 @@ public class QrController {
                                                              boolean renew) {
         final Tournament tournament = (renew ? tournamentProvider.getForRegistrationUpdate(tournamentId)
                 : tournamentProvider.get(tournamentId)).orElseThrow(() ->
-                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
         if (registrationTicketProvider == null) {
             throw new UnexpectedValueException(this.getClass(), "Registration links are not available in this context.");
         }
