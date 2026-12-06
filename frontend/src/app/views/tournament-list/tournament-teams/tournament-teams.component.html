@@ -69,12 +69,12 @@
                       <mat-card
                         [cdkDragData]="getMember(team, i)"
                         [cdkDragDisabled]="!(RbacActivity.EDIT_TEAM | hasPermission) || getMember(team, i)!.locked"
-                        [class.substitute]="i>=tournament.fightSize"
+                         [class.substitute]="i>=tournament.fightSize"
+                         [attr.title]="getCardSubTitle(team, i) || null"
                         cdkDrag
                         class="user-card">
                         <mat-card-header class="team-card" [attr.data-tournament-size]="tournament.teamSize">
                           <mat-card-title class="team-card-title">{{ getCardTitle(team, i) }}</mat-card-title>
-                          <mat-card-subtitle>{{ getCardSubTitle(team, i) }}</mat-card-subtitle>
                           @if (team.locked) {
                             <biit-icon [name]="'exclamation'"
                               [svgStyle]="{backgroundColor: 'transparent', width: '24px', height: '24px'}"

@@ -33,9 +33,12 @@ import com.softwaremagico.kt.core.providers.ParticipantProvider;
 import com.softwaremagico.kt.core.providers.RoleProvider;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
 import com.softwaremagico.kt.core.services.RegistrationTeamService;
+import com.softwaremagico.kt.core.services.RegistrationCapacity;
+import com.softwaremagico.kt.core.services.RegistrationReviewQueryService;
 import com.softwaremagico.kt.persistence.entities.Club;
 import com.softwaremagico.kt.persistence.entities.Participant;
 import com.softwaremagico.kt.persistence.entities.Role;
+import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.values.RoleType;
@@ -43,6 +46,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -70,15 +74,23 @@ public class RegistrationController {
 
     private final RegistrationTeamService registrationTeamService;
 
+    private final RegistrationReviewQueryService reviewQueries;
+
     @Autowired
     public RegistrationController(TournamentProvider tournamentProvider, ClubProvider clubProvider,
                                   ParticipantProvider participantProvider, RoleProvider roleProvider,
-                                  RegistrationTeamService registrationTeamService) {
+                                  RegistrationTeamService registrationTeamService, RegistrationReviewQueryService reviewQueries) {
         this.tournamentProvider = tournamentProvider;
         this.clubProvider = clubProvider;
         this.participantProvider = participantProvider;
         this.roleProvider = roleProvider;
         this.registrationTeamService = registrationTeamService;
+        this.reviewQueries = reviewQueries;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Participant> findRegistrationParticipant(String idCard) {
+        return participantProvider.findByIdCardForWrite(idCard);
     }
 
     @Transactional(readOnly = true)
@@ -89,13 +101,56 @@ public class RegistrationController {
         configuration.setTeamSize(tournament.getTeamSize());
         configuration.setTeamSelectionEnabled(isTeamSelectionEnabled(tournament));
         configuration.setAvailableRoles(PUBLIC_ROLES);
-        configuration.setClubs(clubProvider.getAll().stream()
-                .map(club -> toPublicClub(club, tournament)).toList());
+        final List<RegistrationReview> pending = reviewQueries.pendingForTournament(tournament);
+        final List<Team> allTeams = registrationTeamService.getAvailableTeams(tournament, null);
+        final List<RegistrationTeamDTO> tournamentTeams = new ArrayList<>(allTeams.stream()
+                .map(team -> toPublicTeam(team, tournament.getTeamSize(), pending)).toList());
+        if (isTeamSelectionEnabled(tournament)) {
+            tournamentTeams.addAll(proposedTeams(pending, pending, allTeams, tournament.getTeamSize()));
+        }
+        configuration.setTeams(tournamentTeams);
+        configuration.setTakenTeamNames(java.util.stream.Stream.concat(
+                allTeams.stream().map(Team::getName),
+                pending.stream().map(RegistrationReview::getTeamPreference))
+                .filter(Objects::nonNull).map(String::trim).filter(name -> !name.isEmpty())
+                .distinct().toList());
+        final List<RegistrationClubDTO> clubs = new ArrayList<>(clubProvider.getAll().stream()
+                .map(club -> toPublicClub(club, tournament, pending, allTeams)).toList());
+        for (RegistrationReview review : pending) {
+            if (review.getClub() != null || isBlank(review.getNewClubName()) || isBlank(review.getNewClubCity())
+                    || isBlank(review.getNewClubCountry())
+                    || clubs.stream().anyMatch(club -> sameClub(club, review))) {
+                continue;
+            }
+            final RegistrationClubDTO club = new RegistrationClubDTO();
+            club.setId(-clubs.size() - 1);
+            club.setPending(true);
+            club.setName(review.getNewClubName());
+            club.setCity(review.getNewClubCity());
+            club.setCountry(review.getNewClubCountry());
+            if (isTeamSelectionEnabled(tournament)) {
+                club.setTeams(proposedTeams(pending.stream().filter(candidate -> sameClub(club, candidate)).toList(),
+                        pending, allTeams, tournament.getTeamSize()));
+            }
+            clubs.add(club);
+        }
+        configuration.setClubs(clubs);
         return configuration;
     }
 
     @Transactional
     public RegistrationResponseDTO register(Integer tournamentId, RegistrationRequestDTO request, String createdBy) {
+        return register(tournamentId, request, createdBy, true);
+    }
+
+    /** Applies an organizer-approved request without marking its role pending. */
+    @Transactional
+    public RegistrationResponseDTO registerApproved(Integer tournamentId, RegistrationRequestDTO request, String createdBy) {
+        return register(tournamentId, request, createdBy, false);
+    }
+
+    private RegistrationResponseDTO register(Integer tournamentId, RegistrationRequestDTO request, String createdBy,
+                                             boolean pendingReview) {
         final Tournament tournament = getOpenTournament(tournamentId);
         validate(request);
         final String normalizedIdCard = normalizeIdCard(request.getIdCard());
@@ -103,7 +158,7 @@ public class RegistrationController {
         // Reuse an existing record by normalized id card. Its personal data is
         // never overwritten by an anonymous registration, and no new club is
         // created just because the form offered one.
-        final Optional<Participant> existing = participantProvider.findByIdCard(normalizedIdCard);
+        final Optional<Participant> existing = participantProvider.findByIdCardForWrite(normalizedIdCard);
         final boolean isExisting = existing.isPresent();
         final Participant participant = existing.orElseGet(() -> {
             final Club club = resolveClub(request, createdBy);
@@ -112,12 +167,30 @@ public class RegistrationController {
             return participantProvider.save(newParticipant);
         });
 
-        final boolean teamSelectionEnabled = request.getRoles().stream().anyMatch(RoleType.COMPETITOR::equals)
-                && isTeamSelectionEnabled(tournament);
+        final boolean competitorRequested = request.getRoles().contains(RoleType.COMPETITOR);
+        final boolean competitorAlreadyRegistered = roleProvider.getAll(tournament, RoleType.COMPETITOR).stream()
+                .anyMatch(role -> participant.equals(role.getParticipant()));
+        final boolean tournamentStarted = tournament.getStartedAt() != null;
+        // After the first fight, the competitive lineup is frozen: a later
+        // referee-only request adds the new role but keeps the competitor role
+        // and the team, so fights and results still refer to the same roster.
+        final boolean keepCompetitorAfterStart = competitorAlreadyRegistered && !competitorRequested && tournamentStarted;
+        final List<RoleType> effectiveRoles = new ArrayList<>(request.getRoles());
+        if (keepCompetitorAfterStart) {
+            effectiveRoles.add(RoleType.COMPETITOR);
+        }
+        final boolean teamSelectionEnabled = competitorRequested && isTeamSelectionEnabled(tournament);
         final String teamPreference = teamSelectionEnabled ? trimToNull(request.getTeamPreference()) : null;
-        final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, request.getRoles(), teamPreference, true);
-        final String teamName = teamSelectionEnabled
-                ? registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy) : null;
+        final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, effectiveRoles, teamPreference, pendingReview);
+        final String teamName;
+        if (teamSelectionEnabled && teamPreference != null) {
+            teamName = registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy);
+        } else if (teamSelectionEnabled) {
+            teamName = registrationTeamService.getTeamName(tournament, participant);
+        } else {
+            registrationTeamService.removeParticipant(tournament, participant);
+            teamName = keepCompetitorAfterStart ? registrationTeamService.getTeamName(tournament, participant) : null;
+        }
         return toResponse(participant, roles, teamName, isExisting);
     }
 
@@ -131,6 +204,9 @@ public class RegistrationController {
     }
 
     private boolean isTeamSelectionEnabled(Tournament tournament) {
+        if (tournament == null) {
+            return false;
+        }
         final Integer teamSize = tournament.getTeamSize();
         return teamSize != null && teamSize > 1;
     }
@@ -139,9 +215,9 @@ public class RegistrationController {
         if (request == null || isBlank(request.getName()) || isBlank(request.getLastname()) || isBlank(request.getIdCard())) {
             throw new ValidateBadRequestException(getClass(), "Participant data is missing.");
         }
-        if (request.getRoles() == null || request.getRoles().isEmpty()
+        if (request.getRoles() == null || request.getRoles().size() != 1
                 || request.getRoles().stream().anyMatch(role -> role == null || !PUBLIC_ROLES.contains(role))) {
-            throw new ValidateBadRequestException(getClass(), "At least one public tournament role is required.");
+            throw new ValidateBadRequestException(getClass(), "Exactly one public tournament role is required.");
         }
         if (request.getClubId() == null
                 && (isBlank(request.getNewClubName()) || isBlank(request.getNewClubCity()) || isBlank(request.getNewClubCountry()))) {
@@ -180,23 +256,71 @@ public class RegistrationController {
         return value == null || value.isBlank();
     }
 
-    private RegistrationClubDTO toPublicClub(Club club, Tournament tournament) {
+    private RegistrationClubDTO toPublicClub(Club club, Tournament tournament, List<RegistrationReview> pending,
+                                             List<Team> allTeams) {
         final RegistrationClubDTO dto = new RegistrationClubDTO();
         dto.setId(club.getId());
         dto.setName(club.getName());
         dto.setCity(club.getCity());
         dto.setCountry(club.getCountry());
-        dto.setTeams(registrationTeamService.getAvailableTeams(tournament, club.getId()).stream()
-                .map(team -> toPublicTeam(team, tournament.getTeamSize()))
+        final List<RegistrationTeamDTO> available = new ArrayList<>(registrationTeamService.filterAvailableTeams(allTeams, club.getId()).stream()
+                .map(team -> toPublicTeam(team, tournament.getTeamSize(), pending))
                 .toList());
+        if (isTeamSelectionEnabled(tournament)) {
+            pending.stream()
+                    .filter(review -> review.getClub() != null && Objects.equals(review.getClub().getId(), club.getId())
+                            || review.getClub() == null && sameClub(dto, review))
+                    .map(RegistrationReview::getTeamPreference)
+                    .filter(Objects::nonNull)
+                    .map(String::trim)
+                    .filter(name -> !name.isEmpty())
+                    .filter(name -> allTeams.stream().noneMatch(team -> team.getName().equalsIgnoreCase(name)))
+                    .filter(name -> available.stream().noneMatch(team -> team.getName().equalsIgnoreCase(name)))
+                    .forEach(name -> {
+                        final int slots = RegistrationCapacity.availableSlots(tournament.getTeamSize(), 0,
+                                RegistrationCapacity.pendingForTeam(pending, name));
+                        final RegistrationTeamDTO team = new RegistrationTeamDTO();
+                        team.setName(name);
+                        team.setFreeSlots(slots);
+                        team.setPending(true);
+                        available.add(team);
+                    });
+        }
+        dto.setTeams(available);
         return dto;
     }
 
-    private RegistrationTeamDTO toPublicTeam(Team team, Integer teamSize) {
+    private boolean sameClub(RegistrationClubDTO club, RegistrationReview review) {
+        return review.getNewClubName() != null && review.getNewClubCity() != null
+                && club.getName().trim().equalsIgnoreCase(review.getNewClubName().trim())
+                && club.getCity() != null && club.getCity().trim().equalsIgnoreCase(review.getNewClubCity().trim());
+    }
+
+    private List<RegistrationTeamDTO> proposedTeams(List<RegistrationReview> clubRequests, List<RegistrationReview> pending,
+                                                    List<Team> allTeams, Integer teamSize) {
+        final List<RegistrationTeamDTO> result = new ArrayList<>();
+        for (RegistrationReview review : clubRequests) {
+            final String name = trimToNull(review.getTeamPreference());
+            if (name == null || allTeams.stream().anyMatch(team -> team.getName().equalsIgnoreCase(name))
+                    || result.stream().anyMatch(team -> team.getName().equalsIgnoreCase(name))) {
+                continue;
+            }
+            final int slots = RegistrationCapacity.availableSlots(teamSize, 0, RegistrationCapacity.pendingForTeam(pending, name));
+            final RegistrationTeamDTO team = new RegistrationTeamDTO();
+            team.setName(name);
+            team.setFreeSlots(slots);
+            team.setPending(true);
+            result.add(team);
+        }
+        return result;
+    }
+
+    private RegistrationTeamDTO toPublicTeam(Team team, Integer teamSize, List<RegistrationReview> pending) {
         final RegistrationTeamDTO dto = new RegistrationTeamDTO();
         dto.setName(team.getName());
         final int members = team.getMembers() == null ? 0 : (int) team.getMembers().stream().filter(Objects::nonNull).count();
-        dto.setFreeSlots(Math.max(0, (teamSize == null ? 0 : teamSize) - members));
+        dto.setFreeSlots(RegistrationCapacity.availableSlots(teamSize == null ? 0 : teamSize, members,
+                RegistrationCapacity.pendingForTeam(pending, team.getName())));
         return dto;
     }
 

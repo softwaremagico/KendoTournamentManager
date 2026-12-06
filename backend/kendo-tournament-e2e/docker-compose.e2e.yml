@@ -36,6 +36,12 @@ services:
       - --bootstrap.super-admin.password=${E2E_PASSWORD:-E2e-password-123}
       - --bootstrap.super-admin.roles=super_admin,admin,editor,viewer
       - --jwt.ip.check=false
+      # E2E registers many distinct people through one Docker gateway IP.
+      - --registration.public.max-requests-per-minute=300
+      # Shorten, but do not disable, the per-IP action window for browser tests.
+      - --registration.public.action-window-seconds=1
+      # Only the disposable E2E frontend may forward simulated client IPs.
+      - --security.trusted-proxy-host=frontend
     environment:
       SERVER_CORS_DOMAINS: ${E2E_CORS_DOMAINS:-http://localhost:14200}
     ports:
@@ -79,6 +85,6 @@ services:
       - "14200:80"
     volumes:
       - ../../frontend/dist/frontend:/source:ro
-      - ./nginx.e2e.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx.e2e-test-proxy.conf:/etc/nginx/conf.d/default.conf:ro
 volumes:
   database:

@@ -69,6 +69,7 @@ public class RegistrationPage {
     }
 
     public void assertTeamSizeHint(int teamSize) {
+        webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
         final String hint = webDriverClient.findVisible(By.cssSelector("#registration-team-preference #description")).getText();
         if (!hint.contains(String.valueOf(teamSize))) {
             throw new AssertionError("The public form must advertise the configured team size " + teamSize + ": " + hint);
@@ -84,6 +85,50 @@ public class RegistrationPage {
         webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
         new Dropdown(webDriverClient, "registration-club").select(clubName);
         fillParticipant(name, lastname, idCard, role, teamPreference);
+    }
+
+    public void registerWithExistingTeam(String name, String lastname, String idCard, String clubName, String teamName) {
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
+        new Dropdown(webDriverClient, "registration-club").select(clubName);
+        new InputField(webDriverClient, "registration-name").setValue(name);
+        new InputField(webDriverClient, "registration-lastname").setValue(lastname);
+        new InputField(webDriverClient, "registration-id-card").setValue(idCard);
+        new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
+        new Dropdown(webDriverClient, "registration-team").select(teamName);
+        webDriverClient.clickWizardryButton(By.id("registration-submit"));
+        webDriverClient.findVisible(By.cssSelector(".registration-success"));
+    }
+
+    public void assertTeamNotOffered(String clubName, String teamName) {
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
+        new Dropdown(webDriverClient, "registration-club").select(clubName);
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-team label"));
+        webDriverClient.findVisible(By.cssSelector("#registration-team input")).click();
+        webDriverClient.findVisible(By.cssSelector("#registration-team .dropdown-open"));
+        final var options = webDriverClient.findAll(By.cssSelector("#registration-team button[role='option']"));
+        final var option = options.stream().filter(candidate -> candidate.getText().contains(teamName)).findFirst()
+                .orElseThrow(() -> new AssertionError("A full team must remain visible: " + teamName));
+        if (option.isEnabled()) {
+            throw new AssertionError("A full team must be disabled: " + teamName);
+        }
+    }
+
+    public void assertDuplicateTeamNameRejected(String clubName, String teamName) {
+        webDriverClient.clickByScript(By.cssSelector("#registration-existing-club label"));
+        new Dropdown(webDriverClient, "registration-club").select(clubName);
+        new InputField(webDriverClient, "registration-name").setValue("Duplicate");
+        new InputField(webDriverClient, "registration-lastname").setValue("Player");
+        new InputField(webDriverClient, "registration-id-card").setValue("DUPLICATE");
+        new Dropdown(webDriverClient, "registration-role").select(COMPETITOR_LABEL, "competitor");
+        webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
+        new InputField(webDriverClient, "registration-team-preference").setValue(teamName.toUpperCase());
+        webDriverClient.findVisible(By.cssSelector(".registration-error[role='alert']"));
+        if (!webDriverClient.findVisible(By.id("registration-submit")).isEnabled()) {
+            throw new AssertionError("The submit button must remain enabled for validation");
+        }
+        webDriverClient.findVisible(By.id("registration-submit")).click();
+        webDriverClient.findVisible(By.cssSelector(".registration-error[role='alert'] ul li"));
     }
 
     public void registerWithNewClub(String name, String lastname, String idCard, String clubName, String city,
@@ -104,9 +149,14 @@ public class RegistrationPage {
         new InputField(webDriverClient, "registration-lastname").setValue(lastname);
         new InputField(webDriverClient, "registration-id-card").setValue(idCard);
         final boolean competitor = COMPETITOR_ROLE.equalsIgnoreCase(role);
-        new Dropdown(webDriverClient, "registration-role").select(competitor ? COMPETITOR_LABEL : REFEREE_LABEL);
+        new Dropdown(webDriverClient, "registration-role").select(
+                competitor ? new String[]{COMPETITOR_LABEL, "competitor", "Competitor"}
+                        : new String[]{REFEREE_LABEL, "referee", "Referee"});
         final By teamPreferenceLocator = By.id("registration-team-preference");
         if (competitor) {
+            if (!webDriverClient.findAll(By.id("registration-new-team")).isEmpty()) {
+                webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
+            }
             webDriverClient.findVisible(teamPreferenceLocator);
             if (teamPreference != null && !teamPreference.isBlank()) {
                 new InputField(webDriverClient, "registration-team-preference").setValue(teamPreference);

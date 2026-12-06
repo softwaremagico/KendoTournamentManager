@@ -1,18 +1,48 @@
 -- Kendo Tournament Manager 3.8.0
 -- Manual migration for credential-free self-registration.
--- Run once after taking a verified backup, before starting 3.8.0 with
+-- Run after taking a verified backup, before starting 3.8.0 with
 -- spring.kendo.datasource.jpa.hibernate.ddl-auto=update.
--- MySQL 8.0.29+ (required for ADD COLUMN IF NOT EXISTS and window functions).
--- MySQL commits DDL implicitly, so restore the backup rather than rerunning a
--- partially applied script.
+-- MySQL 8.0+ (window functions; verified on 8.0.46 and 9.7.4). The script is
+-- idempotent and can be rerun after a partially applied migration.
 
 -- 1. Revocable invitation version. Existing tournaments keep version 1, so
 --    links generated after the upgrade remain valid until explicitly renewed.
-ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS registration_version INT NOT NULL DEFAULT 1;
+SET @ktm_statement = IF(
+    EXISTS (SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = DATABASE()
+              AND table_name = 'tournaments'
+              AND column_name = 'registration_version'),
+    'SELECT 1',
+    'ALTER TABLE tournaments ADD COLUMN registration_version INT NOT NULL DEFAULT 1');
+PREPARE ktm_migration FROM @ktm_statement;
+EXECUTE ktm_migration;
+DEALLOCATE PREPARE ktm_migration;
 
 -- 2. Public registration metadata on roles.
-ALTER TABLE roles ADD COLUMN IF NOT EXISTS team_preference VARCHAR(255) NULL;
-ALTER TABLE roles ADD COLUMN IF NOT EXISTS pending_review BIT NOT NULL DEFAULT b'0';
+SET @ktm_statement = IF(
+    EXISTS (SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = DATABASE()
+              AND table_name = 'roles'
+              AND column_name = 'team_preference'),
+    'SELECT 1',
+    'ALTER TABLE roles ADD COLUMN team_preference VARCHAR(255) NULL');
+PREPARE ktm_migration FROM @ktm_statement;
+EXECUTE ktm_migration;
+DEALLOCATE PREPARE ktm_migration;
+
+SET @ktm_statement = IF(
+    EXISTS (SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = DATABASE()
+              AND table_name = 'roles'
+              AND column_name = 'pending_review'),
+    'SELECT 1',
+    'ALTER TABLE roles ADD COLUMN pending_review BIT NOT NULL DEFAULT b''0''');
+PREPARE ktm_migration FROM @ktm_statement;
+EXECUTE ktm_migration;
+DEALLOCATE PREPARE ktm_migration;
 
 -- 3. A participant can hold several roles in the same tournament (for example
 --    COMPETITOR and REFEREE). Remove historical duplicates before adding the
@@ -28,8 +58,9 @@ JOIN (
 ) ranked ON ranked.id = r.id
 WHERE ranked.duplicate_number > 1;
 
--- MySQL does not support ADD CONSTRAINT IF NOT EXISTS, so inspect the unique
--- indexes by their columns before creating the new one.
+-- MySQL does not support ADD CONSTRAINT IF NOT EXISTS. Look for an existing
+-- unique index with the target columns (or with the target name) before adding
+-- the constraint, so repeated and partially applied runs are safe.
 SET @role_unique_name = (
     SELECT index_name
     FROM (
@@ -42,12 +73,13 @@ SET @role_unique_name = (
         GROUP BY index_name
     ) indexes
     WHERE columns_in_index = 'tenant_id,tournament,participant,role_type'
+       OR index_name = 'uk_roles_tenant_tournament_participant_type'
     LIMIT 1
 );
 
-SET @add_role_unique = IF(@role_unique_name IS NULL,
+SET @ktm_statement = IF(@role_unique_name IS NULL,
     'ALTER TABLE roles ADD CONSTRAINT uk_roles_tenant_tournament_participant_type UNIQUE (tenant_id, tournament, participant, role_type)',
     'SELECT 1');
-PREPARE role_unique_statement FROM @add_role_unique;
-EXECUTE role_unique_statement;
-DEALLOCATE PREPARE role_unique_statement;
+PREPARE ktm_migration FROM @ktm_statement;
+EXECUTE ktm_migration;
+DEALLOCATE PREPARE ktm_migration;

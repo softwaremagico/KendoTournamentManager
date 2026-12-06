@@ -149,7 +149,9 @@ All runtime settings live in the `.env` file. The table below describes every va
 | `jwt_secret` | *(required)* | JWT signing secret. Generate with `openssl rand -hex 32`. There is no default; startup fails if it is empty |
 | `jwt_expiration` | `1200000` | Standard user token lifetime in milliseconds (default: 20 min) |
 | `jwt_guest_expiration` | `3600000` | Guest user token lifetime in milliseconds (default: 1 h) |
-| `JWT_REGISTRATION_EXPIRATION` | `2592000000` | Lifetime of newly issued public self-registration links and QR codes in milliseconds (default: 30 days). Recreate the backend container after changing it |
+| `JWT_REGISTRATION_EXPIRATION` | `2592000000` | Lifetime of newly issued public self-registration links and QR codes in milliseconds (default: 30 days). Must be a positive, in-range integer; invalid values prevent backend startup. Recreate the backend container after changing it |
+| `REGISTRATION_PUBLIC_ACTION_WINDOW_SECONDS` | `30` | Window in seconds for submission and ID lookup limits |
+| `REGISTRATION_PUBLIC_LOOKUP_LIMIT` | `5` | Maximum ID lookups per IP in the action window |
 | `jwt_ip_check` | `false` | Bind token validation to the verified remote address. Enabling it invalidates tokens issued with a different IP source |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Forwarded-header handling. Use `framework` only when the proxy overwrites `X-Forwarded-*`; changing it invalidates active tokens when `jwt_ip_check=true` |
 | `enable_guest_user` | `false` | Allow unauthenticated read-only access via QR codes |
@@ -287,6 +289,29 @@ kendo-tournament-rproxy:
 Configure your external proxy to forward:
 - `/<any path>/` → `kendo-tournament-frontend:4200`
 - `/kendo-tournament-backend/` → `kendo-tournament-backend:8080`
+
+The proxy must share a Docker network with those services. The Traefik Compose
+configurations do not publish their frontend or backend ports on the host; avoid
+publishing them directly, which bypasses the proxy's TLS and access controls.
+
+### Client IP addresses and rate limits
+
+The bundled Traefik configurations set `SECURITY_TRUSTED_PROXY_HOST` to the
+proxy's Docker hostname. The backend accepts the last `X-Forwarded-For`
+address only when the socket peer resolves to that host; otherwise it uses the
+socket peer. Traefik must discard forwarding headers from untrusted clients.
+Do not enable Traefik's insecure forwarded-header mode. If an upstream proxy or
+load balancer is present, configure Traefik's trusted IPs explicitly.
+
+The Spring forwarded-header strategy must remain `none` when this filter is
+enabled; startup fails for conflicting configurations because they can change
+the socket address before this check. For a different reverse
+proxy, configure `SECURITY_TRUSTED_PROXY_HOST` to its trusted hostname only
+after ensuring it sanitizes forwarded headers and direct access to the backend
+is restricted. Leave the setting empty for direct connections.
+
+Backend login and registration counters are per application instance. Multiple
+backend replicas also require shared per-client rate limiting at the gateway.
 
 ---
 

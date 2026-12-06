@@ -46,8 +46,7 @@ public class DoubleCryptoConverter extends AbstractCryptoConverter<Double> imple
         try {
             return (dbData == null || dbData.isEmpty()) ? null : Double.parseDouble(dbData);
         } catch (NumberFormatException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid double value '{}' in database. Cause: {}", dbData,
-                    ex.getMessage());
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return null;
         }
     }

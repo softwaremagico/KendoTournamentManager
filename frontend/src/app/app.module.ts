@@ -115,7 +115,8 @@ import {
 import {HasPermissionPipe} from "./pipes/has-permission.pipe";
 import {BiitDatatableModule} from "@biit-solutions/wizardry-theme/table";
 import {BiitPopupModule} from "@biit-solutions/wizardry-theme/popup";
-import {BiitInputTextModule, BiitToggleModule} from '@biit-solutions/wizardry-theme/inputs';
+import {BiitDropdownModule, BiitInputTextModule, BiitToggleModule} from '@biit-solutions/wizardry-theme/inputs';
+import {DropdownInterfacePipeModule} from './pipes/dropdown-interface-pipe/dropdown-interface-pipe.module';
 import {BiitIconModule} from '@biit-solutions/wizardry-theme/icon';
 import {TournamentFormPopupModule} from "./views/tournament-list/tournament-form-popup/tournament-form-popup.module";
 import {
@@ -131,6 +132,7 @@ import {UserScoreModule} from "./components/fight/duel/user-score/user-score.mod
 import {Environment} from "../environments/environment";
 import {TranslocoHttpLoader} from "./transloco-http.loader";
 import {TenantListComponent} from './views/tenant-list/tenant-list.component';
+import {RegistrationReviewsComponent} from './views/registration-reviews/registration-reviews.component';
 
 
 registerLocaleData(localeES, "es");
@@ -148,9 +150,12 @@ registerLocaleData(localeFR, "fr");
         PasswordsComponent,
         TournamentStatisticsComponent,
         ParticipantStatisticsComponent,
-        TenantListComponent
+        TenantListComponent,
+        RegistrationReviewsComponent
     ],
     bootstrap: [AppComponent], imports: [NavbarModule,
+        BiitDropdownModule,
+        DropdownInterfacePipeModule,
         BrowserModule,
         MatToolbarModule,
         MatSidenavModule,

@@ -29,6 +29,9 @@ import com.softwaremagico.kt.core.exceptions.InvalidGroupException;
 import com.softwaremagico.kt.core.exceptions.LevelNotFinishedException;
 import com.softwaremagico.kt.core.exceptions.NoContentException;
 import com.softwaremagico.kt.core.exceptions.NotFoundException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
+import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
+import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.exceptions.TokenExpiredException;
 import com.softwaremagico.kt.logger.RestServerExceptionLogger;
 import org.springframework.http.HttpHeaders;
@@ -54,6 +57,25 @@ import java.util.Map;
 @ControllerAdvice
 public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
+    private static final String BAD_REQUEST_CODE = "BAD_REQUEST";
+
+    @ExceptionHandler(RegistrationTeamNameExistsException.class)
+    public ResponseEntity<Object> registrationTeamNameExists(RegistrationTeamNameExistsException ex) {
+        return new ResponseEntity<>(new ErrorResponse("The team name is already in use.", "registration_team_name_exists"),
+                HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(RegistrationTeamFullException.class)
+    public ResponseEntity<Object> registrationTeamFull(RegistrationTeamFullException ex) {
+        return new ResponseEntity<>(new ErrorResponse("The selected team is full.", "registration_team_full"),
+                HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ValidateBadRequestException.class)
+    public ResponseEntity<Object> validationError(ValidateBadRequestException ex) {
+        return errorResponse(ex, BAD_REQUEST_CODE, HttpStatus.BAD_REQUEST);
+    }
+
     private ResponseEntity<Object> errorResponse(Exception ex, String code, HttpStatus status) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorResponse(code, ex), status);
@@ -78,7 +100,7 @@ public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgumentException(IllegalArgumentException ex) {
-        return errorResponse(ex, "BAD_REQUEST", HttpStatus.BAD_REQUEST);
+        return errorResponse(ex, BAD_REQUEST_CODE, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(Exception.class)
@@ -88,7 +110,7 @@ public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<Object> badRequestException(Exception ex) {
-        return errorResponse(ex, "BAD_REQUEST", HttpStatus.BAD_REQUEST);
+        return errorResponse(ex, BAD_REQUEST_CODE, HttpStatus.BAD_REQUEST);
     }
 
     @Override

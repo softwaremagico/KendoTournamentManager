@@ -22,8 +22,12 @@ package com.softwaremagico.kt.persistence.repositories;
  */
 
 import com.softwaremagico.kt.persistence.entities.Tenant;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -37,4 +41,8 @@ public interface TenantRepository extends JpaRepository<Tenant, Integer> {
     boolean existsByIdAndActiveTrue(Integer id);
 
     List<Tenant> findAllByActiveTrueOrderByNameAsc();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Tenant t WHERE t.id = :id")
+    Optional<Tenant> findForRegistrationUpdate(@Param("id") Integer id);
 }

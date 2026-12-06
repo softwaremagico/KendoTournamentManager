@@ -24,6 +24,7 @@ export class Constants {
       public static readonly ROOT: string = 'administration';
       public static readonly USERS: string = 'users';
       public static readonly TENANTS: string = 'tenants';
+      public static readonly REGISTRATION_REVIEWS: string = 'registration-reviews';
     }
     public static readonly HELP = class {
       public static readonly ROOT: string = 'help';

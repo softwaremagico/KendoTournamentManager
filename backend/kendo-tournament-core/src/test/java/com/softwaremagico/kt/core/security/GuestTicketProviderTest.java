@@ -30,7 +30,7 @@ public class GuestTicketProviderTest {
 
     @Test
     public void shouldRejectValidationWhenImplementationDoesNotOverrideIt() {
-        final GuestTicketProvider provider = (tournamentId, tenantId) -> "ticket";
+        final GuestTicketProvider provider = (tournamentId, tenantId, version) -> "ticket";
 
         assertNull(provider.validateGuestTicket("ticket", 1));
     }

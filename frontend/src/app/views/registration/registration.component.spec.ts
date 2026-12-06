@@ -1,6 +1,7 @@
 import {ActivatedRoute} from '@angular/router';
 import {TranslocoService} from '@jsverse/transloco';
-import {of, Subject} from 'rxjs';
+import {of, Subject, throwError} from 'rxjs';
+import {HttpErrorResponse} from '@angular/common/http';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
 import {RegistrationConfiguration, RegistrationRequest, RegistrationResponse} from '../../services/models/registration.model';
@@ -22,7 +23,7 @@ describe('RegistrationComponent', () => {
 
   function createComponent(invitation: string | undefined): void {
     route = jasmine.createSpyObj('ActivatedRoute', [], {queryParams: of({invitation})});
-    registrationService = jasmine.createSpyObj('RegistrationService', ['configuration', 'register']);
+    registrationService = jasmine.createSpyObj('RegistrationService', ['configuration', 'register', 'lookupParticipant']);
     translocoService = jasmine.createSpyObj('TranslocoService', ['translate']);
     translocoService.translate.and.callFake((key: string) => key as any);
     component = new RegistrationComponent(route, registrationService, translocoService);
@@ -41,6 +42,32 @@ describe('RegistrationComponent', () => {
     };
   }
 
+  it('fills participant data and the existing club', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    registrationService.lookupParticipant.and.returnValue(of({name: 'Aki', lastname: 'Takeshi', clubId: 7}));
+    component.ngOnInit();
+    component.request.idCard = '123';
+    component.lookupParticipant();
+    expect(component.request.name).toBe('Aki');
+    expect(component.request.lastname).toBe('Takeshi');
+    expect(component.selectedClubId).toBe(7);
+  });
+
+  it('ignores a lookup for an outdated DNI', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    const result = new Subject<{name?: string; lastname?: string; clubId?: number}>();
+    registrationService.lookupParticipant.and.returnValue(result);
+    component.ngOnInit();
+    component.request.idCard = 'first';
+    component.lookupParticipant();
+    component.request.idCard = 'second';
+    result.next({name: 'Old', lastname: 'Name', clubId: 7});
+    expect(component.request.name).toBe('');
+    expect(component.selectedClubId).toBeUndefined();
+  });
+
   it('loads the public configuration, defaults to competitor and offers only the two public roles', () => {
     createComponent('jwt.invitation');
     registrationService.configuration.and.returnValue(of(configuration));
@@ -58,11 +85,14 @@ describe('RegistrationComponent', () => {
     ]);
   });
 
-  it('offers the existing teams of the selected club only', () => {
+  it('shows full teams as disabled and allows teams with available slots', () => {
     const withTeams: RegistrationConfiguration = {
       ...configuration,
+      teams: [{name: 'Club Team', freeSlots: 2, pending: true}, {name: 'Full Team', freeSlots: 0, pending: true}],
       clubs: [
-        {id: 7, name: 'Kendo Club', teams: [{name: 'Club Team', freeSlots: 2}, {name: 'Full Team', freeSlots: 0}]},
+        {id: 7, name: 'Kendo Club', teams: [
+          {name: 'Club Team', freeSlots: 2, pending: true}, {name: 'Full Team', freeSlots: 0, pending: true}
+        ]},
         {id: 8, name: 'Other Club', teams: [{name: 'Other Team', freeSlots: 1}]}
       ]
     };
@@ -70,14 +100,78 @@ describe('RegistrationComponent', () => {
     registrationService.configuration.and.returnValue(of(withTeams));
     component.ngOnInit();
 
-    component.onClubChange('7');
     expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.teamOptions[1].disabled).toBeFalse();
+    expect(component.teamOptions[2].disabled).toBeTrue();
+    expect(component.teamOptions[1].label).toBe('Club Team');
+    expect(component.teamOptions[1].description).toBe('registrationTeamFreeSlots');
+    expect(component.teamOptions[2].label).toBe('Full Team');
+    expect(component.teamOptions[2].description).toBe('registrationTeamFreeSlots');
     expect(component.request.teamPreference).toBeUndefined();
 
     component.request.teamPreference = 'Club Team';
     component.onClubChange('8');
-    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Other Team']);
+    expect(component.teamOptions.map(option => option.value)).toEqual(['', 'Club Team', 'Full Team']);
+    expect(component.request.teamPreference).toBe('Club Team');
+  });
+
+  it('rejects duplicate new team names ignoring case and whitespace', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of({...configuration, takenTeamNames: ['Existing Team']}));
+    component.ngOnInit();
+    fillRequiredFields();
+    component.teamMode = 'new';
+    component.request.teamPreference = ' existing TEAM ';
+    expect(component.isTeamNameTaken()).toBeTrue();
+    expect(component.isValid()).toBeFalse();
+    component.teamMode = 'existing';
+    expect(component.isValid()).toBeTrue();
+  });
+
+  it('reports missing fields when submitting instead of sending the request', () => {
+    createComponent('jwt.invitation');
+    component.submit();
+    expect(component.validationErrors).toContain('name');
+    expect(component.validationErrors).toContain('lastname');
+    expect(component.validationErrors).toContain('idCard');
+    expect(component.validationErrors).toContain('registrationSelectClub');
+    expect(registrationService.register).not.toHaveBeenCalled();
+  });
+
+  it('clears the team preference when switching team modes, but not club modes', () => {
+    createComponent('jwt.invitation');
+    component.request.teamPreference = 'Existing Team';
+    component.teamMode = 'new';
+    component.onTeamModeChange();
     expect(component.request.teamPreference).toBeUndefined();
+    component.request.teamPreference = 'Proposed Team';
+    component.clubMode = 'new';
+    expect(component.teamMode).toBe('new');
+    expect(component.request.teamPreference).toBe('Proposed Team');
+    component.clubMode = 'existing';
+    expect(component.teamMode).toBe('new');
+  });
+
+  it('submits a selected pending club as a proposal without a persisted club id', () => {
+    const pendingClub: RegistrationConfiguration = {...configuration, teams: [{name: 'Sakura A', freeSlots: 1, pending: true}], clubs: [{
+      id: -1, pending: true, name: 'Sakura', city: 'Madrid', country: 'Spain',
+      teams: [{name: 'Sakura A', freeSlots: 1, pending: true}]
+    }]};
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(pendingClub));
+    component.ngOnInit();
+    fillRequiredFields();
+    component.onClubChange('-1');
+    expect(component.teamOptions[1].value).toBe('Sakura A');
+    component.request.teamPreference = 'Sakura A';
+    registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
+    component.submit();
+    const request = registrationService.register.calls.mostRecent().args[1];
+    expect(request.clubId).toBeUndefined();
+    expect(request.newClubName).toBe('Sakura');
+    expect(request.newClubCity).toBe('Madrid');
+    expect(request.newClubCountry).toBe('Spain');
+    expect(request.teamPreference).toBe('Sakura A');
   });
 
   it('shows an error when the invitation cannot be resolved', () => {
@@ -141,6 +235,8 @@ describe('RegistrationComponent', () => {
     component.ngOnInit();
 
     fillRequiredFields();
+    component.request.email = 'aki@example.com';
+    component.request.phone = '+34 600 123 456';
     component.onRoleChange(RoleType.COMPETITOR);
     component.request.teamPreference = 'Team A';
     registrationService.register.and.returnValue(of(response([RoleType.COMPETITOR])));
@@ -151,11 +247,44 @@ describe('RegistrationComponent', () => {
     expect(registrationService.register.calls.mostRecent().args[0]).toBe('jwt.invitation');
     expect(request).toEqual(jasmine.objectContaining({
       idCard: '12345678Z', name: 'Aki', lastname: 'Takeshi', clubId: 7,
+      email: 'aki@example.com', phone: '+34 600 123 456',
       roles: [RoleType.COMPETITOR], teamPreference: 'Team A'
     }));
     expect(request.newClubName).toBeUndefined();
     expect((request as unknown as {password?: string}).password).toBeUndefined();
     expect(component.registered?.name).toBe('Aki');
+  });
+
+  it('accepts empty optional contact fields and rejects invalid ones', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+
+    component.request.email = ' ';
+    component.request.phone = '';
+    expect(component.isValid()).toBeTrue();
+
+    component.request.email = 'bad-email';
+    expect(component.isValid()).toBeFalse();
+    component.request.email = 'aki@example.com';
+    component.request.phone = 'bad-phone';
+    expect(component.isValid()).toBeFalse();
+  });
+
+  it('reports that the requested team has filled up during submission', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    component.ngOnInit();
+    fillRequiredFields();
+    registrationService.register.and.returnValue(throwError(() => new HttpErrorResponse({
+      status: 409, error: {code: 'registration_team_full'}
+    })));
+
+    component.submit();
+
+    expect(component.errorMessage).toBe('registrationSelectedTeamFull');
+    expect(component.submitting).toBeFalse();
   });
 
   it('submits a new club with trimmed fields', () => {

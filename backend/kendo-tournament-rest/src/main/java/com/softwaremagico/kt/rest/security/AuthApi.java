@@ -234,6 +234,9 @@ public class AuthApi {
             if (!ticketTenantId.equals(tournamentTenantId)) {
                 throw new GuestDisabledException(this.getClass(), "Invalid guest ticket.");
             }
+            if (!Integer.valueOf(tournament.getGuestInvitationVersion()).equals(jwtTokenUtil.getGuestTicketVersion(request.getTicket()))) {
+                throw new GuestDisabledException(this.getClass(), "Guest ticket has been revoked.");
+            }
             if (tournament.isLocked()) {
                 throw new GuestDisabledException(this.getClass(), "Tournament is finished and guest users are not allowed any more.");
             }
@@ -258,17 +261,10 @@ public class AuthApi {
     }
 
     private ResponseEntity<IAuthenticatedUser> getLockedResponse(String ip) {
-        try {
-            Thread.sleep(random.nextInt(MAX_WAITING_SECONDS) * MILLIS);
-        } catch (InterruptedException ex) {
-            RestServerLogger.warning(this.getClass(), "Interrupted wait while delaying locked response for '{}' ({}).", ip,
-                ex.getMessage());
-            Thread.currentThread().interrupt();
-        }
         RestServerLogger.warning(this.getClass(), "Too many attempts from IP '{}' .", ip);
         final HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime(ip) + bruteForceService.getExpirationTime()));
-        return new ResponseEntity<>(headers, HttpStatus.LOCKED);
+        headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, bruteForceService.getRetryAfterSeconds(ip))));
+        return new ResponseEntity<>(headers, HttpStatus.TOO_MANY_REQUESTS);
     }
 
     private ResponseEntity<IAuthenticatedUser> getAuthenticatedLoginResponse(Authentication authenticate, String ip) {

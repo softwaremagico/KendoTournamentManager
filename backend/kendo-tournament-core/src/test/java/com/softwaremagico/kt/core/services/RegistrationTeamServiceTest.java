@@ -33,6 +33,7 @@ import org.mockito.MockitoAnnotations;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -125,6 +126,37 @@ public class RegistrationTeamServiceTest {
     @Test
     public void shouldNotOfferTeamsForSenbatsu() {
         assertThat(service.getAvailableTeams(tournament(1), 7)).isEmpty();
+    }
+
+    @Test
+    public void shouldRemoveMemberWhenCompetitorRoleIsDropped() {
+        final Tournament tournament = tournament(3);
+        final Participant participant = participant("A");
+        final Team team = new Team("Team A", tournament);
+        team.addMember(participant);
+        storedTeams.add(team);
+        when(teamProvider.get(tournament, participant)).thenReturn(Optional.of(team));
+
+        service.removeParticipant(tournament, participant);
+
+        assertThat(team.getMembers()).isEmpty();
+        verify(teamProvider).save(team);
+    }
+
+    @Test
+    public void shouldKeepMemberWhenTournamentAlreadyStarted() {
+        final Tournament tournament = tournament(3);
+        tournament.setStartedAt(LocalDateTime.now());
+        final Participant participant = participant("A");
+        final Team team = new Team("Team A", tournament);
+        team.addMember(participant);
+        storedTeams.add(team);
+        when(teamProvider.get(tournament, participant)).thenReturn(Optional.of(team));
+
+        service.removeParticipant(tournament, participant);
+
+        assertThat(team.getMembers()).containsExactly(participant);
+        verify(teamProvider, never()).save(any(Team.class));
     }
 
     private Tournament tournament(int teamSize) {

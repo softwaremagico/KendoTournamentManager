@@ -71,7 +71,6 @@ public class CBCCipherEngine implements ICipherEngine {
             this.getCipher(password).init(Cipher.ENCRYPT_MODE, this.keySpec, this.generateIvSpec(iv));
             final byte[] encryptedBytes = this.getCipher(password).doFinal(input.getBytes(StandardCharsets.UTF_8));
             final String encodedValue = Base64.getEncoder().encodeToString(encryptedBytes);
-            EncryptorLogger.debug(this.getClass(), "Encrypted value for '{}' is '{}'.", input, encodedValue);
             // Add the iv on the message.
             return Base64.getEncoder().encodeToString(iv) + encodedValue;
         } catch (final BadPaddingException | IllegalBlockSizeException | InvalidAlgorithmParameterException
@@ -95,9 +94,7 @@ public class CBCCipherEngine implements ICipherEngine {
                 final byte[] encryptedBytes = Base64.getDecoder()
                         .decode(encrypted.substring(STORED_KEY_SIZE).getBytes(StandardCharsets.UTF_8));
                 final byte[] decryptedBytes = deecryptCipher.doFinal(encryptedBytes);
-                final String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
-                EncryptorLogger.debug(this.getClass(), "Decrypted value for '{}' is '{}'.", encrypted, decrypted);
-                return decrypted;
+                return new String(decryptedBytes, StandardCharsets.UTF_8);
             }
         } catch (final BadPaddingException | IllegalBlockSizeException | InvalidAlgorithmParameterException
                 | InvalidKeyException e) {

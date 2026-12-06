@@ -31,6 +31,7 @@ import com.softwaremagico.kt.persistence.entities.Group;
 import com.softwaremagico.kt.persistence.entities.Role;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
+import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
 import com.softwaremagico.kt.persistence.entities.TournamentImage;
 import com.softwaremagico.kt.persistence.repositories.AchievementRepository;
@@ -104,6 +105,10 @@ public class TournamentProvider extends CrudProvider<Tournament, Integer, Tourna
             setDefaultProperties(tournament, tournament.getCreatedBy());
         }
         return tournament;
+    }
+
+    public Optional<Tournament> getForRegistrationUpdate(Integer id) {
+        return getRepository().findForRegistrationUpdate(id, TenantContext.getRequiredTenantId());
     }
 
 

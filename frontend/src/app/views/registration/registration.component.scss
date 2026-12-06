@@ -37,6 +37,11 @@
   padding: 1.25rem 1rem;
 }
 
+:host ::ng-deep .registration-fieldset biit-input-text .input-description {
+  position: static;
+  padding-top: 0.4em;
+}
+
 .registration-radio-list {
   display: flex;
   flex-direction: column;

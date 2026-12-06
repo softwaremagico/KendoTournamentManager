@@ -3,7 +3,8 @@ import {MessageService} from "../../../services/message.service";
 import {Tournament} from "../../../models/tournament";
 import {RoleType} from "../../../models/role-type";
 import {RoleService} from "../../../services/role.service";
-import {forkJoin, Observable, takeUntil} from "rxjs";
+import {ParticipantService} from "../../../services/participant.service";
+import {forkJoin, Observable, of, takeUntil} from "rxjs";
 import {Participant} from "../../../models/participant";
 import {UserListData} from "../../../components/basic/user-list/user-list-data";
 import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray} from "@angular/cdk/drag-drop";
@@ -62,7 +63,8 @@ export class TournamentTeamsComponent extends RbacBasedComponent implements OnIn
               rbacService: RbacService, private readonly groupService: GroupService, private readonly fightService: FightService,
               private readonly rankingService: RankingService, private readonly statisticsChangedService: StatisticsChangedService,
               private readonly filterResetService: FilterResetService, public csvService: CsvService,
-               private readonly translateService: TranslocoService, private readonly cdr: ChangeDetectorRef) {
+               private readonly translateService: TranslocoService, private readonly cdr: ChangeDetectorRef,
+               private readonly participantService: ParticipantService) {
     super(rbacService);
   }
 
@@ -106,8 +108,17 @@ export class TournamentTeamsComponent extends RbacBasedComponent implements OnIn
   private loadTeamsAndParticipants(): void {
     const teamsRequest: Observable<Team[]> = this.teamService.getFromTournament(this.tournament);
     const roleRequests: Observable<Role[]> = this.roleService.getFromTournamentAndType(this.tournament.id!, RoleType.COMPETITOR);
-    forkJoin([teamsRequest, roleRequests]).pipe(takeUntil(this.destroySubject)).subscribe(([teams, roles]): void => {
+    const participantsRequest = this.participantService.getAll().pipe(catchError(() => of([] as Participant[])));
+    forkJoin([teamsRequest, roleRequests, participantsRequest]).pipe(takeUntil(this.destroySubject))
+      .subscribe(([teams, roles, participants]): void => {
       roles ??= [];
+      const clubs = new Map(participants.map(participant => [participant.id, participant.club]));
+      roles.forEach(role => role.participant.club ??= clubs.get(role.participant.id));
+      teams?.forEach(team => team.members.forEach(member => {
+        if (member) {
+          member.club ??= clubs.get(member.id);
+        }
+      }));
       this.userListData = new UserListData();
       this.userListData.participants = roles.map((role: Role) => role.participant).sort((a: Participant, b: Participant): number => {
         return a.lastname.localeCompare(b.lastname) || a.name.localeCompare(b.name);

@@ -1,0 +1,33 @@
+<ng-container *transloco="let t">
+  @if (rbac.isAllowed(activity)) {
+    <div class="table-view">
+    <biit-datatable #table id="registration-reviews-table" [columns]="columns" [data]="reviews"
+      [pageSize]="10" [pageSizeList]="[10, 25, 50]" [rowStylePredicate]="processedRow"
+      [rowStyleClass]="'locked-row'" selectable scrollbarH>
+      <ng-template #actions>
+        <button mat-button class="menu-button" id="registration-review-approve"
+          [title]="t('registrationReviewApprove')" [attr.aria-label]="t('registrationReviewApprove')"
+          [disabled]="busy || !table.selectedRows || table.selectedRows.length !== 1 || table.selectedRows[0].status !== 'PENDING'"
+          (click)="decide(table.selectedRows[0], 'approve')"><mat-icon class="kendo-icon" svgIcon="check"></mat-icon></button>
+        <button biit-icon icon="minus" class="menu-button warning" id="registration-review-reject"
+          [title]="t('registrationReviewReject')" [attr.aria-label]="t('registrationReviewReject')"
+          [disabled]="busy || !table.selectedRows || table.selectedRows.length !== 1 || table.selectedRows[0].status !== 'PENDING'"
+          (click)="decide(table.selectedRows[0], 'reject')"></button>
+        @let statusOptions = [
+          {label: t('registrationReviewPending'), value: 'PENDING'},
+          {label: t('registrationReviewApproved'), value: 'APPROVED'},
+          {label: t('registrationReviewRejected'), value: 'REJECTED'},
+          {label: t('registrationReviewAll'), value: 'ALL'}
+        ];
+        <biit-dropdown class="status-filter" id="registration-review-status"
+          [ngModel]="status | dropdownInterface: statusOptions"
+          (ngModelChange)="status = $event.value; load()"
+          [data]="statusOptions" label="label" value="value"
+          [title]="t('registrationReviewStatus')">
+        </biit-dropdown>
+      </ng-template>
+    </biit-datatable>
+    @if (error) { <p role="alert">{{ t(error) }}</p> }
+    </div>
+  }
+</ng-container>

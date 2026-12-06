@@ -120,6 +120,12 @@ svg {
   color: var(--icon-color);
 }
 
+// The search SVG relies on an inline fill rule, which is blocked by our CSP.
+biit-table #search-field biit-icon path,
+biit-datatable #search biit-icon path {
+  fill-rule: evenodd;
+}
+
 /* Preserve a visible keyboard focus indicator for themed text inputs. */
 .dark-mode biit-input-text .input-object:focus-visible {
   outline: 2px solid var(--text-highlighted);
@@ -203,4 +209,10 @@ datatable-body-row.locked-row:hover {
   .datatable-body-cell-label {
     color: var(--table-text-hover-locked-color) !important;
   }
+}
+// The dropdown's wrapper uses an inline style attribute blocked by the CSP.
+biit-dropdown > div:has(> .dropdown-list) {
+  position: relative;
+  height: 0;
+  width: 100%;
 }

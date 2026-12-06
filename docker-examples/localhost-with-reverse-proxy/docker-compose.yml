@@ -76,8 +76,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "4200"
     volumes:
       - /dev/urandom:/dev/random
     container_name: kendo-tournament-frontend
@@ -128,8 +126,6 @@ services:
     restart: always
     networks:
       - containers
-    ports:
-      - "8080"
     volumes:
       - /dev/urandom:/dev/random
     container_name: kendo-tournament-backend
@@ -147,6 +143,7 @@ services:
       - JWT_SECRET=${jwt_secret:?Set jwt_secret in .env}
       - JWT_REGISTRATION_EXPIRATION=${JWT_REGISTRATION_EXPIRATION:-2592000000}
       - SERVER_FORWARD_HEADERS_STRATEGY=${SERVER_FORWARD_HEADERS_STRATEGY:-none}
+      - SECURITY_TRUSTED_PROXY_HOST=kendo-tournament-rproxy
     depends_on:
       - "kendo-tournament-database"
     labels:

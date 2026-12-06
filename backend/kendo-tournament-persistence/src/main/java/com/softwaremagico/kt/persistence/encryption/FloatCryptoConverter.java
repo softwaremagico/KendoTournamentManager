@@ -46,8 +46,7 @@ public class FloatCryptoConverter extends AbstractCryptoConverter<Float> impleme
         try {
             return (dbData == null || dbData.isEmpty()) ? null : Float.parseFloat(dbData);
         } catch (NumberFormatException ex) {
-            EncryptorLogger.errorMessage(this.getClass(), "Invalid float value '{}' in database. Cause: {}", dbData,
-                    ex.getMessage());
+            EncryptorLogger.errorMessage(this.getClass(), "Invalid encrypted database value.");
             return null;
         }
     }

@@ -95,6 +95,14 @@
         }
         <mat-divider class="extra-menu" [vertical]="true"></mat-divider>
         <span class="extra-menu">
+          @if ((RbacActivity.SEE_QR_CODE | rbac : this.rbacService.getActivities())) {
+            <button mat-button class="menu-button" id="button-registration-qr"
+              [title]="t('registrationQrHint')"
+              (click)="showRegistrationQr=true"
+              [disabled]="!table.selectedRows ||  table.selectedRows.length !== 1 || table.selectedRows[0]!.locked">
+              <mat-icon class="kendo-icon" svgIcon="registration"></mat-icon>
+            </button>
+          }
           @if ((RbacActivity.VIEW_TOURNAMENT_STATISTICS | rbac : this.rbacService.getActivities())) {
             <button mat-button class="menu-button"
               [title]="t('titleStatistics')"
@@ -109,14 +117,6 @@
               (click)="showQr=true"
               [disabled]="!table.selectedRows ||  table.selectedRows.length !== 1 || table.selectedRows[0]!.locked">
               <mat-icon class="kendo-icon" svgIcon="qr_code"></mat-icon>
-            </button>
-          }
-          @if ((RbacActivity.SEE_QR_CODE | rbac : this.rbacService.getActivities())) {
-            <button mat-button class="menu-button" id="button-registration-qr"
-              [title]="t('registrationQrHint')"
-              (click)="showRegistrationQr=true"
-              [disabled]="!table.selectedRows ||  table.selectedRows.length !== 1 || table.selectedRows[0]!.locked">
-              <mat-icon class="kendo-icon" svgIcon="registration"></mat-icon>
             </button>
           }
           @if ((RbacActivity.PRINT_ACCREDITATIONS | rbac : this.rbacService.getActivities())) {

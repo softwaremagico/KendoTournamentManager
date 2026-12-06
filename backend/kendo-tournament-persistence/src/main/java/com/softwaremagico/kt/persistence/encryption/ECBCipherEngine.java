@@ -21,7 +21,6 @@ package com.softwaremagico.kt.persistence.encryption;
  * #L%
  */
 
-import com.softwaremagico.kt.logger.EncryptorLogger;
 import javax.crypto.Cipher;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -114,9 +113,7 @@ public class ECBCipherEngine implements ICipherEngine {
         if (this.privateKey == null) {
             throw new InvalidEncryptionException("No private key loaded!");
         }
-        final String encodedPrivateKey = Base64.getEncoder().encodeToString(this.privateKey.getEncoded());
-        EncryptorLogger.debug(this.getClass(), "Private key: " + encodedPrivateKey);
-        return encodedPrivateKey;
+        return Base64.getEncoder().encodeToString(this.privateKey.getEncoded());
     }
 
     public String getPublicKey() {
@@ -124,8 +121,6 @@ public class ECBCipherEngine implements ICipherEngine {
             throw new InvalidEncryptionException("No public key loaded!");
         }
 
-        final String encodedPublicKey = Base64.getEncoder().encodeToString(this.publicKey.getEncoded());
-        EncryptorLogger.debug(this.getClass(), "Public key: " + encodedPublicKey);
-        return encodedPublicKey;
+        return Base64.getEncoder().encodeToString(this.publicKey.getEncoded());
     }
 }

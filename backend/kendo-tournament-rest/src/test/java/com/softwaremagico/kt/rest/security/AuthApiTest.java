@@ -114,13 +114,12 @@ public class AuthApiTest {
 		when(this.httpRequest.getHeader("X-Forwarded-For")).thenReturn(null);
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.bruteForceService.isBlocked("192.168.1.1")).thenReturn(true);
-		when(this.bruteForceService.getElementsTime("192.168.1.1")).thenReturn(10L);
-		when(this.bruteForceService.getExpirationTime()).thenReturn(300L);
+		when(this.bruteForceService.getRetryAfterSeconds("192.168.1.1")).thenReturn(120L);
 
 		final ResponseEntity<?> response = this.authApi.login(authRequest, this.httpRequest);
 
-		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.LOCKED);
-		assertThat(response.getHeaders().get(HttpHeaders.RETRY_AFTER)).isNotEmpty();
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+		assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("120");
 		verify(this.bruteForceService, times(1)).isBlocked("192.168.1.1");
 	}
 
@@ -338,6 +337,7 @@ public class AuthApiTest {
 		when(this.httpRequest.getHeader("X-Forwarded-For")).thenReturn(null);
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.empty());
@@ -361,6 +361,7 @@ public class AuthApiTest {
 
 		when(this.httpRequest.getRemoteAddr()).thenReturn("192.168.1.1");
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
 
 		assertThatThrownBy(() -> guestEnabledApi.loginAsGuest(guestRequest, this.httpRequest))
@@ -392,6 +393,7 @@ public class AuthApiTest {
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.of(guestUser));
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(lockedTournament));
 
 		assertThatThrownBy(() -> guestEnabledApi.loginAsGuest(guestRequest, this.httpRequest))
@@ -422,6 +424,7 @@ public class AuthApiTest {
 		when(this.authenticatedUserProvider.findByUsername(AuthenticatedUserProvider.GUEST_USER))
 				.thenReturn(Optional.of(guestUser));
 		when(this.jwtTokenUtil.validateGuestTicket("guest-ticket", 1)).thenReturn(1);
+        when(this.jwtTokenUtil.getGuestTicketVersion("guest-ticket")).thenReturn(1);
 		when(this.tournamentProvider.get(1)).thenReturn(Optional.of(unlockedTournament));
 		when(this.jwtTokenUtil.getJwtGuestExpirationTime()).thenReturn(1800000L);
 		when(this.jwtTokenUtil.getJwtGuestExpirationDuration()).thenReturn(1800000L);

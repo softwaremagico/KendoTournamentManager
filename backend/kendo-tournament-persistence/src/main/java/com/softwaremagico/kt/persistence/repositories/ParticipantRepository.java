@@ -100,6 +100,10 @@ public interface ParticipantRepository extends JpaRepository<Participant, Intege
 
     Optional<Participant> findByIdCard(String idCard);
 
+    Optional<Participant> findByIdCardHash(String idCardHash);
+
+    List<Participant> findByIdCardHashIsNull();
+
     int deleteByClubIn(Collection<Club> clubs);
 
     @Modifying

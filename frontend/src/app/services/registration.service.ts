@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {EnvironmentService} from '../environment.service';
 import {LoggerService} from './logger.service';
@@ -12,8 +12,9 @@ import {RegistrationConfiguration, RegistrationRequest, RegistrationResponse} fr
  * Client for the credential-free self-registration endpoints.
  *
  * The invitation is a short-lived JWT supplied by the QR code as a query
- * parameter. It is only sent back as a query parameter of these public calls;
- * no login state or user session is modified.
+ * parameter of the front-end URL. It is sent to the API in a header so that
+ * credentials never appear in API URLs or access logs; no login state or user
+ * session is modified.
  */
 @Injectable({
   providedIn: 'root'
@@ -30,14 +31,21 @@ export class RegistrationService {
   }
 
   configuration(invitation: string): Observable<RegistrationConfiguration> {
-    const url: string = `${this.baseUrl}/configuration?invitation=${encodeURIComponent(invitation ?? '')}`;
-    return this.http.get<RegistrationConfiguration>(url)
+    return this.http.get<RegistrationConfiguration>(`${this.baseUrl}/configuration`, {headers: this.invitationHeaders(invitation)})
       .pipe(this.monitor.track<RegistrationConfiguration>(`getting registration configuration`));
   }
 
   register(invitation: string, request: RegistrationRequest): Observable<RegistrationResponse> {
-    const url: string = `${this.baseUrl}/register?invitation=${encodeURIComponent(invitation ?? '')}`;
-    return this.http.post<RegistrationResponse>(url, request)
-      .pipe(this.monitor.track<RegistrationResponse>(`registering participant`));
+    return this.http.post<RegistrationResponse>(`${this.baseUrl}/register`, request,
+      {headers: this.invitationHeaders(invitation)});
+  }
+
+  lookupParticipant(invitation: string, idCard: string): Observable<{name?: string; lastname?: string; clubId?: number}> {
+    return this.http.post<{name?: string; lastname?: string; clubId?: number}>(`${this.baseUrl}/participant-lookup`, {idCard},
+      {headers: this.invitationHeaders(invitation)});
+  }
+
+  private invitationHeaders(invitation: string): HttpHeaders {
+    return new HttpHeaders({'X-Registration-Invitation': invitation ?? ''});
   }
 }

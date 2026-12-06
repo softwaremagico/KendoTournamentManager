@@ -31,6 +31,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.messaging.converter.StringMessageConverter;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -85,6 +86,9 @@ public class BasicWebsocketsTests extends AbstractTestNGSpringContextTests {
     @Autowired
     private JwtTokenUtil jwtTokenUtil;
 
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
+
     private WebSocketStompClient webSocketStompClient;
 
     private StompHeaders headers;
@@ -117,7 +121,7 @@ public class BasicWebsocketsTests extends AbstractTestNGSpringContextTests {
 
 
     @Test
-    public void echoTest() throws ExecutionException, InterruptedException, TimeoutException {
+    public void serverBroadcastTest() throws ExecutionException, InterruptedException, TimeoutException {
         BlockingQueue<String> blockingQueue = new ArrayBlockingQueue<>(1);
 
         final StompSession session = webSocketStompClient.connectAsync(getWsPath(), new WebSocketHttpHeaders(), this.headers,
@@ -138,9 +142,52 @@ public class BasicWebsocketsTests extends AbstractTestNGSpringContextTests {
             }
         });
 
-        session.send(WebSocketConfiguration.SOCKET_RECEIVE_PREFIX + EchoWebSocketController.ECHO_INBOUND_MAPPING, TESTING_MESSAGE);
-        final String receivedMessage = blockingQueue.poll(1, TimeUnit.SECONDS);
+        final String destination = WebSocketConfiguration.SOCKET_SEND_PREFIX + "/tenant/" + authenticatedUser.getTenantId()
+                + EchoWebSocketController.ECHO_MAPPING;
+        String receivedMessage = null;
+        for (int attempt = 0; attempt < 5 && receivedMessage == null; attempt++) {
+            messagingTemplate.convertAndSend(destination, TESTING_MESSAGE);
+            receivedMessage = blockingQueue.poll(1, TimeUnit.SECONDS);
+        }
         assertThat(receivedMessage).isEqualTo(TESTING_MESSAGE);
+        session.disconnect();
+    }
+
+    @Test
+    public void deletedUserCannotReceiveExistingSubscription() throws Exception {
+        final AuthenticatedUser user = authenticatedUserController.createUser(null, "deleted.socket.user",
+                "Deleted", "User", USER_PASSWORD, USER_ROLES);
+        final StompHeaders login = new StompHeaders();
+        login.add("JWT-Token", jwtTokenUtil.generateAccessToken(user, "127.0.0.1"));
+        final StompSession session = webSocketStompClient.connectAsync(getWsPath(), new WebSocketHttpHeaders(), login,
+                new StompSessionHandlerAdapter() { }).get(1, TimeUnit.SECONDS);
+        final BlockingQueue<String> received = new ArrayBlockingQueue<>(10);
+        final String destination = WebSocketConfiguration.SOCKET_SEND_PREFIX + "/tenant/" + user.getTenantId()
+                + EchoWebSocketController.ECHO_MAPPING;
+        try {
+            session.subscribe(destination, new StompFrameHandler() {
+                @Override
+                public Type getPayloadType(StompHeaders headers) {
+                    return String.class;
+                }
+
+                @Override
+                public void handleFrame(StompHeaders headers, Object payload) {
+                    received.offer((String) payload);
+                }
+            });
+            String first = null;
+            for (int attempt = 0; attempt < 5 && first == null; attempt++) {
+                messagingTemplate.convertAndSend(destination, TESTING_MESSAGE);
+                first = received.poll(1, TimeUnit.SECONDS);
+            }
+            assertThat(first).isEqualTo(TESTING_MESSAGE);
+            authenticatedUserProvider.delete(user);
+            messagingTemplate.convertAndSend(destination, TESTING_MESSAGE);
+            assertThat(received.poll(1, TimeUnit.SECONDS)).isNull();
+        } finally {
+            session.disconnect();
+        }
     }
 
 

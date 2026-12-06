@@ -82,6 +82,14 @@ public class QrService {
         return qrController.generateGuestQrCodeForTournamentFights(tournamentId, null, nightMode.orElse(false));
     }
 
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
+    @PostMapping(value = "/guest/tournament/{tournamentId}/renew", produces = MediaType.APPLICATION_JSON_VALUE)
+    public QrCodeDTO renewGuestQrCodeForTournament(@PathVariable Integer tournamentId,
+                                                    @RequestParam(name = "port", required = false) Optional<Integer> port,
+                                                    @RequestParam(name = "nightMode", required = false) Optional<Boolean> nightMode) {
+        return qrController.renewGuestQrCodeForTournament(tournamentId, port.orElse(null), nightMode.orElse(false));
+    }
+
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Generates a QR code with the credentials to access as a guest for a tournament.",

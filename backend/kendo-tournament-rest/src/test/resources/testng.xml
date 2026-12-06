@@ -26,6 +26,7 @@
                 <include name="restErrorResponse"/>
                 <include name="createUserRequest"/>
                 <include name="jwtTokenUtil"/>
+                <include name="trustedProxy"/>
                 <include name="registrationPublic"/>
                 <include name="exceptionAdvice"/>
                 <include name="websocketMessages"/>
@@ -80,6 +81,8 @@
             <class name="com.softwaremagico.kt.rest.security.dto.AuthRequestsCoverageTest"/>
             <class name="com.softwaremagico.kt.rest.security.JwtTokenUtilTest"/>
             <class name="com.softwaremagico.kt.rest.services.RegistrationPublicServiceTest"/>
+            <class name="com.softwaremagico.kt.rest.security.PublicRegistrationLimitFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.TrustedProxyAddressFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.JwtTokenFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.BruteForceServiceTests"/>
             <class name="com.softwaremagico.kt.logger.FrontendLoggerTest"/>
@@ -88,6 +91,9 @@
             <class name="com.softwaremagico.kt.rest.security.NetworkControllerTests"/>
             <class name="com.softwaremagico.kt.rest.security.WebSecurityConfigTests"/>
             <class name="com.softwaremagico.kt.rest.exceptions.ExceptionControllerAdviceTest"/>
+            <class name="com.softwaremagico.kt.rest.exceptions.RegistrationExceptionAdviceTest"/>
+            <class name="com.softwaremagico.kt.rest.security.RegistrationReviewAuthorizationTest"/>
+            <class name="com.softwaremagico.kt.rest.services.RegistrationReviewServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.ClubServicesUnitTest"/>
             <class name="com.softwaremagico.kt.rest.services.DuelServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FightServicesUnitTest"/>
@@ -115,6 +121,7 @@
             <class name="com.softwaremagico.kt.rest.services.CachingServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FileServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.FrontendLoggerServicesTest"/>
+            <class name="com.softwaremagico.kt.rest.security.FrontendLoggerAuthorizationTest"/>
             <class name="com.softwaremagico.kt.rest.services.OpenApiServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.RoleServicesTest"/>
             <class name="com.softwaremagico.kt.rest.services.CsvServicesUnitTest"/>

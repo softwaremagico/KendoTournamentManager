@@ -33,6 +33,8 @@ import org.springframework.stereotype.Service;
  * the expiration window, so a blocked key is automatically unblocked after 10 minutes
  * of inactivity.
  * </p>
+ * <p>These counters are local to one application instance. Deployments with
+ * multiple instances must also enforce a shared rate limit at a trusted gateway.</p>
  * <p>Usage pattern:</p>
  * <pre>{@code
  * // On failed authentication:
@@ -46,6 +48,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class BruteForceService extends BasePool<String, Integer> {
     private static final Long EXPIRATION_TIME = 10 * 60 * 1000L;
+    private static final long MILLIS_PER_SECOND = 1000L;
     /** Maximum number of consecutive failures before an IP/key is blocked. */
     public static final int MAX_ATTEMPTS = 10;
 
@@ -71,7 +74,7 @@ public class BruteForceService extends BasePool<String, Integer> {
      *
      * @param key the IP address or username that failed authentication
      */
-    public void loginFailed(String key) {
+    public synchronized void loginFailed(String key) {
         Integer attempts = getElement(key);
         if (attempts == null) {
             attempts = 0;
@@ -91,6 +94,24 @@ public class BruteForceService extends BasePool<String, Integer> {
     public boolean isBlocked(String key) {
         final Integer attempts = getElement(key);
         return attempts != null && attempts >= MAX_ATTEMPTS;
+    }
+
+    /**
+     * Remaining blocking time in seconds, rounded up for the Retry-After header.
+     *
+     * @param key blocked client
+     * @return remaining seconds, or zero when not blocked
+     */
+    public synchronized long getRetryAfterSeconds(String key) {
+        if (!isBlocked(key)) {
+            return 0;
+        }
+        final Long lastFailure = getElementsTime(key);
+        if (lastFailure == null) {
+            return 0;
+        }
+        final long remaining = Math.max(0, getExpirationTime() - (System.currentTimeMillis() - lastFailure));
+        return Math.max(1, (remaining + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND);
     }
 
     @Override

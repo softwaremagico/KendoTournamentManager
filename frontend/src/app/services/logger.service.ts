@@ -4,7 +4,7 @@ import {EnvironmentService} from "../environment.service";
 import {LoginService} from "./login.service";
 import {Log} from "./models/log";
 import {catchError} from "rxjs/operators";
-import {Observable, of} from "rxjs";
+import {EMPTY, Observable, of} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +47,9 @@ export class LoggerService {
   }
 
   private sendLog(level: 'info' | 'warning' | 'error', log: Log, operation: string) {
+    if (!this.loginService.getJwtValue()) {
+      return EMPTY.subscribe();
+    }
     const url: string = `${this.baseUrl}/${level}`;
     return this.http.post(url, log).pipe(
       catchError(this.handleErrorConsole(operation))

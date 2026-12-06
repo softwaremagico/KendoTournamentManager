@@ -4,6 +4,7 @@ import {MessageService} from '../../../services/message.service';
 import {LoggerService} from '../../../services/logger.service';
 import {TeamService} from '../../../services/team.service';
 import {RoleService} from '../../../services/role.service';
+import {ParticipantService} from '../../../services/participant.service';
 import {NameUtilsService} from '../../../services/name-utils.service';
 import {SystemOverloadService} from '../../../services/notifications/system-overload.service';
 import {RbacService} from '../../../services/rbac/rbac.service';
@@ -29,6 +30,7 @@ describe('TournamentTeamsComponent', () => {
   let loggerServiceSpy: jasmine.SpyObj<LoggerService>;
   let teamServiceSpy: jasmine.SpyObj<TeamService>;
   let roleServiceSpy: jasmine.SpyObj<RoleService>;
+  let participantServiceSpy: jasmine.SpyObj<ParticipantService>;
   let nameUtilsServiceSpy: jasmine.SpyObj<NameUtilsService>;
   let systemOverloadServiceSpy: jasmine.SpyObj<SystemOverloadService>;
   let rbacServiceSpy: jasmine.SpyObj<RbacService>;
@@ -73,6 +75,8 @@ describe('TournamentTeamsComponent', () => {
       'setAll', 'getTeamsByTournament'
     ]);
     roleServiceSpy = jasmine.createSpyObj('RoleService', ['getFromTournamentAndType']);
+    participantServiceSpy = jasmine.createSpyObj('ParticipantService', ['getAll']);
+    participantServiceSpy.getAll.and.returnValue(of([]));
     nameUtilsServiceSpy = jasmine.createSpyObj('NameUtilsService', ['getLastnameNameNoSpaces']);
     systemOverloadServiceSpy = jasmine.createSpyObj('SystemOverloadService', [], {
       isBusy: { next: jasmine.createSpy('next') }
@@ -113,7 +117,8 @@ describe('TournamentTeamsComponent', () => {
       filterResetServiceSpy,
       csvServiceSpy,
       translocoServiceSpy,
-      changeDetectorRefSpy
+      changeDetectorRefSpy,
+      participantServiceSpy
     );
     component.tournament = buildTournament();
   });

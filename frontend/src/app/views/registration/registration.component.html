@@ -12,7 +12,33 @@
           <p class="registration-error" role="alert">{{ t(errorMessage) }}</p>
         }
 
-        <form (ngSubmit)="submit()">
+        <form (ngSubmit)="submit()" novalidate>
+          @if (validationErrors.length) {
+            <div class="registration-error" role="alert">
+              <p>{{ t('registrationInvalidFields') }}</p>
+              <ul>@for (error of validationErrors; track $index) { <li>{{ error }}</li> }</ul>
+            </div>
+          }
+          <fieldset class="registration-fieldset">
+            <legend>{{ t('registrationParticipantData') }}</legend>
+            <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
+              (focusout)="lookupParticipant()"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('idCard')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-name" [(ngModel)]="request.name"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('name')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('lastname')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-email" [(ngModel)]="request.email"
+              [ngModelOptions]="{standalone: true}" [type]="Type.EMAIL"
+              [placeholder]="t('registrationEmail')" [description]="t('registrationContactOptional')"></biit-input-text>
+            <biit-input-text id="registration-phone" [(ngModel)]="request.phone"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('registrationPhone')" [description]="t('registrationContactOptional')"></biit-input-text>
+          </fieldset>
+
           <fieldset class="registration-fieldset">
             <legend>{{ t('club') }}</legend>
             <div class="registration-radio-list">
@@ -46,19 +72,6 @@
           </fieldset>
 
           <fieldset class="registration-fieldset">
-            <legend>{{ t('registrationParticipantData') }}</legend>
-            <biit-input-text id="registration-name" [(ngModel)]="request.name"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('name')" [required]="true"></biit-input-text>
-            <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('lastname')" [required]="true"></biit-input-text>
-            <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('idCard')" [required]="true"></biit-input-text>
-          </fieldset>
-
-          <fieldset class="registration-fieldset">
             <legend>{{ t('registrationRoles') }}</legend>
             <biit-dropdown id="registration-role"
               [ngModel]="(selectedRole ?? '') | dropdownInterface: roleOptions"
@@ -70,30 +83,45 @@
           @if (isTeamSelectionVisible()) {
             <fieldset class="registration-fieldset">
               <legend>{{ t('registrationTeamPreference') }}</legend>
-              @if (clubMode === 'existing') {
+              <div class="registration-radio-list">
+                  <biit-radio-button id="registration-existing-team" name="teamMode"
+                    [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="existing">
+                    {{ t('registrationExistingTeam') }}
+                  </biit-radio-button>
+                <biit-radio-button id="registration-new-team" name="teamMode"
+                  [(ngModel)]="teamMode" (ngModelChange)="onTeamModeChange()" [ngModelOptions]="{standalone: true}" value="new">
+                  {{ t('registrationCreateTeam') }}
+                </biit-radio-button>
+              </div>
+              @if (teamMode === 'existing') {
                 <biit-dropdown id="registration-team"
                   [ngModel]="(request.teamPreference ?? '') | dropdownInterface: teamOptions"
                   (ngModelChange)="request.teamPreference = $event.value || undefined"
                   [ngModelOptions]="{standalone: true}"
-                  [data]="teamOptions" [label]="'label'" [value]="'value'"
+                  [data]="teamOptions" [label]="'label'" [value]="'value'" [descriptionLabel]="'description'" [disabledField]="'disabled'"
                   [title]="t('registrationSelectTeam')"></biit-dropdown>
+              } @else {
+                <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
+                  [ngModelOptions]="{standalone: true}"
+                  [placeholder]="t('registrationNewTeam')"
+                  [description]="t('registrationTeamPreferenceHint', {teamSize: configuration.teamSize})"></biit-input-text>
+                @if (isTeamNameTaken()) {
+                  <p class="registration-error" role="alert">{{ t('registrationTeamNameExists') }}</p>
+                }
               }
-              <biit-input-text id="registration-team-preference" [(ngModel)]="request.teamPreference"
-                [ngModelOptions]="{standalone: true}"
-                [placeholder]="t('registrationNewTeam')"
-                [description]="t('registrationTeamPreferenceHint', {teamSize: configuration.teamSize})"></biit-input-text>
+              <p>{{ t('registrationTeamOptionalHint') }}</p>
             </fieldset>
           }
 
           <div class="registration-actions">
             <button biit-button id="registration-submit" type="submit" primary
-              [disabled]="submitting || !isValid()">{{ t('registrationSubmit') }}</button>
+              [disabled]="submitting">{{ t('registrationSubmit') }}</button>
           </div>
         </form>
       </div>
     }
 
-    @if (!loading && (!configuration || errorMessage) && !registered) {
+    @if (!loading && !configuration && !registered) {
       <div class="registration-card registration-error" role="alert">
         {{ t(errorMessage ?? 'registrationError') }}
       </div>

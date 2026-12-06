@@ -102,6 +102,18 @@ public class IndexNameTest {
         }
     }
 
+    @Test
+    public void shouldUseSupportedIdempotentMysqlColumnGuards() throws IOException {
+        String content = Files.readString(resolveMigrationScript("3.8.0-self-registration-mysql.sql"), StandardCharsets.UTF_8);
+
+        Assert.assertFalse(content.contains("ADD COLUMN IF NOT EXISTS"),
+                "MySQL does not support ADD COLUMN IF NOT EXISTS");
+        Assert.assertTrue(content.contains("information_schema.columns"),
+                "column additions must be guarded by information_schema lookups");
+        Assert.assertTrue(content.contains("PREPARE ktm_migration"),
+                "guarded column additions must use prepared statements");
+    }
+
     private static void assertIndex(Class<?> entity, String name, String columnList) {
         Table table = entity.getAnnotation(Table.class);
         Assert.assertNotNull(table, entity.getSimpleName() + " should be mapped to a table");

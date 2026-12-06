@@ -86,6 +86,22 @@ public class RegistrationTeamService {
         return assignParticipantInternal(tournament, participant, teamPreference, createdBy);
     }
 
+    /**
+     * Removes a participant from the team when they stop being a competitor.
+     * Teams are not modified after the tournament has started so that existing
+     * fights and results keep referring to the original lineup.
+     */
+    @Transactional
+    public void removeParticipant(Tournament tournament, Participant participant) {
+        if (tournament == null || participant == null || tournament.getStartedAt() != null) {
+            return;
+        }
+        teamProvider.get(tournament, participant).ifPresent(team -> {
+            team.removeMember(participant);
+            teamProvider.save(team);
+        });
+    }
+
     private String assignParticipantInternal(Tournament tournament, Participant participant, String teamPreference,
             String createdBy) {
         final Integer teamSize = tournament.getTeamSize();
@@ -137,7 +153,11 @@ public class RegistrationTeamService {
         if (teamSize == null || teamSize <= 1) {
             return List.of();
         }
-        return teamProvider.getAll(tournament).stream()
+        return filterAvailableTeams(teamProvider.getAll(tournament), clubId);
+    }
+
+    public List<Team> filterAvailableTeams(List<Team> teams, Integer clubId) {
+        return teams.stream()
                 .filter(team -> clubId == null || hasNoMembers(team) || belongsToClub(team, clubId))
                 .sorted(Comparator.comparing(Team::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
@@ -162,7 +182,7 @@ public class RegistrationTeamService {
 
     private boolean isPreferredTeam(Team team, String preference) {
         final String name = normalize(team.getName());
-        return name.equalsIgnoreCase(preference) || name.startsWith(preference + " ");
+        return name.equalsIgnoreCase(preference);
     }
 
     private Team findTeamForUnassigned(List<Team> teams, Participant participant, int teamSize) {

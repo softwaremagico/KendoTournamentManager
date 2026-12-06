@@ -38,7 +38,6 @@ import com.softwaremagico.kt.persistence.values.ImageFormat;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Controller;
 import org.w3c.dom.Document;
 
@@ -65,6 +64,7 @@ public class QrController {
     private static final String PARTICIPANT_STATISTICS_URL = "/#/participants/statistics";
     private static final String LOGO_RESOURCE = "/kote.svg";
     private static final String QR_FORMAT = "png";
+    private static final String TOURNAMENT_NOT_FOUND = "No tournament found with id '";
     private static final Integer QR_SIZE = 500;
     private static final Color QR_COLOR_LIGHT_MODE = Color.decode("#001239");
     private static final Color QR_COLOR_NIGHT_MODE = Color.decode("#b0a3d5");
@@ -108,15 +108,14 @@ public class QrController {
         this.registrationTicketProvider = registrationTicketProvider == null ? null : registrationTicketProvider.getIfAvailable();
     }
 
-    @Cacheable(cacheNames = "qr-codes", key = "T(com.softwaremagico.kt.persistence.entities.TenantContext).getRequiredTenantId() "
-            + "+ ':' + #tournamentId + ':' + #port + ':' + #nightMode")
     public QrCodeDTO generateGuestQrCodeForTournamentFights(Integer tournamentId, Integer port, boolean nightMode) {
         //Check that exists.
         final Tournament tournament = tournamentProvider.get(tournamentId).orElseThrow(() ->
-                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
         try {
             final String ticket = guestTicketProvider == null ? null
-                    : guestTicketProvider.createGuestTicket(tournament.getId(), TenantContext.getRequiredTenantId());
+                    : guestTicketProvider.createGuestTicket(tournament.getId(), TenantContext.getRequiredTenantId(),
+                            tournament.getGuestInvitationVersion());
             final String link = frontendOrigin(port) + TOURNAMENT_FIGHTS_URL
                     + "?tournamentId=" + tournament.getId() + "&user=guest"
                     + (ticket == null ? "" : "&ticket=" + URLEncoder.encode(ticket, StandardCharsets.UTF_8));
@@ -133,15 +132,26 @@ public class QrController {
         }
     }
 
+    @org.springframework.transaction.annotation.Transactional
+    public QrCodeDTO renewGuestQrCodeForTournament(Integer tournamentId, Integer port, boolean nightMode) {
+        final Tournament tournament = tournamentProvider.getForRegistrationUpdate(tournamentId).orElseThrow(() ->
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
+        tournament.renewGuestInvitation();
+        tournamentProvider.save(tournament);
+        return generateGuestQrCodeForTournamentFights(tournamentId, port, nightMode);
+    }
+
     /**
      * Builds the public self-registration link for a tournament and its QR code.
      * A renewed invitation increments the tournament version, invalidating links
      * on posters that were printed before the renewal.
      */
+    @org.springframework.transaction.annotation.Transactional
     public QrCodeDTO generateRegistrationQrCodeForTournament(Integer tournamentId, Integer port, boolean nightMode,
                                                              boolean renew) {
-        final Tournament tournament = tournamentProvider.get(tournamentId).orElseThrow(() ->
-                new TournamentNotFoundException(this.getClass(), "No tournament found with id '" + tournamentId + "'."));
+        final Tournament tournament = (renew ? tournamentProvider.getForRegistrationUpdate(tournamentId)
+                : tournamentProvider.get(tournamentId)).orElseThrow(() ->
+                new TournamentNotFoundException(this.getClass(), TOURNAMENT_NOT_FOUND + tournamentId + "'."));
         if (registrationTicketProvider == null) {
             throw new UnexpectedValueException(this.getClass(), "Registration links are not available in this context.");
         }
