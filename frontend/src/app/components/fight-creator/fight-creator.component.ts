@@ -43,6 +43,8 @@ export class FightCreator implements OnInit {
 
   selectedTeam1: Team[] = [];
   selectedTeam2: Team[] = [];
+  teamDragDisabled: Team[] = [];
+  listHorizontal: boolean = false;
 
   constructor(
     protected teamService: TeamService, protected fightService: FightService, protected groupServices: GroupService,

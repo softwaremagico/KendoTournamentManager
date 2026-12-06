@@ -5,7 +5,8 @@
         cdkDropList
         class="teams-container" [ngClass]="{'horizontal' : horizontalTeams }">
         <team-list [teamListData]="teamListData" [horizontal]="horizontalTeams" [grid]="grid"
-        [ngClass]="{'horizontal' : horizontalTeams }"></team-list>
+        [ngClass]="{'horizontal' : horizontalTeams, 'list-horizontal': listHorizontal}"
+        [teamsDragDisabled]="teamDragDisabled"></team-list>
       </div>
       <div class="new-fight-title">
         <h2 [class.red-ribbon]="!swappedColors" [class.white-ribbon]="swappedColors"
@@ -37,10 +38,10 @@
           }
         </div>
       </div>
-      <div class="buttons-row">
-        <button biit-button (click)="closeDialog()" secondary>{{ 'cancel' | transloco }}</button>
-        <button biit-button (click)="addFights()" primary>{{ 'add' | transloco }}</button>
-      </div>
+    </div>
+    <div class="buttons-row">
+      <button biit-button (click)="closeDialog()" secondary>{{ 'cancel' | transloco }}</button>
+      <button biit-button (click)="addFights()" primary>{{ 'add' | transloco }}</button>
     </div>
   </div>
 </ng-container>

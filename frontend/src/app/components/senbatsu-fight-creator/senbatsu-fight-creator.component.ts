@@ -16,13 +16,13 @@ import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'senbatsu-fight-creator',
-  templateUrl: './senbatsu-fight-creator.component.html',
+  templateUrl: '../fight-creator/fight-creator.component.html',
   styleUrls: ['./senbatsu-fight-creator.component.scss']
 })
 export class SenbatsuFightCreatorComponent extends FightCreator implements OnInit {
 
+  override listHorizontal: boolean = true;
   private originalTeams: Team[];
-  public teamDragDisabled: Team[];
 
   constructor(
     protected override readonly teamService: TeamService,
