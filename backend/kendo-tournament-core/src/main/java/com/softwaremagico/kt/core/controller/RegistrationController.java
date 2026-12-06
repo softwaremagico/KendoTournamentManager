@@ -89,6 +89,11 @@ public class RegistrationController {
     }
 
     @Transactional(readOnly = true)
+    public Optional<Participant> findRegistrationParticipant(String idCard) {
+        return participantProvider.findByIdCardForWrite(idCard);
+    }
+
+    @Transactional(readOnly = true)
     public RegistrationConfigurationDTO getConfiguration(Integer tournamentId) {
         final Tournament tournament = getOpenTournament(tournamentId);
         final RegistrationConfigurationDTO configuration = new RegistrationConfigurationDTO();

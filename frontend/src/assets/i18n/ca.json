@@ -1,4 +1,5 @@
 {
+  "registrationRateLimit": "S'ha enviat una inscripció recentment. Espera abans de tornar-ho a provar.",
   "registrationTeamOptionalHint": "Escollir equip és opcional. Si no n'esculls cap, se n'assignarà un més endavant.",
   "registrationTeamFreeSlots": "{{slots}} places lliures",
   "registrationInvalidFields": "Revisa els camps següents:",

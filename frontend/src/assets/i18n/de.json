@@ -1,4 +1,5 @@
 {
+  "registrationRateLimit": "Von dieser Verbindung wurde kürzlich eine Anmeldung gesendet. Bitte warte und versuche es erneut.",
   "registrationTeamOptionalHint": "Die Teamauswahl ist optional. Wenn du kein Team auswählst, wird später eines zugeteilt.",
   "registrationTeamFreeSlots": "{{slots}} freie Plätze",
   "registrationInvalidFields": "Bitte überprüfe die folgenden Felder:",

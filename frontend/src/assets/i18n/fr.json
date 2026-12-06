@@ -1,4 +1,5 @@
 {
+  "registrationRateLimit": "Une inscription a récemment été envoyée depuis cette connexion. Attendez avant de réessayer.",
   "registrationTeamOptionalHint": "Le choix d'une équipe est facultatif. Si vous n'en choisissez pas, une équipe sera attribuée ultérieurement.",
   "registrationTeamFreeSlots": "{{slots}} places libres",
   "registrationInvalidFields": "Veuillez vérifier les champs suivants :",

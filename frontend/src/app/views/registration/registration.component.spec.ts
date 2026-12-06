@@ -23,7 +23,7 @@ describe('RegistrationComponent', () => {
 
   function createComponent(invitation: string | undefined): void {
     route = jasmine.createSpyObj('ActivatedRoute', [], {queryParams: of({invitation})});
-    registrationService = jasmine.createSpyObj('RegistrationService', ['configuration', 'register']);
+    registrationService = jasmine.createSpyObj('RegistrationService', ['configuration', 'register', 'lookupParticipant']);
     translocoService = jasmine.createSpyObj('TranslocoService', ['translate']);
     translocoService.translate.and.callFake((key: string) => key as any);
     component = new RegistrationComponent(route, registrationService, translocoService);
@@ -41,6 +41,32 @@ describe('RegistrationComponent', () => {
       name: 'Aki', lastname: 'Takeshi', roles, existingParticipant: false, pendingReview: false
     };
   }
+
+  it('fills participant data and the existing club', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    registrationService.lookupParticipant.and.returnValue(of({name: 'Aki', lastname: 'Takeshi', clubId: 7}));
+    component.ngOnInit();
+    component.request.idCard = '123';
+    component.lookupParticipant();
+    expect(component.request.name).toBe('Aki');
+    expect(component.request.lastname).toBe('Takeshi');
+    expect(component.selectedClubId).toBe(7);
+  });
+
+  it('ignores a lookup for an outdated DNI', () => {
+    createComponent('jwt.invitation');
+    registrationService.configuration.and.returnValue(of(configuration));
+    const result = new Subject<{name?: string; lastname?: string; clubId?: number}>();
+    registrationService.lookupParticipant.and.returnValue(result);
+    component.ngOnInit();
+    component.request.idCard = 'first';
+    component.lookupParticipant();
+    component.request.idCard = 'second';
+    result.next({name: 'Old', lastname: 'Name', clubId: 7});
+    expect(component.request.name).toBe('');
+    expect(component.selectedClubId).toBeUndefined();
+  });
 
   it('loads the public configuration, defaults to competitor and offers only the two public roles', () => {
     createComponent('jwt.invitation');

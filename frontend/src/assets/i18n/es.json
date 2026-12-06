@@ -1,4 +1,5 @@
 {
+  "registrationRateLimit": "Se ha enviado una inscripción recientemente desde esta conexión. Espera un momento antes de volver a intentarlo.",
   "registrationTeamOptionalHint": "Elegir equipo es opcional. Si no eliges uno, se asignará más adelante.",
   "registrationTeamFreeSlots": "{{slots}} plazas libres",
   "registrationInvalidFields": "Revisa los siguientes campos:",
@@ -877,7 +878,7 @@
   "registrationQrRenewWarning": "Al renovar, el enlace de inscripción actual dejará de ser válido. ¿Continuar?",
   "downloadPng": "Descargar PNG",
   "registrationForTournament": "Inscribirse en {{tournament}}",
-  "registrationRoles": "Roles",
+  "registrationRoles": "Rol",
   "registrationParticipantData": "Datos del participante",
   "registrationExistingClub": "Seleccionar un club existente",
   "registrationSelectClub": "Seleccione un club",

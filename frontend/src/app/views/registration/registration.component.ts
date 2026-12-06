@@ -58,6 +58,36 @@ export class RegistrationComponent implements OnInit {
     });
   }
 
+  lookupParticipant(): void {
+    const idCard = this.request.idCard?.trim();
+    if (!idCard || !this.invitation) {
+      return;
+    }
+    const name = this.request.name;
+    const lastname = this.request.lastname;
+    const clubId = this.selectedClubId;
+    const clubMode = this.clubMode;
+    this.registrationService.lookupParticipant(this.invitation, idCard).subscribe({
+      next: participant => {
+        if (this.request.idCard?.trim() !== idCard) {
+          return;
+        }
+        if (participant.name && !name && this.request.name === name) {
+          this.request.name = participant.name;
+        }
+        if (participant.lastname && !lastname && this.request.lastname === lastname) {
+          this.request.lastname = participant.lastname;
+        }
+        if (participant.clubId && !clubId && this.selectedClubId === clubId && this.clubMode === clubMode
+          && this.configuration?.clubs.some(club => club.id === participant.clubId)) {
+          this.clubMode = 'existing';
+          this.onClubChange(String(participant.clubId));
+        }
+      },
+      error: () => {}
+    });
+  }
+
   private loadConfiguration(): void {
     this.loading = true;
     this.registrationService.configuration(this.invitation).subscribe(configuration => {
@@ -212,7 +242,9 @@ export class RegistrationComponent implements OnInit {
       error: error => {
         this.submitting = false;
         this.errorMessage = 'registrationSubmitError';
-        if (error instanceof HttpErrorResponse && error.status === 409) {
+        if (error instanceof HttpErrorResponse && error.status === 429) {
+          this.errorMessage = 'registrationRateLimit';
+        } else if (error instanceof HttpErrorResponse && error.status === 409) {
           if (error.error?.code === 'registration_team_name_exists') {
             this.errorMessage = 'registrationTeamNameExists';
           } else if (error.error?.code === 'registration_team_full') {

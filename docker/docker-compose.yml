@@ -142,6 +142,8 @@ services:
       - DATABASE_ENCRYPTION_KEY=${database_encryption_key?Set database_encryption_key in .env (empty disables encryption)}
       - JWT_SECRET=${jwt_secret:?Set jwt_secret in .env}
       - JWT_REGISTRATION_EXPIRATION=${JWT_REGISTRATION_EXPIRATION:-2592000000}
+      - REGISTRATION_PUBLIC_ACTION_WINDOW_SECONDS=${REGISTRATION_PUBLIC_ACTION_WINDOW_SECONDS:-30}
+      - REGISTRATION_PUBLIC_LOOKUP_LIMIT=${REGISTRATION_PUBLIC_LOOKUP_LIMIT:-5}
       - SERVER_FORWARD_HEADERS_STRATEGY=${SERVER_FORWARD_HEADERS_STRATEGY:-none}
       - SECURITY_TRUSTED_PROXY_HOST=kendo-tournament-rproxy
     depends_on:

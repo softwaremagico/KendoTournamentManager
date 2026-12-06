@@ -40,6 +40,11 @@ export class RegistrationService {
       {headers: this.invitationHeaders(invitation)});
   }
 
+  lookupParticipant(invitation: string, idCard: string): Observable<{name?: string; lastname?: string; clubId?: number}> {
+    return this.http.post<{name?: string; lastname?: string; clubId?: number}>(`${this.baseUrl}/participant-lookup`, {idCard},
+      {headers: this.invitationHeaders(invitation)});
+  }
+
   private invitationHeaders(invitation: string): HttpHeaders {
     return new HttpHeaders({'X-Registration-Invitation': invitation ?? ''});
   }

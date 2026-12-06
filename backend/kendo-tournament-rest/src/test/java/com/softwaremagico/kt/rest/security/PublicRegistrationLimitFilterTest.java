@@ -35,6 +35,26 @@ import java.nio.charset.StandardCharsets;
 @Test(groups = "registrationPublic")
 public class PublicRegistrationLimitFilterTest {
     @Test
+    public void limitsLookupsAndRegistrationsSeparatelyPerIp() throws Exception {
+        final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter();
+        Assert.assertEquals(action(filter, "/registration/public/register", "127.0.0.1").getStatus(), 200);
+        Assert.assertEquals(action(filter, "/registration/public/register", "127.0.0.1").getStatus(), 429);
+        for (int i = 0; i < 5; i++) {
+            Assert.assertEquals(action(filter, "/registration/public/participant-lookup", "127.0.0.1").getStatus(), 200);
+        }
+        Assert.assertEquals(action(filter, "/registration/public/participant-lookup", "127.0.0.1").getStatus(), 429);
+        Assert.assertEquals(action(filter, "/registration/public/participant-lookup", "127.0.0.2").getStatus(), 200);
+    }
+
+    private MockHttpServletResponse action(PublicRegistrationLimitFilter filter, String path, String address) throws Exception {
+        final MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
+        request.setRemoteAddr(address);
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request, response, new MockFilterChain());
+        return response;
+    }
+
+    @Test
     public void limitsRequestsByRemoteAddress() throws Exception {
         final PublicRegistrationLimitFilter filter = new PublicRegistrationLimitFilter();
         for (int i = 0; i < 30; i++) {

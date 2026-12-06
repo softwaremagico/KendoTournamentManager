@@ -44,6 +44,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Credential-free registration endpoints. All of them are under
@@ -58,6 +62,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RegistrationPublicService {
 
     public static final String INVITATION_HEADER = "X-Registration-Invitation";
+    private static final int MAX_ID_CARD_LENGTH = 100;
 
     private final RegistrationTicketProvider registrationTicketProvider;
 
@@ -66,6 +71,32 @@ public class RegistrationPublicService {
     private final RegistrationController registrationController;
 
     private final RegistrationReviewSubmissionService submissions;
+
+    @PostMapping(value = "/public/participant-lookup", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional(readOnly = true)
+    public Map<String, Object> lookupParticipant(@RequestHeader(name = INVITATION_HEADER) String invitation,
+                                                 @RequestBody Map<String, String> request, HttpServletResponse response) {
+        noStore(response);
+        try {
+            validate(invitation);
+            final String idCard = request.get("idCard");
+            if (idCard == null || idCard.isBlank() || idCard.length() > MAX_ID_CARD_LENGTH) {
+                return Map.of();
+            }
+            return registrationController.findRegistrationParticipant(idCard.trim()).<Map<String, Object>>map(participant -> {
+                final Map<String, Object> result = new HashMap<>();
+                result.put("name", participant.getName());
+                result.put("lastname", participant.getLastname());
+                if (participant.getClub() != null) {
+                    result.put("clubId", participant.getClub().getId());
+                }
+                return result;
+            }).orElseGet(Map::of);
+        } finally {
+            TenantContext.clear();
+        }
+    }
 
     @Autowired
     public RegistrationPublicService(RegistrationTicketProvider registrationTicketProvider,

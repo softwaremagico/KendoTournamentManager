@@ -20,6 +20,26 @@
             </div>
           }
           <fieldset class="registration-fieldset">
+            <legend>{{ t('registrationParticipantData') }}</legend>
+            <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
+              (focusout)="lookupParticipant()"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('idCard')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-name" [(ngModel)]="request.name"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('name')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('lastname')" [required]="true"></biit-input-text>
+            <biit-input-text id="registration-email" [(ngModel)]="request.email"
+              [ngModelOptions]="{standalone: true}" [type]="Type.EMAIL"
+              [placeholder]="t('registrationEmail')" [description]="t('registrationContactOptional')"></biit-input-text>
+            <biit-input-text id="registration-phone" [(ngModel)]="request.phone"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="t('registrationPhone')" [description]="t('registrationContactOptional')"></biit-input-text>
+          </fieldset>
+
+          <fieldset class="registration-fieldset">
             <legend>{{ t('club') }}</legend>
             <div class="registration-radio-list">
               <biit-radio-button id="registration-existing-club" name="clubMode"
@@ -49,28 +69,6 @@
                 [ngModelOptions]="{standalone: true}"
                 [placeholder]="t('country')" [required]="true"></biit-input-text>
             }
-          </fieldset>
-
-          <fieldset class="registration-fieldset">
-            <legend>{{ t('registrationParticipantData') }}</legend>
-            <biit-input-text id="registration-name" [(ngModel)]="request.name"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('name')" [required]="true"></biit-input-text>
-            <biit-input-text id="registration-lastname" [(ngModel)]="request.lastname"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('lastname')" [required]="true"></biit-input-text>
-            <biit-input-text id="registration-id-card" [(ngModel)]="request.idCard"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('idCard')" [required]="true"></biit-input-text>
-            <biit-input-text id="registration-email" [(ngModel)]="request.email"
-              [ngModelOptions]="{standalone: true}"
-              [type]="Type.EMAIL"
-              [placeholder]="t('registrationEmail')"
-              [description]="t('registrationContactOptional')"></biit-input-text>
-            <biit-input-text id="registration-phone" [(ngModel)]="request.phone"
-              [ngModelOptions]="{standalone: true}"
-              [placeholder]="t('registrationPhone')"
-              [description]="t('registrationContactOptional')"></biit-input-text>
           </fieldset>
 
           <fieldset class="registration-fieldset">
