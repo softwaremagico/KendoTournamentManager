@@ -4,6 +4,7 @@
     @for (user of userListData.filteredParticipants; track user) {
       <user-card [dragDisabled]="user.locked" (clickEvent)="userSelected.emit($event)"
         [showAvatar]="showAvatars"
+        [showClub]="!showClubTooltip"
         [attr.title]="showClubTooltip ? (user.club?.name || null) : null"
       [user]="user"></user-card>
     }
