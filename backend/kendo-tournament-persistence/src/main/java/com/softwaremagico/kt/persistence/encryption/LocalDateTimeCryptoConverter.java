@@ -60,11 +60,11 @@ public class LocalDateTimeCryptoConverter extends AbstractCryptoConverter<LocalD
         try {
             return Instant.ofEpochMilli(Long.parseLong(dbData)).atZone(ZoneId.systemDefault()).toLocalDateTime();
         } catch (NumberFormatException ex) {
-            return parseLegacyDateTime(dbData, ex);
+            return parseLegacyDateTime(dbData);
         }
     }
 
-    private LocalDateTime parseLegacyDateTime(String dbData, NumberFormatException numberFormatException) {
+    private LocalDateTime parseLegacyDateTime(String dbData) {
         try {
             //Old versions store it as LocalDateTime
             return LocalDateTime.parse(dbData);

@@ -94,8 +94,7 @@ public class CBCCipherEngine implements ICipherEngine {
                 final byte[] encryptedBytes = Base64.getDecoder()
                         .decode(encrypted.substring(STORED_KEY_SIZE).getBytes(StandardCharsets.UTF_8));
                 final byte[] decryptedBytes = deecryptCipher.doFinal(encryptedBytes);
-                final String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
-                return decrypted;
+                return new String(decryptedBytes, StandardCharsets.UTF_8);
             }
         } catch (final BadPaddingException | IllegalBlockSizeException | InvalidAlgorithmParameterException
                 | InvalidKeyException e) {

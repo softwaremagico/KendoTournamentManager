@@ -135,8 +135,7 @@ public class GCMCipherEngine implements ICipherEngine {
 
             getCipher().init(Cipher.DECRYPT_MODE, getFixedKey(password), new GCMParameterSpec(TAG_LENGTH_BIT, iv));
             final byte[] decryptedBytes = cipher.doFinal(cipherText);
-            final String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
-            return decrypted;
+            return new String(decryptedBytes, StandardCharsets.UTF_8);
         } catch (BadPaddingException
                  | IllegalBlockSizeException
                  | InvalidAlgorithmParameterException

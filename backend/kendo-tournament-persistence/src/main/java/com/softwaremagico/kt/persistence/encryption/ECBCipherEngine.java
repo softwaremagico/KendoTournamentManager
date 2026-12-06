@@ -113,8 +113,7 @@ public class ECBCipherEngine implements ICipherEngine {
         if (this.privateKey == null) {
             throw new InvalidEncryptionException("No private key loaded!");
         }
-        final String encodedPrivateKey = Base64.getEncoder().encodeToString(this.privateKey.getEncoded());
-        return encodedPrivateKey;
+        return Base64.getEncoder().encodeToString(this.privateKey.getEncoded());
     }
 
     public String getPublicKey() {
@@ -122,7 +121,6 @@ public class ECBCipherEngine implements ICipherEngine {
             throw new InvalidEncryptionException("No public key loaded!");
         }
 
-        final String encodedPublicKey = Base64.getEncoder().encodeToString(this.publicKey.getEncoded());
-        return encodedPublicKey;
+        return Base64.getEncoder().encodeToString(this.publicKey.getEncoded());
     }
 }

@@ -105,20 +105,20 @@ public class RegistrationRequestDTO implements Serializable {
         return newClubName;
     }
 
-    public void setNewClubName(String newClubName) {
-        this.newClubName = newClubName;
-    }
-
     public String getNewClubCity() {
         return newClubCity;
     }
 
-    public void setNewClubCity(String newClubCity) {
-        this.newClubCity = newClubCity;
-    }
-
     public String getNewClubCountry() {
         return newClubCountry;
+    }
+
+    public void setNewClubName(String newClubName) {
+        this.newClubName = newClubName;
+    }
+
+    public void setNewClubCity(String newClubCity) {
+        this.newClubCity = newClubCity;
     }
 
     public void setNewClubCountry(String newClubCountry) {

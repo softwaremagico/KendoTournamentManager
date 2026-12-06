@@ -111,8 +111,8 @@ export class RegistrationComponent implements OnInit {
       {value: '', label: this.translate('registrationSelectClub')},
       ...(this.configuration?.clubs ?? []).map(club => ({
         value: String(club.id),
-        label: `${club.city ? `${club.name} (${club.city})` : club.name}${club.pending
-          ? ` — ${this.translate('registrationReviewPending')}` : ''}`
+        label: (club.city ? `${club.name} (${club.city})` : club.name)
+          + (club.pending ? ` — ${this.translate('registrationReviewPending')}` : '')
       }))
     ];
     this.updateTeamOptions();
@@ -186,33 +186,14 @@ export class RegistrationComponent implements OnInit {
     if (this.submitting) {
       return;
     }
-    this.validationErrors = [];
-    if (!this.request.name?.trim()) this.validationErrors.push(this.translate('name'));
-    if (!this.request.lastname?.trim()) this.validationErrors.push(this.translate('lastname'));
-    if (!this.request.idCard?.trim()) this.validationErrors.push(this.translate('idCard'));
-    if (!this.selectedRole) this.validationErrors.push(this.translate('registrationRoles'));
-    if (this.clubMode === 'existing' && this.selectedClubId === undefined) {
-      this.validationErrors.push(this.translate('registrationSelectClub'));
-    }
-    if (this.clubMode === 'new') {
-      if (!this.request.newClubName?.trim()) this.validationErrors.push(this.translate('registrationNewClubName'));
-      if (!this.request.newClubCity?.trim()) this.validationErrors.push(this.translate('city'));
-      if (!this.request.newClubCountry?.trim()) this.validationErrors.push(this.translate('country'));
-    }
-    if (this.request.email?.trim() && !TypeValidations.isEmail(this.request.email.trim())) {
-      this.validationErrors.push(this.translate('registrationInvalidEmail'));
-    }
-    if (this.request.phone?.trim() && !TypeValidations.isPhoneNumber(this.request.phone.trim())) {
-      this.validationErrors.push(this.translate('registrationInvalidPhone'));
-    }
-    if (this.teamMode === 'new' && this.isTeamSelectionVisible() && this.isTeamNameTaken()) {
-      this.validationErrors.push(this.translate('registrationTeamNameExists'));
-    }
+    this.validateRequest();
     if (!this.isValid()) {
       return;
     }
     this.submitting = true;
     this.errorMessage = undefined;
+    const pendingClub = this.selectedClub()?.pending ? this.selectedClub() : undefined;
+    const newClub = this.clubMode === 'new';
     const request: RegistrationRequest = {
       idCard: this.request.idCard.trim(),
       name: this.request.name.trim(),
@@ -220,13 +201,10 @@ export class RegistrationComponent implements OnInit {
       email: this.request.email?.trim() || undefined,
       phone: this.request.phone?.trim() || undefined,
       roles: [this.selectedRole as RoleType],
-      clubId: this.clubMode === 'existing' && !this.selectedClub()?.pending ? this.selectedClubId : undefined,
-      newClubName: this.clubMode === 'new' ? this.request.newClubName?.trim() : this.selectedClub()?.pending
-        ? this.selectedClub()?.name : undefined,
-      newClubCity: this.clubMode === 'new' ? this.request.newClubCity?.trim() : this.selectedClub()?.pending
-        ? this.selectedClub()?.city : undefined,
-      newClubCountry: this.clubMode === 'new' ? this.request.newClubCountry?.trim() : this.selectedClub()?.pending
-        ? this.selectedClub()?.country : undefined,
+      clubId: this.clubMode === 'existing' && !pendingClub ? this.selectedClubId : undefined,
+      newClubName: newClub ? this.request.newClubName?.trim() : pendingClub?.name,
+      newClubCity: newClub ? this.request.newClubCity?.trim() : pendingClub?.city,
+      newClubCountry: newClub ? this.request.newClubCountry?.trim() : pendingClub?.country,
       teamPreference: this.isTeamSelectionVisible() ? this.request.teamPreference?.trim() : undefined,
       newTeam: this.isTeamSelectionVisible() && this.teamMode === 'new'
     };
@@ -253,6 +231,39 @@ export class RegistrationComponent implements OnInit {
         }
       }
     });
+  }
+
+  private validateRequest(): void {
+    this.validationErrors = [];
+    if (!this.request.name?.trim()) this.validationErrors.push(this.translate('name'));
+    if (!this.request.lastname?.trim()) this.validationErrors.push(this.translate('lastname'));
+    if (!this.request.idCard?.trim()) this.validationErrors.push(this.translate('idCard'));
+    if (!this.selectedRole) this.validationErrors.push(this.translate('registrationRoles'));
+    this.validateClub();
+    this.validateContact();
+    if (this.teamMode === 'new' && this.isTeamSelectionVisible() && this.isTeamNameTaken()) {
+      this.validationErrors.push(this.translate('registrationTeamNameExists'));
+    }
+  }
+
+  private validateClub(): void {
+    if (this.clubMode === 'existing' && this.selectedClubId === undefined) {
+      this.validationErrors.push(this.translate('registrationSelectClub'));
+    }
+    if (this.clubMode === 'new') {
+      if (!this.request.newClubName?.trim()) this.validationErrors.push(this.translate('registrationNewClubName'));
+      if (!this.request.newClubCity?.trim()) this.validationErrors.push(this.translate('city'));
+      if (!this.request.newClubCountry?.trim()) this.validationErrors.push(this.translate('country'));
+    }
+  }
+
+  private validateContact(): void {
+    if (this.request.email?.trim() && !TypeValidations.isEmail(this.request.email.trim())) {
+      this.validationErrors.push(this.translate('registrationInvalidEmail'));
+    }
+    if (this.request.phone?.trim() && !TypeValidations.isPhoneNumber(this.request.phone.trim())) {
+      this.validationErrors.push(this.translate('registrationInvalidPhone'));
+    }
   }
 
   private selectedClub() {
