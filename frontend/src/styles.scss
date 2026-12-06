@@ -200,6 +200,13 @@ button .warning {
 }
 
 /* datatable */
+/* Keep column selectors above the table headers, rows and footer. */
+biit-table .canvas > .header,
+biit-datatable .table-canvas > .top {
+  position: relative;
+  z-index: 2;
+}
+
 .datatable-body-row.locked-row {
   color: var(--disabled-primary-color);
 }
