@@ -3,5 +3,13 @@
 }
 
 .csv-button {
-  padding: 0 0 0 8px;
+  width: 2.125em;
+  min-width: 2.125em;
+  height: 2.125em;
+  padding: 0;
+  justify-content: center;
+
+  .mat-icon {
+    margin: 0;
+  }
 }

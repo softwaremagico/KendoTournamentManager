@@ -66,6 +66,18 @@ team-list {
   }
 }
 
+.csv-button {
+  width: 2.125em;
+  min-width: 2.125em;
+  height: 2.125em;
+  padding: 0;
+  justify-content: center;
+
+  .mat-icon {
+    margin: 0;
+  }
+}
+
 button > .mat-icon {
   height: 24px !important;
   width: 24px !important;
