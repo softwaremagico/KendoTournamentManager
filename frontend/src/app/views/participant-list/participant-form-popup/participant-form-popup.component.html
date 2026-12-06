@@ -16,7 +16,7 @@
       ></button>
     }
     @if ((RbacActivity.CREATE_PARTICIPANT_CSV | hasPermission)) {
-      <button mat-button
+      <button mat-button class="csv-button"
         (click)="fileInput.click()"
         [title]="t('uploadCsvFile')" [attr.aria-label]="t('uploadCsvFile')">
         <mat-icon class="kendo-icon" svgIcon="csv-file-small"></mat-icon>

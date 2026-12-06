@@ -127,7 +127,15 @@ h2 {
 }
 
 .csv-button {
-  padding: 0 0 0 8px;
+  width: 2.125em;
+  min-width: 2.125em;
+  height: 2.125em;
+  padding: 0;
+  justify-content: center;
+
+  .mat-icon {
+    margin: 0;
+  }
 
   &:hover {
     background-color: var(--main-background);
@@ -151,4 +159,3 @@ h2 {
 .teams-location {
   padding-right: 20px;
 }
-
