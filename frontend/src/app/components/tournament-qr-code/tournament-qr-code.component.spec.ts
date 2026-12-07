@@ -158,6 +158,37 @@ describe('TournamentQrCodeComponent', () => {
     expect(component.allowTeamSelection).toBeFalse();
   });
 
+  it('updates an existing selection and restores it if saving fails', () => {
+    component.tournament = createTournament(12, 'Registration Cup');
+    component.mode = 'registration';
+    const stored = new TournamentExtendedProperty(component.tournament,
+      TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, 'false');
+    propertiesSpy.getByTournament.and.returnValue(of([stored]));
+    propertiesSpy.update.and.returnValue(of(undefined as unknown as TournamentExtendedProperty));
+    qrServiceSpy.getRegistrationQr.and.returnValue(of({} as QrCode));
+    rbacServiceSpy.isAllowed.and.returnValue(true);
+    component.ngOnInit();
+
+    expect(component.allowTeamSelection).toBeFalse();
+    component.onTeamSelectionChange(true);
+
+    expect(propertiesSpy.update).toHaveBeenCalled();
+    expect(component.allowTeamSelection).toBeFalse();
+    expect(stored.propertyValue).toBe('false');
+    expect(component.teamSelectionBusy).toBeFalse();
+  });
+
+  it('does not save while loading or without edit permission', () => {
+    component.tournament = createTournament(12, 'Registration Cup');
+    component.mode = 'registration';
+    component.onTeamSelectionChange(false);
+    component.teamSelectionBusy = false;
+    rbacServiceSpy.isAllowed.and.returnValue(false);
+    component.onTeamSelectionChange(false);
+    expect(propertiesSpy.add).not.toHaveBeenCalled();
+    expect(propertiesSpy.update).not.toHaveBeenCalled();
+  });
+
   it('should copy the registration link to the clipboard', () => {
     const writeText = jasmine.createSpy('writeText').and.returnValue(Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}});

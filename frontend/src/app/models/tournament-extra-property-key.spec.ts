@@ -13,6 +13,7 @@ describe('TournamentExtraPropertyKey', () => {
     expect(TournamentExtraPropertyKey.swissDefaultRounds()).toBeNull();
     expect(TournamentExtraPropertyKey.swissDefaultTieBreakRule()).toBe(SwissTieBreakRule.BUCHHOLZ);
     expect(TournamentExtraPropertyKey.swissDefaultAvoidRepeatedPairings()).toBeTrue();
+    expect(TournamentExtraPropertyKey.allowParticipantTeamSelection()).toBeTrue();
   });
 
   it('resolves enum keys and values', () => {

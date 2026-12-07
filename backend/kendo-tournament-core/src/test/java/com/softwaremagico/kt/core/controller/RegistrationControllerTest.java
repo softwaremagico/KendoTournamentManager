@@ -302,6 +302,24 @@ public class RegistrationControllerTest {
     }
 
     @Test
+    public void competitorWithoutPreferenceKeepsExistingTeam() {
+        final Tournament tournament = tournament(3);
+        final Participant existing = participant(9, "1234");
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(participantProvider.findByIdCardForWrite("1234")).thenReturn(Optional.of(existing));
+        when(roleProvider.createOrUpdateRoles(eq(tournament), eq(existing), any(), isNull(), eq(true)))
+                .thenReturn(List.of(new Role(tournament, existing, RoleType.COMPETITOR)));
+        when(registrationTeamService.getTeamName(tournament, existing)).thenReturn("Team A");
+        final RegistrationRequestDTO request = request();
+        request.setClubId(4);
+        request.setRoles(List.of(RoleType.COMPETITOR));
+        request.setTeamPreference(null);
+
+        assertThat(controller.register(1, request, "public-registration").getTeamName()).isEqualTo("Team A");
+        verify(registrationTeamService, never()).removeParticipant(tournament, existing);
+    }
+
+    @Test
     public void approvedRegistrationDoesNotLeaveRolePending() {
         final Tournament tournament = tournament(1);
         final Participant existing = participant(9, "1234");

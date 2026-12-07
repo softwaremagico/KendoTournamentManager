@@ -176,7 +176,7 @@ export class TournamentQrCodeComponent implements OnInit {
     const previousValue = this.allowTeamSelection;
     this.teamSelectionBusy = true;
     this.allowTeamSelection = value;
-    const property = this.teamSelectionProperty ? TournamentExtendedProperty.clone(this.teamSelectionProperty)
+    const property = this.teamSelectionProperty ? {...this.teamSelectionProperty}
       : new TournamentExtendedProperty(this.tournament, TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, String(value));
     property.propertyValue = String(value);
     const request = this.teamSelectionProperty

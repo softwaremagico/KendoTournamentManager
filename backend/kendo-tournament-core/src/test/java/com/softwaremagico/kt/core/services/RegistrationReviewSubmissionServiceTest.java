@@ -78,8 +78,8 @@ public class RegistrationReviewSubmissionServiceTest {
 
     @Test
     public void ignoresTeamPreferenceWhenTeamSelectionIsDisabled() {
-        Mockito.when(tournamentExtraPropertyProvider.getByTournamentAndProperty(Mockito.eq(tournament),
-                Mockito.eq(com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION)))
+        Mockito.when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION))
                 .thenReturn(new com.softwaremagico.kt.persistence.entities.TournamentExtraProperty(tournament,
                         com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, "false"));
 
@@ -89,6 +89,14 @@ public class RegistrationReviewSubmissionServiceTest {
 
         final RegistrationReview review = service.submit(7, request, 1);
 
+        Assert.assertNull(review.getTeamPreference());
+        Assert.assertNull(review.getReservedTeam());
+    }
+
+    @Test
+    public void ignoresTeamPreferenceForIndividualTournament() {
+        tournament.setTeamSize(1);
+        final RegistrationReview review = service.submit(7, request(), 1);
         Assert.assertNull(review.getTeamPreference());
         Assert.assertNull(review.getReservedTeam());
     }

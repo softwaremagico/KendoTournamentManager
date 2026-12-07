@@ -132,9 +132,6 @@ public class RegistrationReviewSubmissionService {
     }
 
     private boolean isTeamSelectionEnabled(Tournament tournament) {
-        if (tournament == null) {
-            return false;
-        }
         final Integer teamSize = tournament.getTeamSize();
         if (teamSize == null || teamSize <= 1) {
             return false;
