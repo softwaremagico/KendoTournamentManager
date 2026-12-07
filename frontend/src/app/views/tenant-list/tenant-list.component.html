@@ -1,5 +1,6 @@
 <ng-container *transloco="let t">
-<section class="tenant-list" *ngIf="isSuperAdmin(); else denied">
+@if (isSuperAdmin()) {
+<section class="tenant-list">
   <div class="table-view">
     <biit-datatable #table id="tenants-table" [columns]="columns" [data]="tenants" [pageSize]="10" [pageSizeList]="[10, 25, 50]" selectable>
       <ng-template #actions>
@@ -57,5 +58,7 @@
     @if (value) { <biit-icon [name]="'thick'" class="assigned-icon"></biit-icon> }
   </ng-template>
 </section>
-<ng-template #denied><p class="error">{{ 'tenantAdministrationDenied' | transloco }}</p></ng-template>
+} @else {
+<p class="error">{{ 'tenantAdministrationDenied' | transloco }}</p>
+}
 </ng-container>

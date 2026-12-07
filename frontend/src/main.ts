@@ -1,5 +1,5 @@
 import { enableProdMode, ErrorHandler, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
-import { platformBrowser, BrowserModule, bootstrapApplication } from '@angular/platform-browser';
+import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 
 
 import {Environment} from './environments/environment';

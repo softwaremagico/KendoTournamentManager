@@ -7,7 +7,6 @@ import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/tr
 import { Type, BiitInputTextModule, BiitToggleModule } from '@biit-solutions/wizardry-theme/inputs';
 import {AuthenticatedUser} from '../../models/authenticated-user';
 import {MessageService} from '../../services/message.service';
-import { NgIf } from '@angular/common';
 import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
 import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
@@ -21,7 +20,7 @@ type TenantUser = AuthenticatedUser & { assigned: boolean };
     selector: 'app-tenant-list',
     templateUrl: './tenant-list.component.html',
     styleUrls: ['./tenant-list.component.scss'],
-    imports: [TranslocoDirective, NgIf, BiitDatatableModule, BiitIconButtonModule, BiitPopupModule, BiitInputTextModule, FormsModule, BiitButtonModule, BiitToggleModule, BiitIconModule, TranslocoPipe]
+    imports: [TranslocoDirective, BiitDatatableModule, BiitIconButtonModule, BiitPopupModule, BiitInputTextModule, FormsModule, BiitButtonModule, BiitToggleModule, BiitIconModule, TranslocoPipe]
 })
 export class TenantListComponent implements OnInit, AfterViewInit {
   protected readonly Type = Type;
