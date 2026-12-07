@@ -5,12 +5,16 @@ import {QrService} from '../../services/qr.service';
 import {RbacService} from '../../services/rbac/rbac.service';
 import {UserSessionService} from '../../services/user-session.service';
 import {TournamentQrCodeComponent} from './tournament-qr-code.component';
+import {TournamentExtendedPropertiesService} from '../../services/tournament-extended-properties.service';
+import {TournamentExtraPropertyKey} from '../../models/tournament-extra-property-key';
+import {TournamentExtendedProperty} from '../../models/tournament-extended-property.model';
 
 describe('TournamentQrCodeComponent', () => {
   let component: TournamentQrCodeComponent;
   let qrServiceSpy: jasmine.SpyObj<QrService>;
   let userSessionServiceSpy: jasmine.SpyObj<UserSessionService>;
   let rbacServiceSpy: jasmine.SpyObj<RbacService>;
+  let propertiesSpy: jasmine.SpyObj<TournamentExtendedPropertiesService>;
 
   const createTournament = (id: number, name: string): Tournament => ({
     id,
@@ -27,11 +31,14 @@ describe('TournamentQrCodeComponent', () => {
     ]);
     userSessionServiceSpy = jasmine.createSpyObj('UserSessionService', ['getNightMode']);
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
+    propertiesSpy = jasmine.createSpyObj('TournamentExtendedPropertiesService', ['getByTournament', 'add', 'update']);
+    propertiesSpy.getByTournament.and.returnValue(of([]));
 
     component = new TournamentQrCodeComponent(
       qrServiceSpy,
       userSessionServiceSpy,
-      rbacServiceSpy
+      rbacServiceSpy,
+      propertiesSpy
     );
   });
 
@@ -134,6 +141,23 @@ describe('TournamentQrCodeComponent', () => {
     expect(component.link).toBe(response.content);
   });
 
+  it('saves the team selection option for this tournament', () => {
+    component.tournament = createTournament(12, 'Registration Cup');
+    component.mode = 'registration';
+    qrServiceSpy.getRegistrationQr.and.returnValue(of({} as QrCode));
+    rbacServiceSpy.isAllowed.and.returnValue(true);
+    propertiesSpy.add.and.callFake(property => of(property));
+    component.ngOnInit();
+
+    component.onTeamSelectionChange(false);
+
+    expect(propertiesSpy.add).toHaveBeenCalled();
+    const saved: TournamentExtendedProperty = propertiesSpy.add.calls.mostRecent().args[0];
+    expect(saved.propertyKey).toBe(TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION);
+    expect(saved.propertyValue).toBe('false');
+    expect(component.allowTeamSelection).toBeFalse();
+  });
+
   it('should copy the registration link to the clipboard', () => {
     const writeText = jasmine.createSpy('writeText').and.returnValue(Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}});
@@ -211,4 +235,3 @@ describe('TournamentQrCodeComponent', () => {
     expect((anchorMock.click as jasmine.Spy)).toHaveBeenCalledTimes(2);
   });
 });
-

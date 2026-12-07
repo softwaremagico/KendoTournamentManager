@@ -27,6 +27,7 @@ import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.ParticipantProvider;
 import com.softwaremagico.kt.core.providers.RoleProvider;
+import com.softwaremagico.kt.core.providers.TournamentExtraPropertyProvider;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
 import com.softwaremagico.kt.core.services.RegistrationTeamService;
 import com.softwaremagico.kt.core.services.RegistrationReviewQueryService;
@@ -36,7 +37,9 @@ import com.softwaremagico.kt.persistence.entities.Role;
 import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
+import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
 import com.softwaremagico.kt.persistence.values.RoleType;
+import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import com.softwaremagico.kt.persistence.values.TournamentType;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -72,6 +75,8 @@ public class RegistrationControllerTest {
     private RegistrationTeamService registrationTeamService;
     @Mock
     private RegistrationReviewQueryService reviewQueries;
+    @Mock
+    private TournamentExtraPropertyProvider tournamentExtraPropertyProvider;
 
     private RegistrationController controller;
 
@@ -79,7 +84,19 @@ public class RegistrationControllerTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         controller = new RegistrationController(tournamentProvider, clubProvider, participantProvider,
-                roleProvider, registrationTeamService, reviewQueries);
+                roleProvider, registrationTeamService, reviewQueries, tournamentExtraPropertyProvider);
+    }
+
+    @Test
+    public void shouldDisableTeamSelectionInPublicConfiguration() {
+        final Tournament tournament = tournament(3);
+        when(tournamentProvider.get(1)).thenReturn(Optional.of(tournament));
+        when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION))
+                .thenReturn(new TournamentExtraProperty(tournament,
+                        TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, "false"));
+
+        assertThat(controller.getConfiguration(1).isTeamSelectionEnabled()).isFalse();
     }
 
     @Test

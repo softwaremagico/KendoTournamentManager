@@ -902,5 +902,6 @@
   "registrationCreateTeam": "Nieuw team",
   "registrationEmail": "E-mail",
   "registrationPhone": "Telefoon",
-  "registrationContactOptional": "Alleen zichtbaar voor organisatoren tijdens beoordeling."
+  "registrationContactOptional": "Alleen zichtbaar voor organisatoren tijdens beoordeling.",
+  "registrationAllowTeamSelection": "Deelnemers toestaan een team te kiezen"
 }

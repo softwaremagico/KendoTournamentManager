@@ -3,6 +3,12 @@
     <div class="content">
       @if (mode === 'registration') {
         <p class="registration-hint">{{ t('registrationQrHint') }}</p>
+        @if (RbacActivity.EDIT_TOURNAMENT | hasPermission) {
+          <biit-toggle id="registration-allow-team-selection" [ngModel]="allowTeamSelection" [disabled]="teamSelectionBusy"
+            (ngModelChange)="onTeamSelectionChange($event)">
+            {{ t('registrationAllowTeamSelection') }}
+          </biit-toggle>
+        }
       }
       @if (!qrCode) {
         <div class="qr-container">

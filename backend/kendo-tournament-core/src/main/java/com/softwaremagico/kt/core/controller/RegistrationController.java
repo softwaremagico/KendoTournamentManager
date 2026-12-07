@@ -31,6 +31,7 @@ import com.softwaremagico.kt.core.exceptions.ValidateBadRequestException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.ParticipantProvider;
 import com.softwaremagico.kt.core.providers.RoleProvider;
+import com.softwaremagico.kt.core.providers.TournamentExtraPropertyProvider;
 import com.softwaremagico.kt.core.providers.TournamentProvider;
 import com.softwaremagico.kt.core.services.RegistrationTeamService;
 import com.softwaremagico.kt.core.services.RegistrationCapacity;
@@ -41,7 +42,9 @@ import com.softwaremagico.kt.persistence.entities.Role;
 import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
+import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
 import com.softwaremagico.kt.persistence.values.RoleType;
+import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,16 +79,20 @@ public class RegistrationController {
 
     private final RegistrationReviewQueryService reviewQueries;
 
+    private final TournamentExtraPropertyProvider tournamentExtraPropertyProvider;
+
     @Autowired
     public RegistrationController(TournamentProvider tournamentProvider, ClubProvider clubProvider,
                                   ParticipantProvider participantProvider, RoleProvider roleProvider,
-                                  RegistrationTeamService registrationTeamService, RegistrationReviewQueryService reviewQueries) {
+                                  RegistrationTeamService registrationTeamService, RegistrationReviewQueryService reviewQueries,
+                                  TournamentExtraPropertyProvider tournamentExtraPropertyProvider) {
         this.tournamentProvider = tournamentProvider;
         this.clubProvider = clubProvider;
         this.participantProvider = participantProvider;
         this.roleProvider = roleProvider;
         this.registrationTeamService = registrationTeamService;
         this.reviewQueries = reviewQueries;
+        this.tournamentExtraPropertyProvider = tournamentExtraPropertyProvider;
     }
 
     @Transactional(readOnly = true)
@@ -179,7 +186,10 @@ public class RegistrationController {
         if (keepCompetitorAfterStart) {
             effectiveRoles.add(RoleType.COMPETITOR);
         }
-        final boolean teamSelectionEnabled = competitorRequested && isTeamSelectionEnabled(tournament);
+        // Previously submitted preferences remain valid when an organizer later changes the public form.
+        final boolean teamSelectionEnabled = competitorRequested && (pendingReview
+                ? isTeamSelectionEnabled(tournament)
+                : tournament.getTeamSize() != null && tournament.getTeamSize() > 1);
         final String teamPreference = teamSelectionEnabled ? trimToNull(request.getTeamPreference()) : null;
         final List<Role> roles = roleProvider.createOrUpdateRoles(tournament, participant, effectiveRoles, teamPreference, pendingReview);
         final String teamName;
@@ -187,9 +197,11 @@ public class RegistrationController {
             teamName = registrationTeamService.assignParticipant(tournament, participant, teamPreference, createdBy);
         } else if (teamSelectionEnabled) {
             teamName = registrationTeamService.getTeamName(tournament, participant);
-        } else {
+        } else if (!competitorRequested) {
             registrationTeamService.removeParticipant(tournament, participant);
             teamName = keepCompetitorAfterStart ? registrationTeamService.getTeamName(tournament, participant) : null;
+        } else {
+            teamName = registrationTeamService.getTeamName(tournament, participant);
         }
         return toResponse(participant, roles, teamName, isExisting);
     }
@@ -208,7 +220,12 @@ public class RegistrationController {
             return false;
         }
         final Integer teamSize = tournament.getTeamSize();
-        return teamSize != null && teamSize > 1;
+        if (teamSize == null || teamSize <= 1) {
+            return false;
+        }
+        final TournamentExtraProperty property = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION);
+        return property == null || !"false".equalsIgnoreCase(property.getPropertyValue());
     }
 
     private void validate(RegistrationRequestDTO request) {

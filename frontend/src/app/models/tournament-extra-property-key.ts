@@ -12,7 +12,8 @@ export enum TournamentExtraPropertyKey {
   SENBATSU_CHALLENGE_DISTANCE = 'SENBATSU_CHALLENGE_DISTANCE',
   SWISS_ROUNDS = 'SWISS_ROUNDS',
   SWISS_TIE_BREAK_RULE = 'SWISS_TIE_BREAK_RULE',
-  SWISS_AVOID_REPEATED_PAIRINGS = 'SWISS_AVOID_REPEATED_PAIRINGS'
+  SWISS_AVOID_REPEATED_PAIRINGS = 'SWISS_AVOID_REPEATED_PAIRINGS',
+  ALLOW_PARTICIPANT_TEAM_SELECTION = 'ALLOW_PARTICIPANT_TEAM_SELECTION'
 }
 
 export namespace TournamentExtraPropertyKey {
@@ -51,6 +52,10 @@ export namespace TournamentExtraPropertyKey {
   }
 
   export function swissDefaultAvoidRepeatedPairings(): boolean {
+    return true;
+  }
+
+  export function allowParticipantTeamSelection(): boolean {
     return true;
   }
 

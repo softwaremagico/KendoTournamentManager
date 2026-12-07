@@ -902,5 +902,6 @@
   "registrationCreateTeam": "Neues Team",
   "registrationEmail": "E-Mail",
   "registrationPhone": "Telefon",
-  "registrationContactOptional": "Während der Prüfung nur für Organisatoren sichtbar."
+  "registrationContactOptional": "Während der Prüfung nur für Organisatoren sichtbar.",
+  "registrationAllowTeamSelection": "Teilnehmenden die Teamwahl erlauben"
 }

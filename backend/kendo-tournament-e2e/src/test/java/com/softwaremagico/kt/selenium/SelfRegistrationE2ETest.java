@@ -89,6 +89,28 @@ public class SelfRegistrationE2ETest {
     }
 
     @Test
+    public void registrationCanDisableTeamSelectionPerTournament() {
+        final String tournamentName = "No team choice " + identifier;
+        final String name = "NoTeamChoice" + identifier;
+        final TournamentPage tournaments = new TournamentPage(adminClient);
+        tournaments.open(AdvancedBrowserTest.URL);
+        tournaments.createLeague(tournamentName, LEAGUE_TEAM_SIZE);
+        final int id = tournamentId(tournamentName);
+        tournaments.open(AdvancedBrowserTest.URL);
+        final String link = tournaments.disableRegistrationTeamSelection(tournamentName);
+        final RegistrationPage registration = openGuest(link);
+        registration.assertInvitationAccepted();
+        Assert.assertTrue(guest.findElements(By.id("registration-new-team")).isEmpty());
+        Assert.assertTrue(guest.findElements(By.id("registration-existing-team")).isEmpty());
+        registration.registerWithExistingClub(name, "Player", "NOTEAM" + identifier, club, "Competitor", null);
+        final Map<String, Object> review = list(adminGet("/registration-reviews?status=PENDING")).stream()
+                .filter(item -> name.equals(item.get("participantName"))).findFirst().orElseThrow();
+        Assert.assertNull(review.get("teamPreference"));
+        decideReview(id, name, "approve");
+        Assert.assertEquals(roleTypes(id, name), List.of(COMPETITOR));
+    }
+
+    @Test
     public void concurrentApprovalsAcrossTournamentsReuseOneIdentity() {
         final String firstTournament = "Identity race A " + identifier;
         final String secondTournament = "Identity race B " + identifier;

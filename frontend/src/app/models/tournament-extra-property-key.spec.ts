@@ -16,7 +16,7 @@ describe('TournamentExtraPropertyKey', () => {
   });
 
   it('resolves enum keys and values', () => {
-    expect(TournamentExtraPropertyKey.getKeys()).toHaveSize(11);
+    expect(TournamentExtraPropertyKey.getKeys()).toHaveSize(12);
     expect(TournamentExtraPropertyKey.toArray()).toContain(TournamentExtraPropertyKey.SWISS_ROUNDS);
     expect(TournamentExtraPropertyKey.getByKey('SWISS_ROUNDS')).toBe('SWISS_ROUNDS');
     expect(TournamentExtraPropertyKey.getByKey('UNKNOWN')).toBeUndefined();
