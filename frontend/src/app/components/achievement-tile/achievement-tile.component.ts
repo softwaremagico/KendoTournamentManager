@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, HostListener, Input, OnChanges, OnIn
 import {Achievement} from "../../models/achievement.model";
 import {AchievementGrade} from "../../models/achievement-grade.model";
 import {TranslocoService} from '@jsverse/transloco';
-import {formatDate} from "@angular/common";
+import { formatDate, NgClass, NgStyle } from "@angular/common";
 import {AchievementType} from "../../models/achievement-type.model";
 import {NameUtilsService} from "../../services/name-utils.service";
 import {AchievementsService} from "../../services/achievements.service";
@@ -10,13 +10,16 @@ import {TooltipPositionedComponent} from "../tooltip/tooltip-positioned-componen
 import {takeUntil} from "rxjs";
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'achievement-tile',
-  templateUrl: './achievement-tile.component.html',
-  styleUrls: ['./achievement-tile.component.scss'],
-  // tooltip style not applied without this:
-  encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'achievement-tile',
+    templateUrl: './achievement-tile.component.html',
+    styleUrls: ['./achievement-tile.component.scss'],
+    // tooltip style not applied without this:
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        NgClass,
+        NgStyle,
+    ],
 })
 export class AchievementTileComponent extends TooltipPositionedComponent implements OnInit, OnChanges {
 

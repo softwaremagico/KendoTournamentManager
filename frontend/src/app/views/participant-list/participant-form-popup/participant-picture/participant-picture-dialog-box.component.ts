@@ -1,22 +1,25 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {RbacBasedComponent} from "../../../../components/RbacBasedComponent";
 import {RbacService} from "../../../../services/rbac/rbac.service";
-import {WebcamImage, WebcamInitError} from "ngx-webcam";
+import { WebcamImage, WebcamInitError, WebcamModule } from "ngx-webcam";
 import {Observable, Subject} from 'rxjs';
 import {MessageService} from "../../../../services/message.service";
 import {FileService} from "../../../../services/file.service";
 import {Participant} from "../../../../models/participant";
 import {ParticipantImage} from "../../../../models/participant-image.model";
 import {PictureUpdatedService} from "../../../../services/notifications/picture-updated.service";
-import {TranslocoService} from "@jsverse/transloco";
+import { TranslocoService, TranslocoPipe } from "@jsverse/transloco";
 import {ImageFormat} from "../../../../models/image-format";
+import { FloatingDeleteButtonComponent } from '../../../../components/floating-delete-button/floating-delete-button.component';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'participant-picture',
-  templateUrl: './participant-picture-dialog-box.component.html',
-  styleUrls: ['./participant-picture-dialog-box.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'participant-picture',
+    templateUrl: './participant-picture-dialog-box.component.html',
+    styleUrls: ['./participant-picture-dialog-box.component.scss'],
+    imports: [WebcamModule, FloatingDeleteButtonComponent, BiitIconButtonModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class ParticipantPictureDialogBoxComponent extends RbacBasedComponent implements OnInit {
   pictures: Array<string> = [];

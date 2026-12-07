@@ -9,21 +9,22 @@ import {AuthenticatedUser} from "../../models/authenticated-user";
 import {InfoService} from "../../services/info.service";
 import {TranslocoService} from '@jsverse/transloco';
 import {EnvironmentService} from "../../environment.service";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {BiitLogin} from "@biit-solutions/wizardry-theme/models";
 import {UserSessionService} from "../../services/user-session.service";
 import {Constants} from "../../constants";
 import {ActivityService} from "../../services/rbac/activity.service";
 import packageJson from '../../../../package.json';
+import { BiitLoginModule } from '@biit-solutions/wizardry-theme/login';
 
 const appVersion: string = packageJson.version;
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    imports: [BiitProgressBarModule, BiitLoginModule]
 })
 export class LoginComponent implements OnInit {
   username: string;

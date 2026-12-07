@@ -1,13 +1,15 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
 import {RbacBasedComponent} from "../../RbacBasedComponent";
 import {RbacService} from "../../../services/rbac/rbac.service";
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'picture-dialog-box',
-  templateUrl: './picture-dialog-box.component.html',
-  styleUrls: ['./picture-dialog-box.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'picture-dialog-box',
+    templateUrl: './picture-dialog-box.component.html',
+    styleUrls: ['./picture-dialog-box.component.scss'],
+    imports: [BiitButtonModule, TranslocoPipe]
 })
 export class PictureDialogBoxComponent extends RbacBasedComponent {
 

@@ -20,15 +20,15 @@ describe('UserNameComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
+    imports: [
         CommonModule,
         DragDropModule,
         MatIconModule,
-        RouterTestingModule
-      ],
-      declarations: [UserNameComponent, UserNameHostComponent],
-      providers: [NameUtilsService, MembersOrderChangedService]
-    }).compileComponents();
+        RouterTestingModule,
+        UserNameComponent, UserNameHostComponent
+    ],
+    providers: [NameUtilsService, MembersOrderChangedService]
+}).compileComponents();
   });
 
   beforeEach(() => {
@@ -89,7 +89,6 @@ describe('UserNameComponent', () => {
   });
 
   @Component({
-    standalone: false,
     selector: 'user-name-host-component',
     template: `
       <user-name
@@ -100,8 +99,9 @@ describe('UserNameComponent', () => {
         [left]="true"
         [swapTeams]="false"
         [over]="false"
-      ></user-name>`
-  })
+      ></user-name>`,
+    imports: [UserNameComponent]
+})
   class UserNameHostComponent {
     participant: Participant | undefined;
     fight: Fight = {duels: []} as unknown as Fight;

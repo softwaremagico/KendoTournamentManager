@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit} from '@angular/core';
-import {BiitSnackbarService, Notification} from "@biit-solutions/wizardry-theme/info";
+import { BiitSnackbarService, Notification, BiitSnackbarModule } from "@biit-solutions/wizardry-theme/info";
 import {Subscription} from "rxjs";
 
 /**
@@ -12,11 +12,11 @@ import {Subscription} from "rxjs";
  * and refreshes itself explicitly on every notification update.
  */
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-snackbar',
-  templateUrl: './snackbar.component.html',
-  styleUrls: ['./snackbar.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-snackbar',
+    templateUrl: './snackbar.component.html',
+    styleUrls: ['./snackbar.component.scss'],
+    imports: [BiitSnackbarModule]
 })
 export class SnackbarComponent implements OnInit, OnDestroy {
   protected notifications: Notification[] = [];

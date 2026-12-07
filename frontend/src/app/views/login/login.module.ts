@@ -11,22 +11,20 @@ import {MatInputModule} from '@angular/material/input';
 
 
 @NgModule({
-  declarations: [
-    LoginComponent
-  ],
-  exports: [
-    LoginComponent
-  ],
-  imports: [
-    LoginRoutingModule,
-    CommonModule,
-    BiitLoginModule,
-    TranslocoRootModule,
-        BiitProgressBarModule
-        ,FormsModule
-        ,MatFormFieldModule
-        ,MatInputModule
-  ]
+    exports: [
+        LoginComponent
+    ],
+    imports: [
+        LoginRoutingModule,
+        CommonModule,
+        BiitLoginModule,
+        TranslocoRootModule,
+        BiitProgressBarModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        LoginComponent
+    ]
 })
 export class LoginModule {
 }

@@ -10,13 +10,12 @@ import {
   BiitInputTextModule,
   BiitRadioButtonModule
 } from '@biit-solutions/wizardry-theme/inputs';
-import {DropdownInterfacePipeModule} from '../../pipes/dropdown-interface-pipe/dropdown-interface-pipe.module';
+
 import {RegistrationComponent} from './registration.component';
 import {RegistrationRoutingModule} from './registration-routing.module';
 
 @NgModule({
-  declarations: [RegistrationComponent],
-  imports: [
+    imports: [
     CommonModule,
     FormsModule,
     TranslocoModule,
@@ -26,9 +25,9 @@ import {RegistrationRoutingModule} from './registration-routing.module';
     BiitDropdownModule,
     BiitInputTextModule,
     BiitRadioButtonModule,
-    DropdownInterfacePipeModule,
-    RegistrationRoutingModule
-  ]
+    RegistrationRoutingModule,
+    RegistrationComponent
+]
 })
 export class RegistrationModule {
 }

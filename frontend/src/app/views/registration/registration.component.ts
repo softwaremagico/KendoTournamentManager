@@ -1,8 +1,8 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {HttpErrorResponse} from '@angular/common/http';
-import {TranslocoService} from '@jsverse/transloco';
-import {Type} from '@biit-solutions/wizardry-theme/inputs';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { Type, BiitInputTextModule, BiitRadioButtonModule, BiitDropdownModule } from '@biit-solutions/wizardry-theme/inputs';
 import {RoleType} from '../../models/role-type';
 import {RegistrationService} from '../../services/registration.service';
 import {TypeValidations} from '../../utils/type-validations';
@@ -11,13 +11,17 @@ import {
   RegistrationRequest,
   RegistrationResponse
 } from '../../services/models/registration.model';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { DropdownInterfacePipe } from '../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-registration',
-  templateUrl: './registration.component.html',
-  styleUrls: ['./registration.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-registration',
+    templateUrl: './registration.component.html',
+    styleUrls: ['./registration.component.scss'],
+    imports: [TranslocoDirective, BiitPopupModule, FormsModule, BiitInputTextModule, BiitRadioButtonModule, BiitDropdownModule, BiitButtonModule, DropdownInterfacePipe]
 })
 export class RegistrationComponent implements OnInit {
   readonly Type: typeof Type = Type;

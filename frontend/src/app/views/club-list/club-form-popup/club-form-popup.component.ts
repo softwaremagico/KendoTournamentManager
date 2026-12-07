@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {AuthenticatedUser} from "../../../models/authenticated-user";
 import {UserSessionService} from "../../../services/user-session.service";
 import {Club} from "../../../models/club";
@@ -7,20 +7,26 @@ import {ClubFormValidationFields} from "../../../forms/club-form/club-form-valid
 import {CsvService} from "../../../services/csv-service";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {RbacActivity} from "../../../services/rbac/rbac.activity";
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { ClubFormComponent } from '../../../forms/club-form/club-form.component';
+import { BiitActionButtonModule, BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'club-form-popup',
-  templateUrl: './club-form-popup.component.html',
-  styleUrls: ['./club-form-popup.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '/', alias: 't'}
-    }
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'club-form-popup',
+    templateUrl: './club-form-popup.component.html',
+    styleUrls: ['./club-form-popup.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '/', alias: 't' }
+        }
+    ],
+    imports: [TranslocoDirective, BiitPopupModule, ClubFormComponent, BiitActionButtonModule, BiitIconButtonModule, MatButton, MatIcon, HasPermissionPipe]
 })
 export class ClubFormPopupComponent implements OnInit {
   @Input() club: Club;

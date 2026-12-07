@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, AfterViewInit, ChangeDetectorRef, Component} from '@angular/core';
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {AuthenticatedUser} from "../../models/authenticated-user";
 import {UserService} from "../../services/user.service";
 import {UserRoles} from "../../services/rbac/user-roles";
@@ -13,20 +13,26 @@ import {combineLatest} from "rxjs";
 import {UserSessionService} from "../../services/user-session.service";
 import {DatePipe} from "@angular/common";
 import {datePipeTransform, translatedLabels} from "../../utils/datatable-translations";
+import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { AuthenticatedUserFormPopupComponent } from './authenticated-user-form-popup/authenticated-user-form-popup.component';
+import { AuthenticatedUserRolePopupComponent } from './authenticated-user-role-popup/authenticated-user-role-popup.component';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-authenticated-user-list',
-  templateUrl: './authenticated-user-list.component.html',
-  styleUrls: ['./authenticated-user-list.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '', alias: 't'}
-    }
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-authenticated-user-list',
+    templateUrl: './authenticated-user-list.component.html',
+    styleUrls: ['./authenticated-user-list.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '', alias: 't' }
+        }
+    ],
+    imports: [TranslocoDirective, BiitDatatableModule, BiitIconButtonModule, AuthenticatedUserFormPopupComponent, AuthenticatedUserRolePopupComponent, BiitPopupModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class AuthenticatedUserListComponent extends RbacBasedComponent implements AfterViewInit {
 

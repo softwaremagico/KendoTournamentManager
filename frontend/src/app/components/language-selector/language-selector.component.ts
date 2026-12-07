@@ -1,13 +1,16 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Output} from '@angular/core';
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {UserSessionService} from "../../services/user-session.service";
+import { BiitRadioButtonModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'language-selector',
-  templateUrl: './language-selector.component.html',
-  styleUrls: ['./language-selector.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'language-selector',
+    templateUrl: './language-selector.component.html',
+    styleUrls: ['./language-selector.component.scss'],
+    imports: [TranslocoDirective, BiitRadioButtonModule, FormsModule, BiitButtonModule, TranslocoPipe]
 })
 export class LanguageSelectorComponent {
 

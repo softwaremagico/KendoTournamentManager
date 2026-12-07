@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Inp
 import {ParticipantService} from "../../../services/participant.service";
 import {Tournament} from "../../../models/tournament";
 import {UserListData} from "../../../components/basic/user-list/user-list-data";
-import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
+import { CdkDragDrop, transferArrayItem, CdkDropListGroup, CdkDropList } from "@angular/cdk/drag-drop";
 import {Participant} from "../../../models/participant";
 import {RoleType} from "../../../models/role-type";
 import {RoleService} from "../../../services/role.service";
@@ -15,14 +15,20 @@ import {FilterResetService} from "../../../services/notifications/filter-reset.s
 import {StatisticsChangedService} from "../../../services/notifications/statistics-changed.service";
 import {TeamService} from "../../../services/team.service";
 import {Team} from "../../../models/team";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { UserListComponent } from '../../../components/basic/user-list/user-list.component';
+import { FightStatisticsPanelComponent } from '../../../components/fight-statistics-panel/fight-statistics-panel.component';
+import { UserCardComponent } from '../../../components/user-card/user-card.component';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-roles',
-  templateUrl: './tournament-roles.component.html',
-  styleUrls: ['./tournament-roles.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-roles',
+    templateUrl: './tournament-roles.component.html',
+    styleUrls: ['./tournament-roles.component.scss'],
+    imports: [TranslocoDirective, BiitProgressBarModule, CdkDropListGroup, CdkDropList, UserListComponent, FightStatisticsPanelComponent, UserCardComponent, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentRolesComponent extends RbacBasedComponent implements OnInit {
 

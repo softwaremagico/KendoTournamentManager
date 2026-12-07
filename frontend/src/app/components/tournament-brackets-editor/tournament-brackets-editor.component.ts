@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
 import {Group} from "../../models/group";
-import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
+import { CdkDragDrop, transferArrayItem, CdkDropListGroup, CdkDropList } from "@angular/cdk/drag-drop";
 import {Team} from "../../models/team";
 import {TeamListData} from "../basic/team-list/team-list-data";
 import {TeamService} from "../../services/team.service";
@@ -24,18 +24,25 @@ import {MessageContent} from "../../websockets/message-content.model";
 import {RxStompService} from "../../websockets/rx-stomp.service";
 import {EnvironmentService} from "../../environment.service";
 import {TournamentChangedService} from "./tournament-brackets/tournament-changed.service";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {CsvService} from "../../services/csv-service";
 import {MessageService} from "../../services/message.service";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {LoginService} from '../../services/login.service';
+import { TeamListComponent } from '../basic/team-list/team-list.component';
+import { BiitButtonModule, BiitActionButtonModule, BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-brackets-editor',
-  templateUrl: './tournament-brackets-editor.component.html',
-  styleUrls: ['./tournament-brackets-editor.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-brackets-editor',
+    templateUrl: './tournament-brackets-editor.component.html',
+    styleUrls: ['./tournament-brackets-editor.component.scss'],
+    imports: [TranslocoDirective, CdkDropListGroup, BiitProgressBarModule, CdkDropList, TeamListComponent, BiitButtonModule, MatTooltip, BiitActionButtonModule, BiitIconButtonModule, MatButton, MatIcon, TournamentBracketsComponent, BiitPopupModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentBracketsEditorComponent implements OnInit, OnDestroy {
 

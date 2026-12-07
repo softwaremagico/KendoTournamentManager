@@ -7,7 +7,7 @@ import {ParticipantService} from "../../../services/participant.service";
 import {forkJoin, Observable, of, takeUntil} from "rxjs";
 import {Participant} from "../../../models/participant";
 import {UserListData} from "../../../components/basic/user-list/user-list-data";
-import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray} from "@angular/cdk/drag-drop";
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, CdkDropListGroup } from "@angular/cdk/drag-drop";
 import {Team} from "../../../models/team";
 import {TeamService} from "../../../services/team.service";
 import {catchError, tap} from "rxjs/operators";
@@ -30,15 +30,25 @@ import {ScoreOfCompetitor} from "../../../models/score-of-competitor";
 import {TournamentType} from "../../../models/tournament-type";
 import {getBalancedMember} from "../../../utils/teams/members";
 import {CsvService} from "../../../services/csv-service";
-import {TranslocoService} from '@jsverse/transloco';
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
+import { BiitActionButtonModule, BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { UserListComponent } from '../../../components/basic/user-list/user-list.component';
+import { FightStatisticsPanelComponent } from '../../../components/fight-statistics-panel/fight-statistics-panel.component';
+import { FormsModule } from '@angular/forms';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { BiitIconModule } from '@biit-solutions/wizardry-theme/icon';
+import { RbacPipe } from '../../../pipes/rbac-pipe/rbac.pipe';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-teams',
-  templateUrl: './tournament-teams.component.html',
-  styleUrls: ['./tournament-teams.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-teams',
+    templateUrl: './tournament-teams.component.html',
+    styleUrls: ['./tournament-teams.component.scss'],
+    imports: [TranslocoDirective, BiitProgressBarModule, BiitActionButtonModule, BiitIconButtonModule, MatButton, MatIcon, CdkDropListGroup, CdkDropList, UserListComponent, FightStatisticsPanelComponent, FormsModule, MatCard, CdkDrag, MatCardHeader, MatCardTitle, BiitIconModule, MatCardContent, BiitButtonModule, TranslocoPipe, RbacPipe, HasPermissionPipe]
 })
 export class TournamentTeamsComponent extends RbacBasedComponent implements OnInit {
 

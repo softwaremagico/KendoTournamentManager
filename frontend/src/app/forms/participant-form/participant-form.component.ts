@@ -4,10 +4,10 @@ import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {Participant} from "../../models/participant";
 import {ParticipantFormValidationFields} from "./participant-form-validation-fields";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {ParticipantService} from "../../services/participant.service";
-import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
+import { ErrorHandler, MapGetPipeModule } from "@biit-solutions/wizardry-theme/utils";
 import {Club} from "../../models/club";
 import {ClubService} from "../../services/club.service";
 import {ParticipantImage} from "../../models/participant-image.model";
@@ -15,13 +15,21 @@ import {PictureUpdatedService} from "../../services/notifications/picture-update
 import {FileService} from "../../services/file.service";
 import {MessageService} from "../../services/message.service";
 import {takeUntil} from "rxjs";
+import { BiitInputTextModule, BiitDropdownModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { FloatingDeleteButtonComponent } from '../../components/floating-delete-button/floating-delete-button.component';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { ParticipantPictureDialogBoxComponent } from '../../views/participant-list/participant-form-popup/participant-picture/participant-picture-dialog-box.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
+import { DropdownInterfacePipe } from '../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'participant-form',
-  templateUrl: './participant-form.component.html',
-  styleUrls: ['./participant-form.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'participant-form',
+    templateUrl: './participant-form.component.html',
+    styleUrls: ['./participant-form.component.scss'],
+    imports: [TranslocoDirective, BiitInputTextModule, FormsModule, BiitDropdownModule, FloatingDeleteButtonComponent, BiitButtonModule, BiitPopupModule, ParticipantPictureDialogBoxComponent, HasPermissionPipe, MapGetPipeModule, TranslocoPipe, DropdownInterfacePipe]
 })
 export class ParticipantFormComponent extends RbacBasedComponent implements OnInit {
 

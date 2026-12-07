@@ -8,9 +8,9 @@ describe('FloatingDeleteButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FloatingDeleteButtonComponent ],
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
+    imports: [FloatingDeleteButtonComponent],
+    schemas: [NO_ERRORS_SCHEMA]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(FloatingDeleteButtonComponent);

@@ -3,20 +3,25 @@ import {Fight} from "../../models/fight";
 import {TeamListData} from "../basic/team-list/team-list-data";
 import {TeamService} from "../../services/team.service";
 import {Tournament} from "../../models/tournament";
-import {CdkDrag, CdkDragDrop, CdkDropList, transferArrayItem} from "@angular/cdk/drag-drop";
+import { CdkDrag, CdkDragDrop, CdkDropList, transferArrayItem, CdkDropListGroup } from "@angular/cdk/drag-drop";
 import {Team} from "../../models/team";
 import {GroupService} from "../../services/group.service";
 import {Group} from "../../models/group";
 import {MessageService} from "../../services/message.service";
 import {FightService} from "../../services/fight.service";
 import {GroupUpdatedService} from "../../services/notifications/group-updated.service";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { NgClass } from '@angular/common';
+import { TeamListComponent } from '../basic/team-list/team-list.component';
+import { TeamCardComponent } from '../team-card/team-card.component';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'fight-creator',
-  templateUrl: './fight-creator.component.html',
-  styleUrls: ['./fight-creator.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'fight-creator',
+    templateUrl: './fight-creator.component.html',
+    styleUrls: ['./fight-creator.component.scss'],
+    imports: [TranslocoDirective, CdkDropListGroup, NgClass, CdkDropList, TeamListComponent, TeamCardComponent, BiitButtonModule, TranslocoPipe]
 })
 export class FightCreator implements OnInit {
 

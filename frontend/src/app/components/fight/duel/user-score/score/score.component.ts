@@ -4,24 +4,36 @@ import {DuelService} from "../../../../../services/duel.service";
 import {Score} from "../../../../../models/score";
 import {MessageService} from "../../../../../services/message.service";
 import {ScoreUpdatedService} from "../../../../../services/notifications/score-updated.service";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import {RbacService} from "../../../../../services/rbac/rbac.service";
 import {RbacActivity} from "../../../../../services/rbac/rbac.activity";
 import {TooltipPositionedComponent} from "../../../../tooltip/tooltip-positioned-component";
 import {getTimeRepresentation} from "../../../../../utils/dates/time-representation";
 import {takeUntil} from "rxjs";
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { NgClass } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { HasPermissionPipe } from '../../../../../pipes/has-permission.pipe';
 
 type ScoreKey = 'competitor1Score' | 'competitor2Score';
 type ScoreTimeKey = 'competitor1ScoreTime' | 'competitor2ScoreTime';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'score',
-  templateUrl: './score.component.html',
-  styleUrls: ['./score.component.scss'],
-  // tooltip style not applied without this:
-  encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'score',
+    templateUrl: './score.component.html',
+    styleUrls: ['./score.component.scss'],
+    // tooltip style not applied without this:
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        MatMenuTrigger,
+        MatMenu,
+        MatMenuItem,
+        NgClass,
+        MatIcon,
+        TranslocoPipe,
+        HasPermissionPipe,
+    ],
 })
 export class ScoreComponent extends TooltipPositionedComponent implements OnInit, OnChanges {
 

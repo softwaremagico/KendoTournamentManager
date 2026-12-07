@@ -3,7 +3,7 @@ import {Participant} from "../../models/participant";
 import {ParticipantService} from "../../services/participant.service";
 import {ClubService} from "../../services/club.service";
 import {Club} from "../../models/club";
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {RbacService} from "../../services/rbac/rbac.service";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {Router} from "@angular/router";
@@ -17,20 +17,31 @@ import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {Constants} from "../../constants";
 import {ClubNamePipe} from "../../pipes/visualization/club-name-pipe";
+import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatDivider } from '@angular/material/list';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { ParticipantFormPopupComponent } from './participant-form-popup/participant-form-popup.component';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { ParticipantQrCodeComponent } from '../../components/participant-qr-code/participant-qr-code.component';
+import { CompetitorsRankingComponent } from '../../components/competitors-ranking/competitors-ranking.component';
+import { ParticipantPictureDialogBoxComponent } from './participant-form-popup/participant-picture/participant-picture-dialog-box.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-participant-list',
-  templateUrl: './participant-list.component.html',
-  styleUrls: ['./participant-list.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '', alias: 't'}
-    }, CustomDatePipe, DatePipe, ClubNamePipe
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-participant-list',
+    templateUrl: './participant-list.component.html',
+    styleUrls: ['./participant-list.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '', alias: 't' }
+        }, CustomDatePipe, DatePipe, ClubNamePipe
+    ],
+    imports: [TranslocoDirective, BiitDatatableModule, BiitIconButtonModule, MatDivider, MatButton, MatIcon, ParticipantFormPopupComponent, BiitPopupModule, BiitButtonModule, ParticipantQrCodeComponent, CompetitorsRankingComponent, ParticipantPictureDialogBoxComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class ParticipantListComponent extends RbacBasedComponent implements AfterViewInit {
   private static readonly COLUMN_TRANSLATION_KEYS: readonly string[] = [

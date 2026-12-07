@@ -1,11 +1,23 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {CommonModule} from '@angular/common';
-import {CUSTOM_ELEMENTS_SCHEMA, SimpleChange} from '@angular/core';
+import {Component, CUSTOM_ELEMENTS_SCHEMA, Input, SimpleChange} from '@angular/core';
 
 import {AchievementWallComponent} from './achievement-wall.component';
+import {AchievementTileComponent} from '../achievement-tile/achievement-tile.component';
 import {Achievement} from '../../models/achievement.model';
 import {AchievementType} from '../../models/achievement-type.model';
 import {AchievementGrade} from '../../models/achievement-grade.model';
+import {TranslocoTestingModule} from '@jsverse/transloco';
+
+@Component({
+  selector: 'achievement-tile',
+  template: ''
+})
+class AchievementTileStubComponent {
+  @Input() achievementType: AchievementType;
+  @Input() achievements: Achievement[] | undefined | null;
+  @Input() view: 'participant' | 'tournament';
+}
 
 describe('AchievementWallComponent', () => {
   let component: AchievementWallComponent;
@@ -13,10 +25,16 @@ describe('AchievementWallComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule],
-      declarations: [AchievementWallComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
-    }).compileComponents();
+    imports: [CommonModule, AchievementWallComponent, TranslocoTestingModule.forRoot({langs: {}})],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+    // The real tile needs backend services for its tooltips; this suite only
+    // exercises the grouping logic, so replace it with a lightweight stub.
+    .overrideComponent(AchievementWallComponent, {
+      remove: {imports: [AchievementTileComponent]},
+      add: {imports: [AchievementTileStubComponent]}
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {

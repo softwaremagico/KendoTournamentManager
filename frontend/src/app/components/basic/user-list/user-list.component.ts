@@ -2,13 +2,15 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 import {UserListData} from "./user-list-data";
 import {FilterResetService} from "../../../services/notifications/filter-reset.service";
 import {Participant} from "../../../models/participant";
+import { FilterComponent } from '../filter/filter.component';
+import { UserCardComponent } from '../../user-card/user-card.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'user-list',
-  templateUrl: './user-list.component.html',
-  styleUrls: ['./user-list.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'user-list',
+    templateUrl: './user-list.component.html',
+    styleUrls: ['./user-list.component.scss'],
+    imports: [FilterComponent, UserCardComponent]
 })
 export class UserListComponent implements OnInit {
 

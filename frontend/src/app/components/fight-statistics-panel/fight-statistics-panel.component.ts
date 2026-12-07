@@ -5,13 +5,17 @@ import {StatisticsService} from "../../services/statistics.service";
 import {StatisticsChangedService} from "../../services/notifications/statistics-changed.service";
 import {takeUntil} from "rxjs";
 import {KendoComponent} from "../kendo-component";
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { NgClass } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'fight-statistics-panel',
-  templateUrl: './fight-statistics-panel.component.html',
-  styleUrls: ['./fight-statistics-panel.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'fight-statistics-panel',
+    templateUrl: './fight-statistics-panel.component.html',
+    styleUrls: ['./fight-statistics-panel.component.scss'],
+    imports: [MatIcon, MatTooltip, NgClass, TranslocoPipe]
 })
 export class FightStatisticsPanelComponent extends KendoComponent implements OnInit {
 

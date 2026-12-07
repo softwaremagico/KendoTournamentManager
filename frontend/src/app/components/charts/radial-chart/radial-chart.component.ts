@@ -1,13 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
-import {
-  ApexChart,
-  ApexFill,
-  ApexLegend,
-  ApexPlotOptions,
-  ApexTitleSubtitle,
-  ApexTooltip,
-  ChartComponent
-} from "ng-apexcharts";
+import { ApexChart, ApexFill, ApexLegend, ApexPlotOptions, ApexTitleSubtitle, ApexTooltip, ChartComponent, NgApexchartsModule } from "ng-apexcharts";
 import {RadialChartData} from "./radial-chart-data";
 import {CustomChartComponent} from "../custom-chart-component";
 import {ApexTheme, ChartFill} from "../apex-types";
@@ -27,11 +19,11 @@ type RadialChartOptions = {
 
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-radial-chart',
-  templateUrl: './radial-chart.component.html',
-  styleUrls: ['./radial-chart.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-radial-chart',
+    templateUrl: './radial-chart.component.html',
+    styleUrls: ['./radial-chart.component.scss'],
+    imports: [NgApexchartsModule]
 })
 export class RadialChartComponent extends CustomChartComponent {
 

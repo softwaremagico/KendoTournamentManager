@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostBinding, OnInit, Renderer2, ViewChild} from '@angular/core';
 import {Route, Router} from '@angular/router';
-import {provideTranslocoScope, TranslocoService} from '@jsverse/transloco';
-import {ContextMenuComponent, ContextMenuService} from "@perfectmemory/ngx-contextmenu";
+import { provideTranslocoScope, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { ContextMenuComponent, ContextMenuService, ContextMenuModule } from "@perfectmemory/ngx-contextmenu";
 import {AuthenticatedUser} from "../../../models/authenticated-user";
 import {UserSessionService} from "../../../services/user-session.service";
 import {Constants} from "../../../constants";
@@ -22,14 +22,24 @@ import {UserRoles} from '../../../services/rbac/user-roles';
 import {Tenant, TenantService} from '../../../services/tenant.service';
 import {LoginService} from '../../../services/login.service';
 import {MessageService} from '../../../services/message.service';
+import { BiitNavMenuModule, BiitNavUserModule } from '@biit-solutions/wizardry-theme/navigation';
+import { Dir } from '@angular/cdk/bidi';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { LanguageSelectorComponent } from '../../language-selector/language-selector.component';
+import { BiitDropdownModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { ResetPasswordComponent } from '../../reset-password/reset-password.component';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
+import { DropdownInterfacePipe } from '../../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'navbar',
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.scss'],
-  providers: [provideTranslocoScope({scope: 'navigation', alias: 't'})]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'navbar',
+    templateUrl: './navbar.component.html',
+    styleUrls: ['./navbar.component.scss'],
+    providers: [provideTranslocoScope({ scope: 'navigation', alias: 't' })],
+    imports: [TranslocoDirective, BiitNavMenuModule, BiitNavUserModule, ContextMenuModule, Dir, BiitPopupModule, BiitButtonModule, LanguageSelectorComponent, BiitDropdownModule, FormsModule, ResetPasswordComponent, TranslocoPipe, HasPermissionPipe, DropdownInterfacePipe]
 })
 
 export class NavbarComponent implements OnInit {

@@ -2,14 +2,17 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 import {Subject} from "rxjs";
 import {FilterResetService} from "../../../services/notifications/filter-reset.service";
 import {FilterFocusService} from "../../../services/notifications/filter-focus.service";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
+import { TranslocoDirective } from '@jsverse/transloco';
+import { FormsModule } from '@angular/forms';
+import { BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'filter',
-  templateUrl: './filter.component.html',
-  styleUrls: ['./filter.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'filter',
+    templateUrl: './filter.component.html',
+    styleUrls: ['./filter.component.scss'],
+    imports: [TranslocoDirective, BiitInputTextModule, FormsModule, BiitIconButtonModule]
 })
 export class FilterComponent implements OnInit {
 

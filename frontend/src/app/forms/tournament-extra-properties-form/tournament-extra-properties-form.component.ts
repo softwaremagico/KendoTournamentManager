@@ -1,10 +1,10 @@
 import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
 import {DrawResolution} from "../../models/draw-resolution";
 import {SwissTieBreakRule} from "../../models/swiss-tie-break-rule";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitToggleModule, BiitDropdownModule, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {TranslocoService} from "@jsverse/transloco";
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from "@jsverse/transloco";
 import {TournamentExtendedPropertiesService} from "../../services/tournament-extended-properties.service";
 import {MessageService} from "../../services/message.service";
 import {TournamentExtendedProperty} from "../../models/tournament-extended-property.model";
@@ -13,13 +13,16 @@ import {LeagueFightsOrder} from "../../models/league-fights-order";
 import {Tournament} from "../../models/tournament";
 import {TournamentType} from "../../models/tournament-type";
 import {combineLatest, concatMap, from, map, Observable, takeUntil, toArray} from "rxjs";
+import { FormsModule } from '@angular/forms';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
+import { DropdownInterfacePipe } from '../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-extra-properties-form',
-  templateUrl: './tournament-extra-properties-form.component.html',
-  styleUrls: ['./tournament-extra-properties-form.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-extra-properties-form',
+    templateUrl: './tournament-extra-properties-form.component.html',
+    styleUrls: ['./tournament-extra-properties-form.component.scss'],
+    imports: [TranslocoDirective, BiitToggleModule, FormsModule, BiitDropdownModule, BiitInputTextModule, TranslocoPipe, HasPermissionPipe, DropdownInterfacePipe]
 })
 export class TournamentExtraPropertiesFormComponent extends RbacBasedComponent implements OnInit {
 

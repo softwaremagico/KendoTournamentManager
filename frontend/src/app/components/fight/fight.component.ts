@@ -8,13 +8,18 @@ import {RbacService} from "../../services/rbac/rbac.service";
 import {RbacActivity} from "../../services/rbac/rbac.activity";
 import {TournamentType} from "../../models/tournament-type";
 import {MembersOrderChangedService} from "../../services/notifications/members-order-changed.service";
+import { NgStyle, NgClass } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { CdkDropListGroup } from '@angular/cdk/drag-drop';
+import { DuelComponent } from './duel/duel.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'fight',
-  templateUrl: './fight.component.html',
-  styleUrls: ['./fight.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'fight',
+    templateUrl: './fight.component.html',
+    styleUrls: ['./fight.component.scss'],
+    imports: [NgStyle, MatIcon, CdkDropListGroup, NgClass, DuelComponent, HasPermissionPipe]
 })
 export class FightComponent extends RbacBasedComponent implements OnInit {
 

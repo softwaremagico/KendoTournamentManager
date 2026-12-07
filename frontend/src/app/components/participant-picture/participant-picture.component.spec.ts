@@ -26,12 +26,12 @@ describe('ParticipantPictureComponent', () => {
     nameUtilsServiceSpy = jasmine.createSpyObj('NameUtilsService', ['getInitials']);
 
     await TestBed.configureTestingModule({
-      declarations: [ ParticipantPictureComponent ],
-      providers: [
+    imports: [ParticipantPictureComponent],
+    providers: [
         { provide: FileService, useValue: fileServiceSpy },
         { provide: NameUtilsService, useValue: nameUtilsServiceSpy }
-      ]
-    })
+    ]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(ParticipantPictureComponent);

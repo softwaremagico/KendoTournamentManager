@@ -6,13 +6,16 @@ import {GroupService} from "../../../../services/group.service";
 import {GroupsUpdatedService} from "../groups-updated.service";
 import {Tournament} from "../../../../models/tournament";
 import {BracketsMeasures} from "../brackets-measures";
+import { NgStyle, NgClass } from '@angular/common';
+import { TeamCardComponent } from '../../../team-card/team-card.component';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'group-container',
-  templateUrl: './group-container.component.html',
-  styleUrls: ['./group-container.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'group-container',
+    templateUrl: './group-container.component.html',
+    styleUrls: ['./group-container.component.scss'],
+    imports: [NgStyle, NgClass, CdkDropList, TeamCardComponent, TranslocoPipe]
 })
 export class GroupContainerComponent implements OnInit {
 

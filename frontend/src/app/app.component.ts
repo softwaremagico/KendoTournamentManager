@@ -11,14 +11,17 @@ import {completeIconSet} from "@biit-solutions/biit-icons-collection";
 import {AuthenticatedUser} from "./models/authenticated-user";
 import {ActivityService} from "./services/rbac/activity.service";
 import {takeUntil} from "rxjs";
-import {Router} from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
+import { SnackbarComponent } from './components/snackbar/snackbar.component';
+import { BiitCookiesConsentModule } from '@biit-solutions/wizardry-theme/info';
+import { NavbarComponent } from './components/navigation/navbar/navbar.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.scss'],
+    imports: [SnackbarComponent, BiitCookiesConsentModule, RouterOutlet, NavbarComponent]
 })
 export class AppComponent extends RbacBasedComponent {
   selectedLanguage = 'en';

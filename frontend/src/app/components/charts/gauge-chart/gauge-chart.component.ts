@@ -1,8 +1,9 @@
 import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
-import {ApexChart, ApexFill, ApexPlotOptions, ApexTitleSubtitle, ApexTooltip, ChartComponent} from "ng-apexcharts";
+import { ApexChart, ApexFill, ApexPlotOptions, ApexTitleSubtitle, ApexTooltip, ChartComponent, NgApexchartsModule } from "ng-apexcharts";
 import {GaugeChartData} from "./gauge-chart-data";
 import {CustomChartComponent} from "../custom-chart-component";
 import {ApexTheme} from "../apex-types";
+import { NgStyle } from '@angular/common';
 
 export type GaugeChartOptions = {
   series: number[];
@@ -17,11 +18,11 @@ export type GaugeChartOptions = {
 };
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-gauge-chart',
-  templateUrl: './gauge-chart.component.html',
-  styleUrls: ['./gauge-chart.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-gauge-chart',
+    templateUrl: './gauge-chart.component.html',
+    styleUrls: ['./gauge-chart.component.scss'],
+    imports: [NgStyle, NgApexchartsModule]
 })
 export class GaugeChartComponent extends CustomChartComponent {
 

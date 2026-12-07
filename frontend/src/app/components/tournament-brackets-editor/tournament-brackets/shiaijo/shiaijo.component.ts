@@ -4,10 +4,9 @@ import {BracketsMeasures} from "../brackets-measures";
 import {Tournament} from "../../../../models/tournament";
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'shiaijo-separator',
-  templateUrl: './shiaijo.component.html'
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'shiaijo-separator',
+    templateUrl: './shiaijo.component.html'
 })
 export class ShiaijoComponent {
 

@@ -1,13 +1,16 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
 import {Tournament} from "../../models/tournament";
 import {RoleType} from "../../models/role-type";
+import { BiitCheckboxModule } from '@biit-solutions/wizardry-theme/inputs';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'role-selector',
-  templateUrl: './role-selector.component.html',
-  styleUrls: ['./role-selector.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'role-selector',
+    templateUrl: './role-selector.component.html',
+    styleUrls: ['./role-selector.component.scss'],
+    imports: [BiitCheckboxModule, BiitButtonModule, TranslocoPipe]
 })
 export class RoleSelectorComponent {
 

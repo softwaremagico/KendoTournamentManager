@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, AfterViewInit, ChangeDetectorRef, Component} from '@angular/core';
 import {ClubService} from '../../services/club.service';
 import {Club} from '../../models/club';
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
 import {combineLatest} from "rxjs";
@@ -12,21 +12,30 @@ import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {CustomDatePipe} from "../../pipes/visualization/custom-date-pipe";
 import {datePipeTransform, translatedLabels} from "../../utils/datatable-translations";
+import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatDivider } from '@angular/material/list';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { ClubFormPopupComponent } from './club-form-popup/club-form-popup.component';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { CompetitorsRankingComponent } from '../../components/competitors-ranking/competitors-ranking.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-club-list',
-  templateUrl: './club-list.component.html',
-  styleUrls: ['./club-list.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '', alias: 't'}
-    }, CustomDatePipe, DatePipe
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-club-list',
+    templateUrl: './club-list.component.html',
+    styleUrls: ['./club-list.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '', alias: 't' }
+        }, CustomDatePipe, DatePipe
+    ],
+    imports: [TranslocoDirective, BiitDatatableModule, BiitIconButtonModule, MatDivider, MatButton, MatIcon, ClubFormPopupComponent, BiitPopupModule, BiitButtonModule, CompetitorsRankingComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class ClubListComponent extends RbacBasedComponent implements AfterViewInit {
 

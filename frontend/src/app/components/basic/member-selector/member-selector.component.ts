@@ -2,13 +2,15 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Outp
 import {Team} from "../../../models/team";
 import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
 import {Participant} from "../../../models/participant";
+import { UserCardComponent } from '../../user-card/user-card.component';
+import { NgClass } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'member-selector',
-  templateUrl: './member-selector.component.html',
-  styleUrls: ['./member-selector.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'member-selector',
+    templateUrl: './member-selector.component.html',
+    styleUrls: ['./member-selector.component.scss'],
+    imports: [UserCardComponent, NgClass]
 })
 export class MemberSelectorComponent implements OnChanges {
 

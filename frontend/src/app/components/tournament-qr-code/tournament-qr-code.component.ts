@@ -1,18 +1,24 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Optional, Output} from '@angular/core';
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {Tournament} from '../../models/tournament';
 import {QrService} from '../../services/qr.service';
 import {QrCode} from '../../models/qr-code.model';
 import {RbacActivity} from '../../services/rbac/rbac.activity';
 import {RbacService} from '../../services/rbac/rbac.service';
 import {UserSessionService} from '../../services/user-session.service';
+import { MatSpinnerOverlayComponent } from '../mat-spinner-overlay/mat-spinner-overlay.component';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-qr-code',
-  templateUrl: './tournament-qr-code.component.html',
-  styleUrls: ['./tournament-qr-code.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-qr-code',
+    templateUrl: './tournament-qr-code.component.html',
+    styleUrls: ['./tournament-qr-code.component.scss'],
+    imports: [TranslocoDirective, MatSpinnerOverlayComponent, MatIconButton, MatIcon, BiitButtonModule, BiitPopupModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentQrCodeComponent implements OnInit {
 

@@ -3,20 +3,33 @@ import {Duel} from "../../../../../models/duel";
 import {DuelService} from "../../../../../services/duel.service";
 import {MessageService} from "../../../../../services/message.service";
 import {ScoreUpdatedService} from "../../../../../services/notifications/score-updated.service";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import {RbacService} from "../../../../../services/rbac/rbac.service";
 import {RbacActivity} from "../../../../../services/rbac/rbac.activity";
 import {TooltipPositionedComponent} from "../../../../tooltip/tooltip-positioned-component";
 import {getTimeRepresentation} from "../../../../../utils/dates/time-representation";
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { NgTemplateOutlet, NgClass } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { HasPermissionPipe } from '../../../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'fault',
-  templateUrl: './fault.component.html',
-  styleUrls: ['./fault.component.scss'],
-  // tooltip style not applied without this:
-  encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'fault',
+    templateUrl: './fault.component.html',
+    styleUrls: ['./fault.component.scss'],
+    // tooltip style not applied without this:
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        MatMenuTrigger,
+        MatMenu,
+        MatMenuItem,
+        NgTemplateOutlet,
+        NgClass,
+        MatIcon,
+        TranslocoPipe,
+        HasPermissionPipe,
+    ],
 })
 export class FaultComponent extends TooltipPositionedComponent implements OnChanges {
 

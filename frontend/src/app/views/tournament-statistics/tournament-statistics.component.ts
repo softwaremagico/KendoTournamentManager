@@ -21,7 +21,7 @@ import {ScoreOfCompetitor} from "../../models/score-of-competitor";
 import {RankingService} from "../../services/ranking.service";
 import {NameUtilsService} from "../../services/name-utils.service";
 import {ScoreOfTeam} from "../../models/score-of-team";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {LineChartComponent} from "../../components/charts/line-chart/line-chart.component";
 import {StackedBarsChartComponent} from "../../components/charts/stacked-bars-chart/stacked-bars-chart.component";
 import {truncate} from "../../utils/maths/truncate";
@@ -31,13 +31,20 @@ import {AchievementsService} from "../../services/achievements.service";
 import {Tournament} from "../../models/tournament";
 import {TournamentService} from "../../services/tournament.service";
 import {EnvironmentService} from "../../environment.service";
+import { MatSpinnerOverlayComponent } from '../../components/mat-spinner-overlay/mat-spinner-overlay.component';
+import { BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatIcon } from '@angular/material/icon';
+import { GaugeChartComponent } from '../../components/charts/gauge-chart/gauge-chart.component';
+import { PieChartComponent } from '../../components/charts/pie-chart/pie-chart.component';
+import { AchievementWallComponent } from '../../components/achievement-wall/achievement-wall.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-tournament-statistics',
-  templateUrl: './tournament-statistics.component.html',
-  styleUrls: ['./tournament-statistics.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-tournament-statistics',
+    templateUrl: './tournament-statistics.component.html',
+    styleUrls: ['./tournament-statistics.component.scss'],
+    imports: [MatSpinnerOverlayComponent, TranslocoDirective, BiitIconButtonModule, MatIcon, GaugeChartComponent, PieChartComponent, StackedBarsChartComponent, LineChartComponent, AchievementWallComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentStatisticsComponent extends RbacBasedComponent implements OnDestroy, AfterViewInit {
 

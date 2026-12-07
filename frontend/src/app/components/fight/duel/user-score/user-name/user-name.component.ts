@@ -7,13 +7,16 @@ import {KendoComponent} from "../../../../kendo-component";
 import {Duel} from "../../../../../models/duel";
 import {Router} from "@angular/router";
 import {Fight} from "../../../../../models/fight";
+import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { MatIcon } from '@angular/material/icon';
+import { NgClass } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'user-name',
-  templateUrl: './user-name.component.html',
-  styleUrls: ['./user-name.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'user-name',
+    templateUrl: './user-name.component.html',
+    styleUrls: ['./user-name.component.scss'],
+    imports: [CdkDrag, CdkDragHandle, MatIcon, NgClass]
 })
 export class UserNameComponent extends KendoComponent implements OnInit, OnChanges {
 

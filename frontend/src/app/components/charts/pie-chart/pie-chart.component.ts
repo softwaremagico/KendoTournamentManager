@@ -1,15 +1,6 @@
 import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
 
-import {
-  ApexChart,
-  ApexFill,
-  ApexLegend,
-  ApexNonAxisChartSeries,
-  ApexResponsive,
-  ApexTitleSubtitle,
-  ApexTooltip,
-  ChartComponent
-} from "ng-apexcharts";
+import { ApexChart, ApexFill, ApexLegend, ApexNonAxisChartSeries, ApexResponsive, ApexTitleSubtitle, ApexTooltip, ChartComponent, NgApexchartsModule } from "ng-apexcharts";
 import {PieChartData} from "./pie-chart-data";
 import {Colors} from "../colors";
 import {DarkModeService} from "../../../services/notifications/dark-mode.service";
@@ -32,11 +23,11 @@ type PieChartOptions = {
 };
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-pie-chart',
-  templateUrl: './pie-chart.component.html',
-  styleUrls: ['./pie-chart.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-pie-chart',
+    templateUrl: './pie-chart.component.html',
+    styleUrls: ['./pie-chart.component.scss'],
+    imports: [NgApexchartsModule]
 })
 export class PieChartComponent extends CustomChartComponent {
 

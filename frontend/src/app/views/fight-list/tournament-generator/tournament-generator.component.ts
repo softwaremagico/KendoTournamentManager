@@ -20,15 +20,21 @@ import {NumberOfWinnersUpdatedService} from "../../../services/notifications/num
 import {
   TournamentChangedService
 } from "../../../components/tournament-brackets-editor/tournament-brackets/tournament-changed.service";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {takeUntil} from "rxjs";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatDivider } from '@angular/material/list';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-tournament-generator',
-  templateUrl: './tournament-generator.component.html',
-  styleUrls: ['./tournament-generator.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-tournament-generator',
+    templateUrl: './tournament-generator.component.html',
+    styleUrls: ['./tournament-generator.component.scss'],
+    imports: [TranslocoDirective, BiitProgressBarModule, BiitIconButtonModule, MatIcon, MatDivider, TournamentBracketsEditorComponent, BiitPopupModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentGeneratorComponent extends RbacBasedComponent implements OnInit {
 

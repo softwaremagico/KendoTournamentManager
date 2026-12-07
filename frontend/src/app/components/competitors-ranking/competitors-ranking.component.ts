@@ -2,21 +2,26 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 import {Tournament} from "../../models/tournament";
 import {RankingService} from "../../services/ranking.service";
 import {ScoreOfCompetitor} from "../../models/score-of-competitor";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {RbacBasedComponent} from "../RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
 import {Participant} from "../../models/participant";
 import {Club} from "../../models/club";
 import {ScoreType} from "../../models/score-type";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
 import {takeUntil} from "rxjs";
+import { MatSpinnerOverlayComponent } from '../mat-spinner-overlay/mat-spinner-overlay.component';
+import { FormsModule } from '@angular/forms';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { NgClass } from '@angular/common';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'competitors-ranking',
-  templateUrl: './competitors-ranking.component.html',
-  styleUrls: ['./competitors-ranking.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'competitors-ranking',
+    templateUrl: './competitors-ranking.component.html',
+    styleUrls: ['./competitors-ranking.component.scss'],
+    imports: [MatSpinnerOverlayComponent, TranslocoDirective, BiitInputTextModule, FormsModule, BiitIconButtonModule, NgClass, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class CompetitorsRankingComponent extends RbacBasedComponent implements OnInit {
 
