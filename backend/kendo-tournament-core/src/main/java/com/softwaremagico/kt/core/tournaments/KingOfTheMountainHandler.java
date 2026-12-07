@@ -41,7 +41,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class KingOfTheMountainHandler extends LeagueHandler {
@@ -130,37 +129,7 @@ public class KingOfTheMountainHandler extends LeagueHandler {
 
 
     private Team getNextTeam(List<Team> teams, List<Team> winners, List<Team> losers, Tournament tournament) {
-        final AtomicInteger kingIndex = new AtomicInteger(0);
-        final TournamentExtraProperty extraProperty = getKingIndex(tournament);
-        try {
-            kingIndex.addAndGet(Integer.parseInt(extraProperty.getPropertyValue()));
-        } catch (NumberFormatException | NullPointerException _) {
-            kingIndex.set(1);
-        }
-        kingIndex.getAndIncrement();
-        // Avoid to repeat a winner.
-        Integer forbiddenWinner = null;
-        for (final Team winner : winners) {
-            if (teams.indexOf(winner) == (kingIndex.get() % teams.size())) {
-                forbiddenWinner = kingIndex.getAndIncrement();
-            }
-        }
-        // Avoid repeating a loser.
-        for (final Team loser : losers) {
-            if (teams.indexOf(loser) == (kingIndex.get() % teams.size())) {
-                kingIndex.getAndIncrement();
-                //Avoid the new one is still the winner.
-                if (forbiddenWinner != null && (kingIndex.get() % teams.size()) == (forbiddenWinner % teams.size())) {
-                    kingIndex.getAndIncrement();
-                }
-            }
-        }
-
-        // Get the next team and save index.
-        final Team nextTeam = teams.get(kingIndex.get() % teams.size());
-        extraProperty.setPropertyValue(String.valueOf(kingIndex.get()));
-        tournamentExtraPropertyProvider.save(extraProperty);
-        return nextTeam;
+        return getNextKingTeam(teams, winners, losers, tournament, tournamentRepository);
     }
 
     @Override
@@ -173,18 +142,4 @@ public class KingOfTheMountainHandler extends LeagueHandler {
         return groupProvider.addGroup(tournament, group);
     }
 
-    public TournamentExtraProperty getKingIndex(Tournament tournament) {
-        final TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
-                TournamentExtraPropertyKey.KING_INDEX, "1");
-        //It is lazy the tournament.
-        extraProperty.setTournament(tournamentRepository.findById(extraProperty.getTournament().getId()).orElse(null));
-        return extraProperty;
-    }
-
-
-    public DrawResolution getDrawResolution(Tournament tournament) {
-        final TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
-                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.BOTH_ELIMINATED.name());
-        return DrawResolution.getFromTag(extraProperty.getPropertyValue());
-    }
 }

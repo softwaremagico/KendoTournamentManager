@@ -40,6 +40,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Abstract base handler for all league-style tournament formats.
@@ -118,6 +120,56 @@ public abstract class LeagueHandler implements ITournamentManager {
         }
         return extraProperty;
     }
+
+    public DrawResolution getDrawResolution(Tournament tournament) {
+        final TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.BOTH_ELIMINATED.name());
+        return DrawResolution.getFromTag(extraProperty.getPropertyValue());
+    }
+
+    public TournamentExtraProperty getKingIndex(Tournament tournament, TournamentRepository tournamentRepository) {
+        final TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1");
+        //It is lazy the tournament.
+        extraProperty.setTournament(tournamentRepository.findById(extraProperty.getTournament().getId()).orElse(null));
+        return extraProperty;
+    }
+
+    protected Team getNextKingTeam(List<Team> teams, List<Team> winners, List<Team> losers, Tournament tournament,
+                                   TournamentRepository tournamentRepository) {
+        final AtomicInteger kingIndex = new AtomicInteger(0);
+        final TournamentExtraProperty extraProperty = getKingIndex(tournament, tournamentRepository);
+        try {
+            kingIndex.addAndGet(Integer.parseInt(extraProperty.getPropertyValue()));
+        } catch (NumberFormatException | NullPointerException e) {
+            kingIndex.set(1);
+        }
+        kingIndex.getAndIncrement();
+        // Avoid repeating a winner.
+        Integer forbiddenWinner = null;
+        for (final Team winner : winners) {
+            if (teams.indexOf(winner) == (kingIndex.get() % teams.size())) {
+                forbiddenWinner = kingIndex.getAndIncrement();
+            }
+        }
+        // Avoid repeating a loser.
+        for (final Team loser : losers) {
+            if (teams.indexOf(loser) == (kingIndex.get() % teams.size())) {
+                kingIndex.getAndIncrement();
+                //Avoid the new one is still the winner.
+                if (forbiddenWinner != null && (kingIndex.get() % teams.size()) == (forbiddenWinner % teams.size())) {
+                    kingIndex.getAndIncrement();
+                }
+            }
+        }
+
+        // Get the next team and save index.
+        final Team nextTeam = teams.get(kingIndex.get() % teams.size());
+        extraProperty.setPropertyValue(String.valueOf(kingIndex.get()));
+        tournamentExtraPropertyProvider.save(extraProperty);
+        return nextTeam;
+    }
+
 
     @Override
     public List<Group> getGroups(Tournament tournament, Integer level) {
