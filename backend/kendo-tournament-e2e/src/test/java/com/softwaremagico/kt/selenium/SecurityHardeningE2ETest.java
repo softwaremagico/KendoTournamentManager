@@ -93,6 +93,21 @@ public class SecurityHardeningE2ETest {
     }
 
     @Test
+    public void reportOnlyFramePolicyIsPresentOnEntryDocuments() throws Exception {
+        final HttpClient client = HttpClient.newHttpClient();
+        for (String path : List.of("/", "/index.html")) {
+            final HttpRequest request = HttpRequest.newBuilder(URI.create(BASE_URL + path)).GET().build();
+            final HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            Assert.assertEquals(response.statusCode(), 200);
+            Assert.assertEquals(response.headers().firstValue("Content-Security-Policy-Report-Only").orElse(""),
+                    "frame-ancestors 'self'");
+            Assert.assertTrue(response.body().contains("http-equiv=\"Content-Security-Policy\""),
+                    "The existing enforced meta policy must remain in place.");
+            Assert.assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
+        }
+    }
+
+    @Test
     public void contentSecurityPolicyUsesFreshNonces() throws Exception {
         final HttpClient client = HttpClient.newHttpClient();
         final HttpRequest request = HttpRequest.newBuilder(URI.create(BASE_URL + "/index.html")).GET().build();

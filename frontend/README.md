@@ -27,6 +27,20 @@ cannot enforce `frame-ancestors`; configure that response header at the reverse
 proxy. CSP is defense in depth and does not make browser-stored credentials
 inaccessible to JavaScript.
 
+The supplied nginx frontend configurations also send
+`Content-Security-Policy-Report-Only: frame-ancestors 'self'` on the entry
+document. This proposes a same-origin framing restriction without enforcing it
+or changing the existing meta policy. No reporting endpoint or central collection
+is configured, so it does not provide production telemetry. Browsers differ in
+whether they surface report-only `frame-ancestors` violations in developer tools;
+the presence of the header alone is not evidence that embedding is compatible.
+Operators who need central reports must configure a trusted reporting endpoint
+and consider the privacy of URLs in reports. This header is not added by
+`ng serve` or third-party static servers; configure their HTTP response headers
+separately. After validating all deployments, enforcement can be considered as a
+separate change. The report-only header does not replace an enforced
+`frame-ancestors` header at a reverse proxy.
+
 ## Description
 
 This is the **Angular frontend** for the [Kendo Tournament Manager NG](https://github.com/softwaremagico/KendoTournamentManager),
