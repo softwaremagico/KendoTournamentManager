@@ -34,6 +34,9 @@ or changing the existing meta policy. No reporting endpoint or central collectio
 is configured, so it does not provide production telemetry. Browsers differ in
 whether they surface report-only `frame-ancestors` violations in developer tools;
 the presence of the header alone is not evidence that embedding is compatible.
+The browser E2E suite checks that Chrome logs a violation for a cross-origin
+iframe while still loading the application. This verifies local observation in
+Chrome, not report delivery or compatibility with every browser.
 Operators who need central reports must configure a trusted reporting endpoint
 and consider the privacy of URLs in reports. This header is not added by
 `ng serve` or third-party static servers; configure their HTTP response headers

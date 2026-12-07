@@ -30,6 +30,10 @@ import com.sun.net.httpserver.HttpServer;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.logging.LogType;
+import org.openqa.selenium.logging.LoggingPreferences;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -48,6 +52,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Level;
 
 /**
  * End-to-end coverage for the security hardening introduced after the audit:
@@ -126,12 +131,27 @@ public class SecurityHardeningE2ETest {
             }
         });
         server.start();
-        final WebDriver driver = createDriver();
+        final ChromeOptions options = new ChromeOptions();
+        options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu");
+        if (Boolean.parseBoolean(System.getProperty("selenium.headless", "true"))) {
+            options.addArguments("--headless=new");
+        }
+        final String chromeBinary = System.getProperty("selenium.chrome.binary");
+        if (chromeBinary != null && !chromeBinary.isBlank()) {
+            options.setBinary(chromeBinary);
+        }
+        final LoggingPreferences logging = new LoggingPreferences();
+        logging.enable(LogType.BROWSER, Level.ALL);
+        options.setCapability("goog:loggingPrefs", logging);
+        final WebDriver driver = new ChromeDriver(options);
         try {
             driver.get("http://127.0.0.1:" + server.getAddress().getPort() + "/");
             final WebDriverClient browser = new WebDriverClient(driver);
             driver.switchTo().frame(browser.findVisible(By.id("embedded")));
             browser.findVisible(By.id("login"));
+            final String logs = driver.manage().logs().get(LogType.BROWSER).getAll().toString();
+            Assert.assertTrue(logs.contains("frame-ancestors") && logs.contains("violates"),
+                    "The browser should report the candidate framing violation locally: " + logs);
         } finally {
             quit(driver);
             server.stop(0);
