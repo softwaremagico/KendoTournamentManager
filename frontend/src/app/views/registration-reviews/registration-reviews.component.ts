@@ -1,18 +1,25 @@
 import {ChangeDetectionStrategy, Component, OnDestroy, OnInit} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {combineLatest, Subscription} from 'rxjs';
 import {DatatableColumn} from '../../models/datatable-column';
 import {RbacActivity} from '../../services/rbac/rbac.activity';
 import {RbacService} from '../../services/rbac/rbac.service';
 import {RegistrationReview, RegistrationReviewService, RegistrationReviewStatus} from '../../services/registration-review.service';
+import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitDropdownModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { DropdownInterfacePipe } from '../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
 
 @Component({
-  standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  selector: 'app-registration-reviews',
-  templateUrl: './registration-reviews.component.html',
-  styleUrls: ['../tournament-list/tournament-list.component.scss', './registration-reviews.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-registration-reviews',
+    templateUrl: './registration-reviews.component.html',
+    styleUrls: ['../tournament-list/tournament-list.component.scss', './registration-reviews.component.scss'],
+    imports: [TranslocoDirective, BiitDatatableModule, MatButton, MatIcon, BiitIconButtonModule, BiitDropdownModule, FormsModule, DropdownInterfacePipe]
 })
 export class RegistrationReviewsComponent implements OnInit, OnDestroy {
   readonly activity = RbacActivity.EDIT_TOURNAMENT;

@@ -1,9 +1,8 @@
 import {Pipe, PipeTransform} from '@angular/core';
 
 @Pipe({
-  standalone: false,
-  name: 'numberDropdownInterface',
-  pure: true,
+    name: 'numberDropdownInterface',
+    pure: true,
 })
 export class NumberDropdownInterfacePipe implements PipeTransform {
 

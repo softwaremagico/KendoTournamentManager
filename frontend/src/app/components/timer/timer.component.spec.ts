@@ -6,6 +6,7 @@ import {RbacService} from '../../services/rbac/rbac.service';
 import {FilterFocusService} from '../../services/notifications/filter-focus.service';
 import {BehaviorSubject, Subject} from 'rxjs';
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {TranslocoTestingModule} from '@jsverse/transloco';
 
 describe('TimerComponent', () => {
   let component: TimerComponent;
@@ -27,15 +28,15 @@ describe('TimerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [ TimerComponent ],
-      providers: [
+    imports: [TimerComponent, TranslocoTestingModule.forRoot({langs: {}})],
+    providers: [
         { provide: AudioService, useValue: audioServiceSpy },
         { provide: TimeChangedService, useValue: timeChangedServiceSpy },
         { provide: RbacService, useValue: rbacServiceSpy },
         { provide: FilterFocusService, useValue: filterFocusServiceSpy }
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
-    })
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(TimerComponent);

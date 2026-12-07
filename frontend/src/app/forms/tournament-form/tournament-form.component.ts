@@ -5,24 +5,32 @@ import {ScoreType} from "../../models/score-type";
 import {TournamentType} from "../../models/tournament-type";
 import {RbacService} from "../../services/rbac/rbac.service";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
-import {provideTranslocoScope, TranslocoService} from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {combineLatest, map, switchMap, takeUntil} from "rxjs";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {InputLimits} from "../../utils/input-limits";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule, BiitDropdownModule } from "@biit-solutions/wizardry-theme/inputs";
 import {TournamentService} from "../../services/tournament.service";
-import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
+import { ErrorHandler, MapGetPipeModule } from "@biit-solutions/wizardry-theme/utils";
 import {FightService} from "../../services/fight.service";
 import {Fight} from "../../models/fight";
 import {TournamentExtraPropertiesFormComponent} from "../tournament-extra-properties-form/tournament-extra-properties-form.component";
+import { FormsModule } from '@angular/forms';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { TournamentImagesComponent } from '../../views/tournament-list/tournament-form-popup/tournament-images/tournament-images.component';
+import { TournamentCustomScoresFormComponent } from '../tournament-custom-scores-form/tournament-custom-scores-form.component';
+import { DropdownInterfacePipe } from '../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
+import { NumberDropdownInterfacePipe } from '../../pipes/number-dropdown-interface-pipe/number-dropdown-interface.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-form',
-  templateUrl: './tournament-form.component.html',
-  styleUrls: ['./tournament-form.component.scss'],
-  providers: [provideTranslocoScope({scope: '/', alias: ''}), provideTranslocoScope({scope: 'validation', alias: 'v'})]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-form',
+    templateUrl: './tournament-form.component.html',
+    styleUrls: ['./tournament-form.component.scss'],
+    providers: [provideTranslocoScope({ scope: '/', alias: '' }), provideTranslocoScope({ scope: 'validation', alias: 'v' })],
+    imports: [TranslocoDirective, BiitInputTextModule, FormsModule, BiitDropdownModule, BiitIconButtonModule, TournamentExtraPropertiesFormComponent, BiitButtonModule, BiitPopupModule, TournamentImagesComponent, TournamentCustomScoresFormComponent, TranslocoPipe, MapGetPipeModule, DropdownInterfacePipe, HasPermissionPipe, NumberDropdownInterfacePipe]
 })
 export class TournamentFormComponent extends RbacBasedComponent implements OnInit {
 

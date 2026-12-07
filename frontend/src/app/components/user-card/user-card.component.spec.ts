@@ -26,19 +26,17 @@ describe('UserCardComponent', () => {
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
 
     await TestBed.configureTestingModule({
-      declarations: [
-        UserCardComponent
-      ],
-      providers: [
+    providers: [
         { provide: RbacService, useValue: rbacServiceSpy }
-      ],
-      imports: [
+    ],
+    imports: [
         MatCardModule,
         DragDropModule,
-        HasPermissionPipe
-      ],
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
+        HasPermissionPipe,
+        UserCardComponent
+    ],
+    schemas: [NO_ERRORS_SCHEMA]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(UserCardComponent);

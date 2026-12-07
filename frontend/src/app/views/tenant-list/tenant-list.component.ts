@@ -3,19 +3,25 @@ import {CreateTenantRequest, Tenant, TenantService} from '../../services/tenant.
 import {UserSessionService} from '../../services/user-session.service';
 import {UserRoles} from '../../services/rbac/user-roles';
 import {DatatableColumn} from "../../models/datatable-column";
-import {TranslocoService} from '@jsverse/transloco';
-import {Type} from '@biit-solutions/wizardry-theme/inputs';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { Type, BiitInputTextModule, BiitToggleModule } from '@biit-solutions/wizardry-theme/inputs';
 import {AuthenticatedUser} from '../../models/authenticated-user';
 import {MessageService} from '../../services/message.service';
+import { NgIf } from '@angular/common';
+import { BiitDatatableModule } from '@biit-solutions/wizardry-theme/table';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { FormsModule } from '@angular/forms';
+import { BiitIconModule } from '@biit-solutions/wizardry-theme/icon';
 
 type TenantUser = AuthenticatedUser & { assigned: boolean };
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-tenant-list',
-  templateUrl: './tenant-list.component.html',
-  styleUrls: ['./tenant-list.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-tenant-list',
+    templateUrl: './tenant-list.component.html',
+    styleUrls: ['./tenant-list.component.scss'],
+    imports: [TranslocoDirective, NgIf, BiitDatatableModule, BiitIconButtonModule, BiitPopupModule, BiitInputTextModule, FormsModule, BiitButtonModule, BiitToggleModule, BiitIconModule, TranslocoPipe]
 })
 export class TenantListComponent implements OnInit, AfterViewInit {
   protected readonly Type = Type;

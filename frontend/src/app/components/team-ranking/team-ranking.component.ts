@@ -3,7 +3,7 @@ import {ScoreOfTeam} from "../../models/score-of-team";
 import {RankingService} from "../../services/ranking.service";
 import {Tournament} from "../../models/tournament";
 import {forkJoin, Observable} from "rxjs";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {Team} from "../../models/team";
 import {RbacBasedComponent} from "../RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
@@ -18,13 +18,19 @@ import {NameUtilsService} from "../../services/name-utils.service";
 import {ScoreType} from "../../models/score-type";
 import {Duel} from "../../models/duel";
 import {SwissTieBreakRule} from "../../models/swiss-tie-break-rule";
+import { NgClass } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { UntieTeamsComponent } from '../undraw-teams/untie-teams.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'team-ranking',
-  templateUrl: './team-ranking.component.html',
-  styleUrls: ['./team-ranking.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'team-ranking',
+    templateUrl: './team-ranking.component.html',
+    styleUrls: ['./team-ranking.component.scss'],
+    imports: [TranslocoDirective, NgClass, MatTooltip, BiitButtonModule, BiitPopupModule, UntieTeamsComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class TeamRankingComponent extends RbacBasedComponent implements OnInit, OnChanges {
 

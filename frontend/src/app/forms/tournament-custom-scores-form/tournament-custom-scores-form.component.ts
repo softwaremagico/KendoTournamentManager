@@ -2,16 +2,18 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@
 import {Tournament} from "../../models/tournament";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {TournamentFormValidationFields} from "../tournament-form/tournament-form-validation-fields";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-custom-scores-form',
-  templateUrl: './tournament-custom-scores-form.component.html',
-  styleUrls: ['./tournament-custom-scores-form.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-custom-scores-form',
+    templateUrl: './tournament-custom-scores-form.component.html',
+    styleUrls: ['./tournament-custom-scores-form.component.scss'],
+    imports: [TranslocoDirective, BiitInputTextModule, FormsModule, BiitButtonModule, TranslocoPipe]
 })
 export class TournamentCustomScoresFormComponent extends RbacBasedComponent {
 

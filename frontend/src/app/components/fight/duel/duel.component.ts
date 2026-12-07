@@ -7,13 +7,15 @@ import {Fight} from "../../../models/fight";
 import {MembersOrderChangedService} from "../../../services/notifications/members-order-changed.service";
 import {takeUntil} from "rxjs";
 import {KendoComponent} from "../../kendo-component";
+import { UserScoreComponent } from './user-score/user-score.component';
+import { DrawComponent } from './draw/draw.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'duel',
-  templateUrl: './duel.component.html',
-  styleUrls: ['./duel.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'duel',
+    templateUrl: './duel.component.html',
+    styleUrls: ['./duel.component.scss'],
+    imports: [UserScoreComponent, CdkDropList, DrawComponent]
 })
 export class DuelComponent extends KendoComponent implements OnInit {
 

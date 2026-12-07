@@ -1,16 +1,17 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit} from '@angular/core';
-import {ProgressSpinnerMode} from "@angular/material/progress-spinner";
+import { ProgressSpinnerMode, MatProgressSpinner } from "@angular/material/progress-spinner";
 import {SystemOverloadService} from "../../services/notifications/system-overload.service";
 import {KendoComponent} from "../kendo-component";
 import {takeUntil} from "rxjs";
 import {ThemePalette} from "@angular/material/core";
+import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'spinner-overlay',
-  templateUrl: './mat-spinner-overlay.component.html',
-  styleUrls: ['./mat-spinner-overlay.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'spinner-overlay',
+    templateUrl: './mat-spinner-overlay.component.html',
+    styleUrls: ['./mat-spinner-overlay.component.scss'],
+    imports: [NgTemplateOutlet, MatProgressSpinner]
 })
 export class MatSpinnerOverlayComponent extends KendoComponent implements OnInit {
 

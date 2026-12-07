@@ -8,8 +8,8 @@ describe('ComponentMenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ComponentMenuComponent]
-    }).compileComponents();
+    imports: [ComponentMenuComponent]
+}).compileComponents();
   });
 
   beforeEach(() => {

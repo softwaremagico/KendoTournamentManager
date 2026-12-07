@@ -3,20 +3,24 @@ import {InputLimits} from "../../utils/input-limits";
 import {Club} from "../../models/club";
 import {ClubFormValidationFields} from "./club-form-validation-fields";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {provideTranslocoScope, TranslocoService} from "@jsverse/transloco";
+import { provideTranslocoScope, TranslocoService, TranslocoDirective, TranslocoPipe } from "@jsverse/transloco";
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
-import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
+import { ErrorHandler, MapGetPipeModule } from "@biit-solutions/wizardry-theme/utils";
 import {ClubService} from "../../services/club.service";
 import {validateClubForm} from "./club-form-validation";
+import { BiitInputTextModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'club-form',
-  templateUrl: './club-form.component.html',
-  styleUrls: ['./club-form.component.scss'],
-  providers: [provideTranslocoScope({scope: '/', alias: ''}), provideTranslocoScope({scope: 'validation', alias: 'v'})]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'club-form',
+    templateUrl: './club-form.component.html',
+    styleUrls: ['./club-form.component.scss'],
+    providers: [provideTranslocoScope({ scope: '/', alias: '' }), provideTranslocoScope({ scope: 'validation', alias: 'v' })],
+    imports: [TranslocoDirective, BiitInputTextModule, FormsModule, BiitButtonModule, TranslocoPipe, MapGetPipeModule, HasPermissionPipe]
 })
 export class ClubFormComponent extends RbacBasedComponent {
 

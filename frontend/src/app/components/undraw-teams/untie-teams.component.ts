@@ -10,13 +10,18 @@ import {MessageService} from "../../services/message.service";
 import {RbacBasedComponent} from "../RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
 import {takeUntil} from "rxjs";
+import { BiitTabGroupModule } from '@biit-solutions/wizardry-theme/navigation';
+import { MemberSelectorComponent } from '../basic/member-selector/member-selector.component';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'untie-teams',
-  templateUrl: './untie-teams.component.html',
-  styleUrls: ['./untie-teams.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'untie-teams',
+    templateUrl: './untie-teams.component.html',
+    styleUrls: ['./untie-teams.component.scss'],
+    imports: [BiitTabGroupModule, MemberSelectorComponent, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class UntieTeamsComponent extends RbacBasedComponent implements OnChanges, OnInit {
 

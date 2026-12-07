@@ -3,13 +3,17 @@ import {Group} from "../../../models/group";
 import {GroupsUpdatedService} from "./groups-updated.service";
 import {Tournament} from "../../../models/tournament";
 import {BracketsMeasures} from "./brackets-measures";
+import { GroupContainerComponent } from './group-container/group-container.component';
+import { ShiaijoComponent } from './shiaijo/shiaijo.component';
+import { NgStyle } from '@angular/common';
+import { ArrowsComponent } from './arrows/arrows.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-brackets',
-  templateUrl: './tournament-brackets.component.html',
-  styleUrls: ['./tournament-brackets.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-brackets',
+    templateUrl: './tournament-brackets.component.html',
+    styleUrls: ['./tournament-brackets.component.scss'],
+    imports: [GroupContainerComponent, ShiaijoComponent, NgStyle, ArrowsComponent]
 })
 export class TournamentBracketsComponent implements OnInit {
 

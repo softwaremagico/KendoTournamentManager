@@ -16,17 +16,17 @@ describe('TeamCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
+    imports: [
         MatCardModule,
         MatTooltipModule,
         DragDropModule,
         NoopAnimationsModule,
-        ParticipantNamePipe
-      ],
-      declarations: [TeamCardComponent],
-      providers: [NameUtilsService],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
-    }).compileComponents();
+        ParticipantNamePipe,
+        TeamCardComponent
+    ],
+    providers: [NameUtilsService],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+}).compileComponents();
   });
 
   beforeEach(() => {

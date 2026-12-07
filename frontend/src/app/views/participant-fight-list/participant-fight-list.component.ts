@@ -10,13 +10,21 @@ import {FightService} from "../../services/fight.service";
 import {Tournament} from "../../models/tournament";
 import {Participant} from "../../models/participant";
 import {DuelService} from "../../services/duel.service";
+import { MatSpinnerOverlayComponent } from '../../components/mat-spinner-overlay/mat-spinner-overlay.component';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatIcon } from '@angular/material/icon';
+import { FilterComponent } from '../../components/basic/filter/filter.component';
+import { FightComponent } from '../../components/fight/fight.component';
+import { UntieFightComponent } from '../../components/untie-fight/untie-fight.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'participant-fight-list',
-  templateUrl: './participant-fight-list.component.html',
-  styleUrls: ['./participant-fight-list.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'participant-fight-list',
+    templateUrl: './participant-fight-list.component.html',
+    styleUrls: ['./participant-fight-list.component.scss'],
+    imports: [MatSpinnerOverlayComponent, TranslocoDirective, BiitIconButtonModule, MatIcon, FilterComponent, FightComponent, UntieFightComponent, HasPermissionPipe]
 })
 export class ParticipantFightListComponent extends RbacBasedComponent implements OnInit {
 

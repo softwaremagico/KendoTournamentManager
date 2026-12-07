@@ -1,17 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexLegend,
-  ApexPlotOptions,
-  ApexTitleSubtitle,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-  ChartComponent
-} from "ng-apexcharts";
+import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexLegend, ApexPlotOptions, ApexTitleSubtitle, ApexTooltip, ApexXAxis, ApexYAxis, ChartComponent, NgApexchartsModule } from "ng-apexcharts";
 import {StackedBarChartData, StackedBarsData} from "./stacked-bars-chart-data";
 import {CartesianChartComponent} from "../cartesian-chart-component";
 import {ApexTheme} from "../apex-types";
@@ -32,11 +20,11 @@ type StackedBarsChartOptions = {
 };
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-stacked-bars-chart',
-  templateUrl: './stacked-bars-chart.component.html',
-  styleUrls: ['./stacked-bars-chart.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-stacked-bars-chart',
+    templateUrl: './stacked-bars-chart.component.html',
+    styleUrls: ['./stacked-bars-chart.component.scss'],
+    imports: [NgApexchartsModule]
 })
 export class StackedBarsChartComponent extends CartesianChartComponent {
 

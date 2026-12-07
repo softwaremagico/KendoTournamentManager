@@ -6,35 +6,48 @@ import {MessageService} from "../../services/message.service";
 import {Router} from '@angular/router';
 import {UserSessionService} from "../../services/user-session.service";
 import {RankingService} from "../../services/ranking.service";
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {RbacService} from "../../services/rbac/rbac.service";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {SystemOverloadService} from "../../services/notifications/system-overload.service";
 import {AchievementsService} from "../../services/achievements.service";
-import {BiitDatatableComponent} from "@biit-solutions/wizardry-theme/table";
+import { BiitDatatableComponent, BiitDatatableModule } from "@biit-solutions/wizardry-theme/table";
 import {DatatableColumn} from "../../models/datatable-column";
 import {combineLatest, takeUntil} from "rxjs";
 import {DatePipe} from "@angular/common";
 import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
-import {BiitProgressBarType, BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitSnackbarService, NotificationType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {TableColumnTranslationPipe} from "../../pipes/visualization/table-column-translation-pipe";
 import {CustomDatePipe} from "../../pipes/visualization/custom-date-pipe";
 import {Constants} from "../../constants";
 import {RoleType} from "../../models/role-type";
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatDivider } from '@angular/material/list';
+import { TournamentFormPopupComponent } from './tournament-form-popup/tournament-form-popup.component';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { TournamentImagesComponent } from './tournament-form-popup/tournament-images/tournament-images.component';
+import { TournamentQrCodeComponent } from '../../components/tournament-qr-code/tournament-qr-code.component';
+import { TournamentRolesComponent } from './tournament-roles/tournament-roles.component';
+import { TournamentTeamsComponent } from './tournament-teams/tournament-teams.component';
+import { RoleSelectorComponent } from '../../components/role-selector/role-selector.component';
+import { RbacPipe } from '../../pipes/rbac-pipe/rbac.pipe';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-tournament-list',
-  templateUrl: './tournament-list.component.html',
-  styleUrls: ['./tournament-list.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '', alias: 't'}
-    }, TableColumnTranslationPipe, CustomDatePipe, DatePipe
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-tournament-list',
+    templateUrl: './tournament-list.component.html',
+    styleUrls: ['./tournament-list.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '', alias: 't' }
+        }, TableColumnTranslationPipe, CustomDatePipe, DatePipe
+    ],
+    imports: [BiitProgressBarModule, TranslocoDirective, BiitDatatableModule, BiitIconButtonModule, MatButton, MatIcon, MatDivider, TournamentFormPopupComponent, BiitPopupModule, TournamentImagesComponent, BiitButtonModule, TournamentQrCodeComponent, TournamentRolesComponent, TournamentTeamsComponent, RoleSelectorComponent, TranslocoPipe, RbacPipe, HasPermissionPipe]
 })
 export class TournamentListComponent extends RbacBasedComponent implements AfterViewInit {
   private static readonly COLUMN_TRANSLATION_KEYS: readonly string[] = [

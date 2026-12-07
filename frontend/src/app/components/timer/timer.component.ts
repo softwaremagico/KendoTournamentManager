@@ -4,16 +4,22 @@ import {TimeChangedService} from "../../services/notifications/time-changed.serv
 import {Subject, takeUntil} from "rxjs";
 import {RbacBasedComponent} from "../RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {CdkDragEnd, Point} from "@angular/cdk/drag-drop";
+import { CdkDragEnd, Point, CdkDrag, CdkDragHandle } from "@angular/cdk/drag-drop";
 import {RbacActivity} from "../../services/rbac/rbac.activity";
 import {FilterFocusService} from "../../services/notifications/filter-focus.service";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { MatIcon } from '@angular/material/icon';
+import { NgClass } from '@angular/common';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'popup-timer',
-  templateUrl: './timer.component.html',
-  styleUrls: ['./timer.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'popup-timer',
+    templateUrl: './timer.component.html',
+    styleUrls: ['./timer.component.scss'],
+    imports: [TranslocoDirective, CdkDrag, MatIcon, CdkDragHandle, NgClass, BiitPopupModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TimerComponent extends RbacBasedComponent implements OnInit {
 

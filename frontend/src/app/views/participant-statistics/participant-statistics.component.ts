@@ -4,7 +4,7 @@ import {RbacService} from "../../services/rbac/rbac.service";
 import {SystemOverloadService} from "../../services/notifications/system-overload.service";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {ParticipantStatistics} from "../../models/participant-statistics.model";
-import {DatePipe} from "@angular/common";
+import { DatePipe, NgClass } from "@angular/common";
 import {createLocaleDatePipe} from "../../utils/dates/locale-date-pipe";
 import {UserSessionService} from "../../services/user-session.service";
 import {RoleType} from "../../models/role-type";
@@ -12,7 +12,7 @@ import {convertDate, convertSeconds} from "../../utils/dates/date-conversor";
 import {StatisticsService} from "../../services/statistics.service";
 import {PieChartData} from "../../components/charts/pie-chart/pie-chart-data";
 import {Score} from "../../models/score";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {truncate} from "../../utils/maths/truncate";
 import {GaugeChartData} from "../../components/charts/gauge-chart/gauge-chart-data";
 import {RankingService} from "../../services/ranking.service";
@@ -23,14 +23,20 @@ import {ParticipantService} from "../../services/participant.service";
 import {Participant} from "../../models/participant";
 import {LoginService} from "../../services/login.service";
 import {EnvironmentService} from "../../environment.service";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
+import { BiitIconButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatIcon } from '@angular/material/icon';
+import { ProgressBarComponent } from '../../components/progress-bar/progress-bar.component';
+import { PieChartComponent } from '../../components/charts/pie-chart/pie-chart.component';
+import { AchievementWallComponent } from '../../components/achievement-wall/achievement-wall.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-participant-statistics',
-  templateUrl: './participant-statistics.component.html',
-  styleUrls: ['./participant-statistics.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-participant-statistics',
+    templateUrl: './participant-statistics.component.html',
+    styleUrls: ['./participant-statistics.component.scss'],
+    imports: [BiitProgressBarModule, TranslocoDirective, BiitIconButtonModule, MatIcon, NgClass, ProgressBarComponent, PieChartComponent, AchievementWallComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class ParticipantStatisticsComponent extends RbacBasedComponent implements OnInit {
 

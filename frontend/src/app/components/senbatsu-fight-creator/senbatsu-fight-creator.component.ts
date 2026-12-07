@@ -10,14 +10,19 @@ import {TournamentExtendedPropertiesService} from "../../services/tournament-ext
 import {forkJoin, Observable} from "rxjs";
 import {TournamentExtendedProperty} from "../../models/tournament-extended-property.model";
 import {TournamentExtraPropertyKey} from "../../models/tournament-extra-property-key";
-import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
+import { CdkDragDrop, transferArrayItem, CdkDropListGroup, CdkDropList } from "@angular/cdk/drag-drop";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { NgClass } from '@angular/common';
+import { TeamListComponent } from '../basic/team-list/team-list.component';
+import { TeamCardComponent } from '../team-card/team-card.component';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'senbatsu-fight-creator',
-  templateUrl: '../fight-creator/fight-creator.component.html',
-  styleUrls: ['./senbatsu-fight-creator.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'senbatsu-fight-creator',
+    templateUrl: '../fight-creator/fight-creator.component.html',
+    styleUrls: ['./senbatsu-fight-creator.component.scss'],
+    imports: [TranslocoDirective, CdkDropListGroup, NgClass, CdkDropList, TeamListComponent, TeamCardComponent, BiitButtonModule, TranslocoPipe]
 })
 export class SenbatsuFightCreatorComponent extends FightCreator implements OnInit {
 

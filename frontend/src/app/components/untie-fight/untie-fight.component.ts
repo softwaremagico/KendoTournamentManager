@@ -3,13 +3,16 @@ import {Duel} from "../../models/duel";
 import {DuelChangedService} from "../../services/notifications/duel-changed.service";
 import {KendoComponent} from "../kendo-component";
 import {takeUntil} from "rxjs";
+import { MatIcon } from '@angular/material/icon';
+import { DuelComponent } from '../fight/duel/duel.component';
+import { NgClass } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'untie-fight',
-  templateUrl: './untie-fight.component.html',
-  styleUrls: ['./untie-fight.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'untie-fight',
+    templateUrl: './untie-fight.component.html',
+    styleUrls: ['./untie-fight.component.scss'],
+    imports: [MatIcon, DuelComponent, NgClass]
 })
 export class UntieFightComponent extends KendoComponent implements OnInit {
 

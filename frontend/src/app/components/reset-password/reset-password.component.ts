@@ -1,23 +1,27 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
 import {InputLimits} from "../../utils/input-limits";
 import {PasswordFormValidationFields} from "./password-form-validation-fields";
 import {AuthenticatedUser} from "../../models/authenticated-user";
 import {UserService} from "../../services/user.service";
-import {provideTranslocoScope, TranslocoService} from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {UserSessionService} from "../../services/user-session.service";
 import {PasswordGenerator} from "../../utils/random/password-generator";
 import {RbacActivity} from "../../services/rbac/rbac.activity";
 import {MessageService} from "../../services/message.service";
-import {BiitProgressBarType, BiitSnackbarService} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitSnackbarService, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
+import { MapGetPipeModule } from '@biit-solutions/wizardry-theme/utils';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'reset-password',
-  templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.scss'],
-  providers: [provideTranslocoScope({scope: '/', alias: ''}), provideTranslocoScope({scope: 'validation', alias: 'v'})]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'reset-password',
+    templateUrl: './reset-password.component.html',
+    styleUrls: ['./reset-password.component.scss'],
+    providers: [provideTranslocoScope({ scope: '/', alias: '' }), provideTranslocoScope({ scope: 'validation', alias: 'v' })],
+    imports: [TranslocoDirective, BiitProgressBarModule, BiitInputTextModule, FormsModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe, MapGetPipeModule]
 })
 export class ResetPasswordComponent implements OnInit {
 

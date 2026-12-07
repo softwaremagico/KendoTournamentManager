@@ -2,26 +2,30 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 import {AuthenticatedUser} from "../../models/authenticated-user";
 import {AuthenticatedUserFormValidationFields} from "./authenticated-user-form-validation-fields";
 import {RbacService} from "../../services/rbac/rbac.service";
-import {provideTranslocoScope, TranslocoService} from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {BiitSnackbarService, NotificationType} from "@biit-solutions/wizardry-theme/info";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {InputLimits} from "../../utils/input-limits";
 import {UserSessionService} from "../../services/user-session.service";
 import {PasswordGenerator} from "../../utils/random/password-generator";
-import {Type} from "@biit-solutions/wizardry-theme/inputs";
+import { Type, BiitInputTextModule } from "@biit-solutions/wizardry-theme/inputs";
 import {UserService} from "../../services/user.service";
-import {ErrorHandler} from "@biit-solutions/wizardry-theme/utils";
+import { ErrorHandler, MapGetPipeModule } from "@biit-solutions/wizardry-theme/utils";
 import {Observable} from "rxjs";
 import {RbacActivity} from "../../services/rbac/rbac.activity";
 import {ActivityService} from "../../services/rbac/activity.service";
+import { BiitTabGroupModule } from '@biit-solutions/wizardry-theme/navigation';
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'authenticated-user-form',
-  templateUrl: './authenticated-user-form.component.html',
-  styleUrls: ['./authenticated-user-form.component.scss'],
-  providers: [provideTranslocoScope({scope: '/', alias: 't'}), provideTranslocoScope({scope: 'validation', alias: 'v'})]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'authenticated-user-form',
+    templateUrl: './authenticated-user-form.component.html',
+    styleUrls: ['./authenticated-user-form.component.scss'],
+    providers: [provideTranslocoScope({ scope: '/', alias: 't' }), provideTranslocoScope({ scope: 'validation', alias: 'v' })],
+    imports: [TranslocoDirective, BiitTabGroupModule, BiitInputTextModule, FormsModule, BiitButtonModule, MapGetPipeModule, HasPermissionPipe]
 })
 export class AuthenticatedUserFormComponent extends RbacBasedComponent implements OnInit {
 

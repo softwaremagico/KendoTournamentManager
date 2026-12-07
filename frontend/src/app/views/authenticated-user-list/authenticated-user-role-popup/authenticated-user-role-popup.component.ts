@@ -1,25 +1,31 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {AuthenticatedUser} from "../../../models/authenticated-user";
-import {TRANSLOCO_SCOPE, TranslocoService} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {UserRoles} from "../../../services/rbac/user-roles";
 import {RbacService} from "../../../services/rbac/rbac.service";
 import {RbacBasedComponent} from "../../../components/RbacBasedComponent";
 import {UserService} from "../../../services/user.service";
 import {MessageService} from "../../../services/message.service";
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { BiitDropdownModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
+import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { DropdownInterfacePipe } from '../../../pipes/dropdown-interface-pipe/dropdown-interface.pipe';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'authenticated-user-role-popup',
-  templateUrl: './authenticated-user-role-popup.component.html',
-  styleUrls: ['./authenticated-user-role-popup.component.scss'],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      multi: true,
-      useValue: {scope: '/', alias: 't'}
-    }
-  ]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'authenticated-user-role-popup',
+    templateUrl: './authenticated-user-role-popup.component.html',
+    styleUrls: ['./authenticated-user-role-popup.component.scss'],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            multi: true,
+            useValue: { scope: '/', alias: 't' }
+        }
+    ],
+    imports: [TranslocoDirective, BiitPopupModule, BiitDropdownModule, FormsModule, BiitButtonModule, TranslocoPipe, DropdownInterfacePipe, HasPermissionPipe]
 })
 export class AuthenticatedUserRolePopupComponent extends RbacBasedComponent implements OnInit {
   @Input() user: AuthenticatedUser | null;

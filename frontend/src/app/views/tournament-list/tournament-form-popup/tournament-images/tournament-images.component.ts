@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {Tournament} from "../../../../models/tournament";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {TournamentExtendedProperty} from "../../../../models/tournament-extended-property.model";
 import {TournamentExtraPropertyKey} from "../../../../models/tournament-extra-property-key";
 import {TournamentExtendedPropertiesService} from "../../../../services/tournament-extended-properties.service";
@@ -10,17 +10,20 @@ import {MessageService} from "../../../../services/message.service";
 import {FileService} from "../../../../services/file.service";
 import {ImageCompression} from "../../../../models/image-compression";
 import {TournamentImageType} from "../../../../models/tournament-image-type";
-import {TranslocoService} from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import {Participant} from "../../../../models/participant";
 import {TournamentService} from "../../../../services/tournament.service";
 import {takeUntil} from "rxjs";
+import { BiitTabGroupModule } from '@biit-solutions/wizardry-theme/navigation';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { HasPermissionPipe } from '../../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'tournament-images',
-  templateUrl: './tournament-images.component.html',
-  styleUrls: ['./tournament-images.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'tournament-images',
+    templateUrl: './tournament-images.component.html',
+    styleUrls: ['./tournament-images.component.scss'],
+    imports: [BiitProgressBarModule, TranslocoDirective, BiitTabGroupModule, BiitIconButtonModule, BiitButtonModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentImagesComponent extends RbacBasedComponent implements OnInit {
   @Input()

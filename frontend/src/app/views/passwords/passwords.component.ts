@@ -1,26 +1,23 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
-import {
-  AbstractControl,
-  FormGroupDirective,
-  NgForm,
-  UntypedFormControl,
-  UntypedFormGroup,
-  ValidationErrors,
-  ValidatorFn,
-  Validators
-} from "@angular/forms";
+import { AbstractControl, FormGroupDirective, NgForm, UntypedFormControl, UntypedFormGroup, ValidationErrors, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import {ErrorStateMatcher} from "@angular/material/core";
 import {UserService} from "../../services/user.service";
 import {MessageService} from "../../services/message.service";
 import {RbacBasedComponent} from "../../components/RbacBasedComponent";
 import {RbacService} from "../../services/rbac/rbac.service";
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel, MatError, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-passwords',
-  templateUrl: './passwords.component.html',
-  styleUrls: ['./passwords.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-passwords',
+    templateUrl: './passwords.component.html',
+    styleUrls: ['./passwords.component.scss'],
+    imports: [MatCard, MatCardContent, FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatIcon, MatSuffix, MatButton, TranslocoPipe]
 })
 export class PasswordsComponent extends RbacBasedComponent implements OnInit {
 

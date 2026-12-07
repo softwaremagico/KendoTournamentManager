@@ -3,7 +3,7 @@ import {Action} from "../../../action";
 import {Tournament} from "../../../models/tournament";
 import {TeamListData} from "../../../components/basic/team-list/team-list-data";
 import {TeamService} from "../../../services/team.service";
-import {CdkDragDrop, transferArrayItem} from "@angular/cdk/drag-drop";
+import { CdkDragDrop, transferArrayItem, CdkDropListGroup, CdkDropList } from "@angular/cdk/drag-drop";
 import {Team} from "../../../models/team";
 import {RbacBasedComponent} from "../../../components/RbacBasedComponent";
 import {RbacService} from "../../../services/rbac/rbac.service";
@@ -19,16 +19,24 @@ import {LeagueFightsOrder} from "../../../models/league-fights-order";
 import {Participant} from "../../../models/participant";
 import {ScoreOfCompetitor} from "../../../models/score-of-competitor";
 import {RankingService} from "../../../services/ranking.service";
-import {BiitProgressBarType} from "@biit-solutions/wizardry-theme/info";
+import { BiitProgressBarType, BiitProgressBarModule } from "@biit-solutions/wizardry-theme/info";
 import {takeUntil} from "rxjs";
 import {random} from "../../../utils/random/random";
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { TeamListComponent } from '../../../components/basic/team-list/team-list.component';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { TeamCardComponent } from '../../../components/team-card/team-card.component';
+import { MatTooltip } from '@angular/material/tooltip';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { TournamentExtraPropertiesFormComponent } from '../../../forms/tournament-extra-properties-form/tournament-extra-properties-form.component';
+import { HasPermissionPipe } from '../../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'league-generator',
-  templateUrl: './league-generator.component.html',
-  styleUrls: ['./league-generator.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'league-generator',
+    templateUrl: './league-generator.component.html',
+    styleUrls: ['./league-generator.component.scss'],
+    imports: [TranslocoDirective, BiitProgressBarModule, CdkDropListGroup, CdkDropList, TeamListComponent, BiitIconButtonModule, TeamCardComponent, BiitButtonModule, MatTooltip, BiitPopupModule, TournamentExtraPropertiesFormComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class LeagueGeneratorComponent extends RbacBasedComponent implements OnInit {
 

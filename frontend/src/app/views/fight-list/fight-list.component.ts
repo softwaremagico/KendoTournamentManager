@@ -33,13 +33,30 @@ import {ProjectModeChangedService} from "../../services/notifications/project-mo
 import {TournamentImageType} from "../../models/tournament-image-type";
 import {FileService} from "../../services/file.service";
 import {Participant} from "../../models/participant";
+import { MatSpinnerOverlayComponent } from '../../components/mat-spinner-overlay/mat-spinner-overlay.component';
+import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
+import { BiitIconButtonModule, BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatDivider } from '@angular/material/list';
+import { FilterComponent } from '../../components/basic/filter/filter.component';
+import { NgClass } from '@angular/common';
+import { FightComponent } from '../../components/fight/fight.component';
+import { UntieFightComponent } from '../../components/untie-fight/untie-fight.component';
+import { TimerComponent } from '../../components/timer/timer.component';
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { CompetitorsRankingComponent } from '../../components/competitors-ranking/competitors-ranking.component';
+import { TeamRankingComponent } from '../../components/team-ranking/team-ranking.component';
+import { FightCreator } from '../../components/fight-creator/fight-creator.component';
+import { SenbatsuFightCreatorComponent } from '../../components/senbatsu-fight-creator/senbatsu-fight-creator.component';
+import { LeagueGeneratorComponent } from './league-generator/league-generator.component';
+import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'fight-list',
-  templateUrl: './fight-list.component.html',
-  styleUrls: ['./fight-list.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'fight-list',
+    templateUrl: './fight-list.component.html',
+    styleUrls: ['./fight-list.component.scss'],
+    imports: [MatSpinnerOverlayComponent, TranslocoDirective, BiitIconButtonModule, MatIcon, MatDivider, FilterComponent, NgClass, FightComponent, UntieFightComponent, TimerComponent, BiitPopupModule, CompetitorsRankingComponent, TeamRankingComponent, BiitButtonModule, FightCreator, SenbatsuFightCreatorComponent, LeagueGeneratorComponent, TranslocoPipe, HasPermissionPipe]
 })
 export class FightListComponent extends RbacBasedComponent implements OnInit, OnDestroy {
 

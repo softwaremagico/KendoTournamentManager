@@ -1,18 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input, ViewChild} from '@angular/core';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexLegend,
-  ApexMarkers,
-  ApexPlotOptions,
-  ApexStroke,
-  ApexTitleSubtitle,
-  ApexTooltip,
-  ApexXAxis,
-  ChartComponent
-} from "ng-apexcharts";
+import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexLegend, ApexMarkers, ApexPlotOptions, ApexStroke, ApexTitleSubtitle, ApexTooltip, ApexXAxis, ChartComponent, NgApexchartsModule } from "ng-apexcharts";
 import {StackedBarsData} from "../stacked-bars-chart/stacked-bars-chart-data";
 import {RadarChartData} from "./radar-chart-data";
 import {CustomChartComponent} from "../custom-chart-component";
@@ -34,11 +21,11 @@ type RadarChartOptions = {
 };
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-radar-chart',
-  templateUrl: './radar-chart.component.html',
-  styleUrls: ['./radar-chart.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-radar-chart',
+    templateUrl: './radar-chart.component.html',
+    styleUrls: ['./radar-chart.component.scss'],
+    imports: [NgApexchartsModule]
 })
 export class RadarChartComponent extends CustomChartComponent {
 

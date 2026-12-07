@@ -2,10 +2,7 @@ import {Pipe, PipeTransform} from '@angular/core';
 import {Duel} from "../../models/duel";
 import {Score} from "../../models/score";
 
-@Pipe({
-  standalone: false,
-  name: 'draw'
-})
+@Pipe({ name: 'draw' })
 export class DrawPipe implements PipeTransform {
 
   transform(duel: Duel, ...args: unknown[]): boolean {

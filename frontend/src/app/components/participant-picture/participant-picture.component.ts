@@ -5,13 +5,15 @@ import {NameUtilsService} from "../../services/name-utils.service";
 import {ParticipantImage} from "../../models/participant-image.model";
 import {KendoComponent} from "../kendo-component";
 import {takeUntil} from "rxjs";
+import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
+import { PictureDialogBoxComponent } from './picture-dialog-box/picture-dialog-box.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'participant-picture',
-  templateUrl: './participant-picture.component.html',
-  styleUrls: ['./participant-picture.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'participant-picture',
+    templateUrl: './participant-picture.component.html',
+    styleUrls: ['./participant-picture.component.scss'],
+    imports: [BiitPopupModule, PictureDialogBoxComponent]
 })
 export class ParticipantPictureComponent extends KendoComponent implements OnInit {
 

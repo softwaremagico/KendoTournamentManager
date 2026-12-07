@@ -14,9 +14,9 @@ describe('RoleSelectorComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [ RoleSelectorComponent ],
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
+    imports: [RoleSelectorComponent],
+    schemas: [NO_ERRORS_SCHEMA]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(RoleSelectorComponent);
