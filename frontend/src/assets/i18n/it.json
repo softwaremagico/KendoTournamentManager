@@ -902,5 +902,6 @@
   "registrationCreateTeam": "Nuova squadra",
   "registrationEmail": "E-mail",
   "registrationPhone": "Telefono",
-  "registrationContactOptional": "Visibile solo agli organizzatori durante la revisione."
+  "registrationContactOptional": "Visibile solo agli organizzatori durante la revisione.",
+  "registrationAllowTeamSelection": "Consenti ai partecipanti di scegliere una squadra"
 }

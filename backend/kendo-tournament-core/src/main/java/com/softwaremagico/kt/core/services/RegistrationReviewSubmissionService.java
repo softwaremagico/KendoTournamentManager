@@ -27,16 +27,19 @@ import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
 import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.TeamProvider;
+import com.softwaremagico.kt.core.providers.TournamentExtraPropertyProvider;
 import com.softwaremagico.kt.persistence.entities.Club;
 import com.softwaremagico.kt.persistence.entities.Participant;
 import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.persistence.entities.Tournament;
+import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
 import com.softwaremagico.kt.persistence.repositories.RegistrationReviewRepository;
 import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import com.softwaremagico.kt.persistence.values.RegistrationReviewStatus;
 import com.softwaremagico.kt.persistence.values.RoleType;
+import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
@@ -53,13 +56,16 @@ public class RegistrationReviewSubmissionService {
     private final TournamentRepository tournaments;
     private final ClubProvider clubs;
     private final TeamProvider teams;
+    private final TournamentExtraPropertyProvider tournamentExtraPropertyProvider;
 
     public RegistrationReviewSubmissionService(RegistrationReviewRepository reviews, TournamentRepository tournaments,
-                                               ClubProvider clubs, TeamProvider teams) {
+                                               ClubProvider clubs, TeamProvider teams,
+                                               TournamentExtraPropertyProvider tournamentExtraPropertyProvider) {
         this.reviews = reviews;
         this.tournaments = tournaments;
         this.clubs = clubs;
         this.teams = teams;
+        this.tournamentExtraPropertyProvider = tournamentExtraPropertyProvider;
     }
 
     /**
@@ -81,8 +87,9 @@ public class RegistrationReviewSubmissionService {
         final Club club = request.getClubId() == null ? null : clubs.get(request.getClubId())
                 .orElseThrow(() -> new ValidateBadRequestException(getClass(), "The selected club does not exist."));
         final RoleType role = request.getRoles().getFirst();
-        final String preference = role == RoleType.COMPETITOR && tournament.getTeamSize() != null
-                && tournament.getTeamSize() > 1 ? trimToNull(request.getTeamPreference()) : null;
+        final boolean teamSelectionEnabled = isTeamSelectionEnabled(tournament);
+        final String preference = role == RoleType.COMPETITOR && teamSelectionEnabled
+                ? trimToNull(request.getTeamPreference()) : null;
         final Team reservedTeam = reserveTeam(tournament, preference, tenantId, request.isNewTeam());
         final Participant normalized = new Participant();
         normalized.setIdCard(request.getIdCard());
@@ -122,6 +129,16 @@ public class RegistrationReviewSubmissionService {
             throw new RegistrationTeamFullException();
         }
         return team;
+    }
+
+    private boolean isTeamSelectionEnabled(Tournament tournament) {
+        final Integer teamSize = tournament.getTeamSize();
+        if (teamSize == null || teamSize <= 1) {
+            return false;
+        }
+        final TournamentExtraProperty property = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION);
+        return property == null || !"false".equalsIgnoreCase(property.getPropertyValue());
     }
 
     private void validate(RegistrationRequestDTO request) {

@@ -37,7 +37,8 @@ public enum TournamentExtraPropertyKey {
     SENBATSU_CHALLENGE_DISTANCE(TournamentType.SENBATSU),
     SWISS_ROUNDS(TournamentType.SWISS),
     SWISS_TIE_BREAK_RULE(TournamentType.SWISS),
-    SWISS_AVOID_REPEATED_PAIRINGS(TournamentType.SWISS);
+    SWISS_AVOID_REPEATED_PAIRINGS(TournamentType.SWISS),
+    ALLOW_PARTICIPANT_TEAM_SELECTION(TournamentType.values());
 
     private final Set<TournamentType> allowedTournaments;
 

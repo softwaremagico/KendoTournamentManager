@@ -26,6 +26,7 @@ import com.softwaremagico.kt.core.exceptions.RegistrationTeamFullException;
 import com.softwaremagico.kt.core.exceptions.RegistrationTeamNameExistsException;
 import com.softwaremagico.kt.core.providers.ClubProvider;
 import com.softwaremagico.kt.core.providers.TeamProvider;
+import com.softwaremagico.kt.core.providers.TournamentExtraPropertyProvider;
 import com.softwaremagico.kt.persistence.entities.Club;
 import com.softwaremagico.kt.persistence.entities.RegistrationReview;
 import com.softwaremagico.kt.persistence.entities.Team;
@@ -50,6 +51,7 @@ public class RegistrationReviewSubmissionServiceTest {
     private TournamentRepository tournaments;
     private ClubProvider clubs;
     private TeamProvider teams;
+    private TournamentExtraPropertyProvider tournamentExtraPropertyProvider;
     private RegistrationReviewSubmissionService service;
     private Tournament tournament;
 
@@ -60,7 +62,8 @@ public class RegistrationReviewSubmissionServiceTest {
         tournaments = Mockito.mock(TournamentRepository.class);
         clubs = Mockito.mock(ClubProvider.class);
         teams = Mockito.mock(TeamProvider.class);
-        service = new RegistrationReviewSubmissionService(reviews, tournaments, clubs, teams);
+        tournamentExtraPropertyProvider = Mockito.mock(TournamentExtraPropertyProvider.class);
+        service = new RegistrationReviewSubmissionService(reviews, tournaments, clubs, teams, tournamentExtraPropertyProvider);
         tournament = new Tournament("Cup", 1, 2, TournamentType.LEAGUE, "editor");
         tournament.setId(7);
         Mockito.when(tournaments.findForRegistrationUpdate(7, 1)).thenReturn(Optional.of(tournament));
@@ -71,6 +74,31 @@ public class RegistrationReviewSubmissionServiceTest {
     @AfterMethod(alwaysRun = true)
     public void clearTenant() {
         TenantContext.clear();
+    }
+
+    @Test
+    public void ignoresTeamPreferenceWhenTeamSelectionIsDisabled() {
+        Mockito.when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION))
+                .thenReturn(new com.softwaremagico.kt.persistence.entities.TournamentExtraProperty(tournament,
+                        com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, "false"));
+
+        final RegistrationRequestDTO request = request();
+        request.setRoles(List.of(RoleType.COMPETITOR));
+        request.setTeamPreference("Existing Team");
+
+        final RegistrationReview review = service.submit(7, request, 1);
+
+        Assert.assertNull(review.getTeamPreference());
+        Assert.assertNull(review.getReservedTeam());
+    }
+
+    @Test
+    public void ignoresTeamPreferenceForIndividualTournament() {
+        tournament.setTeamSize(1);
+        final RegistrationReview review = service.submit(7, request(), 1);
+        Assert.assertNull(review.getTeamPreference());
+        Assert.assertNull(review.getReservedTeam());
     }
 
     @Test

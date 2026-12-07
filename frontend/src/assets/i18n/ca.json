@@ -902,5 +902,6 @@
   "registrationCreateTeam": "Equip nou",
   "registrationEmail": "Correu electrònic",
   "registrationPhone": "Telèfon",
-  "registrationContactOptional": "Visible només per als organitzadors durant la revisió."
+  "registrationContactOptional": "Visible només per als organitzadors durant la revisió.",
+  "registrationAllowTeamSelection": "Permetre que els participants triïn equip"
 }

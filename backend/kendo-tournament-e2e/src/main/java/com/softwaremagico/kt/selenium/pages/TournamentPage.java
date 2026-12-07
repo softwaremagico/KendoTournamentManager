@@ -224,6 +224,24 @@ public class TournamentPage {
         return link;
     }
 
+    public String disableRegistrationTeamSelection(String tournamentName) {
+        table.search(tournamentName);
+        table.selectRowContaining(tournamentName);
+        webDriverClient.waitUntilClickable(By.id("button-registration-qr")).click();
+        final String link = webDriverClient.findVisible(By.cssSelector("#registration-qr-code .link")).getAttribute("href");
+        final By checkbox = By.cssSelector("#registration-allow-team-selection input");
+        webDriverClient.newWait().until(driver -> driver.findElement(checkbox).isEnabled());
+        if (!webDriverClient.newWait().until(driver -> driver.findElement(checkbox)).isSelected()) {
+            throw new AssertionError("Team selection should be enabled by default");
+        }
+        webDriverClient.clickByScript(By.cssSelector("#registration-allow-team-selection label"));
+        webDriverClient.newWait().until(driver -> driver.findElement(checkbox).isEnabled()
+                && !driver.findElement(checkbox).isSelected());
+        webDriverClient.clickWizardryButton(By.id("tournament-qr-close"));
+        webDriverClient.waitUntilInvisible(By.id("registration-qr-code"));
+        return link;
+    }
+
     public String renewRegistrationQrLink(String tournamentName) {
         table.search(tournamentName);
         table.selectRowContaining(tournamentName);

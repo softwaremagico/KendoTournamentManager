@@ -12,13 +12,18 @@ import { MatIcon } from '@angular/material/icon';
 import { BiitButtonModule } from '@biit-solutions/wizardry-theme/button';
 import { BiitPopupModule } from '@biit-solutions/wizardry-theme/popup';
 import { HasPermissionPipe } from '../../pipes/has-permission.pipe';
+import {TournamentExtendedPropertiesService} from '../../services/tournament-extended-properties.service';
+import {TournamentExtendedProperty} from '../../models/tournament-extended-property.model';
+import {TournamentExtraPropertyKey} from '../../models/tournament-extra-property-key';
+import { BiitToggleModule } from '@biit-solutions/wizardry-theme/inputs';
+import { FormsModule } from '@angular/forms';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'tournament-qr-code',
     templateUrl: './tournament-qr-code.component.html',
     styleUrls: ['./tournament-qr-code.component.scss'],
-    imports: [TranslocoDirective, MatSpinnerOverlayComponent, MatIconButton, MatIcon, BiitButtonModule, BiitPopupModule, TranslocoPipe, HasPermissionPipe]
+    imports: [TranslocoDirective, MatSpinnerOverlayComponent, MatIconButton, MatIcon, BiitButtonModule, BiitPopupModule, BiitToggleModule, FormsModule, TranslocoPipe, HasPermissionPipe]
 })
 export class TournamentQrCodeComponent implements OnInit {
 
@@ -35,10 +40,14 @@ export class TournamentQrCodeComponent implements OnInit {
   copied: boolean = false;
   showRenewConfirmation: boolean = false;
   renewalWarning: string = '';
+  allowTeamSelection: boolean = true;
+  teamSelectionBusy: boolean = true;
+  private teamSelectionProperty?: TournamentExtendedProperty;
 
   protected readonly RbacActivity = RbacActivity;
 
   constructor(private readonly qrService: QrService, private readonly userSessionService: UserSessionService, public rbacService: RbacService,
+              private readonly tournamentExtendedPropertiesService: TournamentExtendedPropertiesService,
               @Optional() private readonly translocoService?: TranslocoService) {
   }
 
@@ -49,6 +58,9 @@ export class TournamentQrCodeComponent implements OnInit {
         ? this.qrService.getRegistrationQr(this.tournament, nightMode, this.port)
         : this.qrService.getGuestsQr(this.tournament, nightMode, this.port);
       source.subscribe((_qrCode: QrCode): void => this.applyQrCode(_qrCode));
+      if (this.mode === 'registration') {
+        this.loadTeamSelectionProperty();
+      }
     }
   }
 
@@ -141,5 +153,42 @@ export class TournamentQrCodeComponent implements OnInit {
     }
     this.qrService.renewRegistrationQr(this.tournament, this.userSessionService.getNightMode(), this.port)
       .subscribe((_qrCode: QrCode): void => this.applyQrCode(_qrCode));
+  }
+
+  private loadTeamSelectionProperty(): void {
+    if (!this.tournament?.id) {
+      return;
+    }
+    this.tournamentExtendedPropertiesService.getByTournament(this.tournament)
+      .subscribe((properties: TournamentExtendedProperty[]): void => {
+        this.teamSelectionProperty = properties?.find(property =>
+          property.propertyKey === TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION);
+        this.allowTeamSelection = this.teamSelectionProperty?.propertyValue?.toLowerCase() !== 'false';
+        this.teamSelectionBusy = !properties;
+      });
+  }
+
+  onTeamSelectionChange(value: boolean): void {
+    if (!this.tournament || this.mode !== 'registration' || this.teamSelectionBusy
+      || !this.rbacService.isAllowed(RbacActivity.EDIT_TOURNAMENT)) {
+      return;
+    }
+    const previousValue = this.allowTeamSelection;
+    this.teamSelectionBusy = true;
+    this.allowTeamSelection = value;
+    const property = this.teamSelectionProperty ? {...this.teamSelectionProperty}
+      : new TournamentExtendedProperty(this.tournament, TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION, String(value));
+    property.propertyValue = String(value);
+    const request = this.teamSelectionProperty
+      ? this.tournamentExtendedPropertiesService.update(property)
+      : this.tournamentExtendedPropertiesService.add(property);
+    request.subscribe((saved: TournamentExtendedProperty): void => {
+      if (saved) {
+        this.teamSelectionProperty = saved;
+      } else {
+        this.allowTeamSelection = previousValue;
+      }
+      this.teamSelectionBusy = false;
+    });
   }
 }

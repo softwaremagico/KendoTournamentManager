@@ -123,7 +123,8 @@ public class TournamentProvider extends CrudProvider<Tournament, Integer, Tourna
     private void setDefaultProperties(Tournament tournament, String username) {
         final List<TournamentExtraProperty> properties = tournamentExtraPropertyRepository.findDistinctPropertyKeyByCreatedByHashOrderByCreatedAtDesc(username);
         properties.removeIf(tournamentExtraProperty ->
-                Objects.equals(tournamentExtraProperty.getTournament().getId(), tournament.getId())
+                tournamentExtraProperty.getPropertyKey() == TournamentExtraPropertyKey.ALLOW_PARTICIPANT_TEAM_SELECTION
+                        || Objects.equals(tournamentExtraProperty.getTournament().getId(), tournament.getId())
                         || !tournamentExtraProperty.getPropertyKey().getAllowedTournaments().contains(tournament.getType()));
         final List<TournamentExtraProperty> newProperties = new ArrayList<>();
         properties.forEach(tournamentExtraProperty -> {

@@ -153,7 +153,7 @@ public class RegistrationPage {
                 competitor ? new String[]{COMPETITOR_LABEL, "competitor", "Competitor"}
                         : new String[]{REFEREE_LABEL, "referee", "Referee"});
         final By teamPreferenceLocator = By.id("registration-team-preference");
-        if (competitor) {
+        if (competitor && !webDriverClient.findAll(By.id("registration-new-team")).isEmpty()) {
             if (!webDriverClient.findAll(By.id("registration-new-team")).isEmpty()) {
                 webDriverClient.clickByScript(By.cssSelector("#registration-new-team label"));
             }
