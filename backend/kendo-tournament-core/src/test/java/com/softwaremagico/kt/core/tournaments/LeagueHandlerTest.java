@@ -31,6 +31,7 @@ import com.softwaremagico.kt.persistence.entities.Group;
 import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
+import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import com.softwaremagico.kt.persistence.values.LeagueFightsOrder;
 import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import com.softwaremagico.kt.persistence.values.TournamentType;
@@ -41,6 +42,7 @@ import org.testng.annotations.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -66,6 +68,9 @@ public class LeagueHandlerTest {
 
     @Mock
     private TournamentExtraPropertyProvider tournamentExtraPropertyProvider;
+
+    @Mock
+    private TournamentRepository tournamentRepository;
 
     private TestLeagueHandler handler;
 
@@ -415,6 +420,75 @@ public class LeagueHandlerTest {
     @Test
     public void shouldDoNothingWhenCreatingNextLevel() throws com.softwaremagico.kt.core.exceptions.TournamentFinishedException {
         handler.createNextLevel(tournament());
+    }
+
+    @Test
+    public void shouldReturnDefaultDrawResolutionWhenMissing() {
+        final Tournament tournament = tournament();
+        final TournamentExtraProperty property = new TournamentExtraProperty(tournament,
+                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.BOTH_ELIMINATED.name());
+
+        when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.BOTH_ELIMINATED.name())).thenReturn(property);
+
+        assertEquals(handler.getDrawResolution(tournament), DrawResolution.BOTH_ELIMINATED);
+    }
+
+    @Test
+    public void shouldReturnKingIndexWithResolvedTournament() {
+        final Tournament tournament = tournament();
+        final Tournament storedTournament = new Tournament("Stored", 1, 3, TournamentType.LEAGUE, "tester");
+        storedTournament.setId(202);
+        final TournamentExtraProperty property = new TournamentExtraProperty(storedTournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1");
+
+        when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1")).thenReturn(property);
+        when(tournamentRepository.findById(202)).thenReturn(Optional.of(tournament));
+
+        assertSame(handler.getKingIndex(tournament, tournamentRepository).getTournament(), tournament);
+    }
+
+    @Test
+    public void shouldFallbackToFirstKingIndexWhenStoredValueIsInvalid() {
+        final Tournament tournament = tournament();
+        final Team team1 = new Team("team-1", tournament);
+        final Team team2 = new Team("team-2", tournament);
+        final TournamentExtraProperty property = new TournamentExtraProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "not-a-number");
+
+        when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1")).thenReturn(property);
+        when(tournamentRepository.findById(202)).thenReturn(Optional.of(tournament));
+        when(tournamentExtraPropertyProvider.save(any(TournamentExtraProperty.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        final Team nextTeam = handler.getNextKingTeam(List.of(team1, team2), List.of(), List.of(),
+                tournament, tournamentRepository);
+
+        assertSame(nextTeam, team1);
+        assertEquals(property.getPropertyValue(), "2");
+    }
+
+    @Test
+    public void shouldSkipLoserAlreadyUsedAsForbiddenWinner() {
+        final Tournament tournament = tournament();
+        final Team team1 = new Team("team-1", tournament);
+        final Team team2 = new Team("team-2", tournament);
+        final TournamentExtraProperty property = new TournamentExtraProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1");
+
+        when(tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
+                TournamentExtraPropertyKey.KING_INDEX, "1")).thenReturn(property);
+        when(tournamentRepository.findById(202)).thenReturn(Optional.of(tournament));
+        when(tournamentExtraPropertyProvider.save(any(TournamentExtraProperty.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        final Team nextTeam = handler.getNextKingTeam(List.of(team1, team2), List.of(team1), List.of(team2),
+                tournament, tournamentRepository);
+
+        assertSame(nextTeam, team2);
+        assertEquals(property.getPropertyValue(), "5");
     }
 
     private Tournament tournament() {

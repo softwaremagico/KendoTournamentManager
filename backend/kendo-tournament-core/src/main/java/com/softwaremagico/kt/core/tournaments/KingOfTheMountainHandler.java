@@ -30,16 +30,12 @@ import com.softwaremagico.kt.core.providers.TeamProvider;
 import com.softwaremagico.kt.core.providers.TournamentExtraPropertyProvider;
 import com.softwaremagico.kt.persistence.entities.Fight;
 import com.softwaremagico.kt.persistence.entities.Group;
-import com.softwaremagico.kt.persistence.entities.Team;
 import com.softwaremagico.kt.persistence.entities.Tournament;
 import com.softwaremagico.kt.persistence.entities.TournamentExtraProperty;
 import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -85,51 +81,7 @@ public class KingOfTheMountainHandler extends LeagueHandler {
     @Override
     public List<Fight> generateNextFights(Tournament tournament, String createdBy) {
         final Group group = groupProvider.getGroups(tournament).getFirst();
-        final Fight lastFight = group.getFights().get(group.getFights().size() - 1);
-
-        final Fight newFight = new Fight();
-        newFight.setTournament(tournament);
-        //Previous winner with no draw
-        if (lastFight.getWinner() != null) {
-            newFight.setTeam1(lastFight.getWinner());
-            newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getWinner()),
-                    Collections.singletonList(lastFight.getLoser()), tournament));
-        } else {
-            final DrawResolution drawResolution = getDrawResolution(tournament);
-            switch (drawResolution) {
-                case BOTH_ELIMINATED -> {
-                    newFight.setTeam1(getNextTeam(group.getTeams(), new ArrayList<>(),
-                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2()), tournament));
-                    newFight.setTeam2(getNextTeam(group.getTeams(), new ArrayList<>(),
-                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2(), newFight.getTeam1()), tournament));
-                }
-                case OLDEST_ELIMINATED -> {
-                    //Oldest is Team1 always.
-                    newFight.setTeam1(lastFight.getTeam2());
-                    newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam2()),
-                            Collections.singletonList(lastFight.getTeam1()), tournament));
-                }
-                case NEWEST_ELIMINATED -> {
-                    //Newest is Team2 always.
-                    newFight.setTeam1(lastFight.getTeam1());
-                    newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam1()),
-                            Collections.singletonList(lastFight.getTeam2()), tournament));
-                }
-                default -> {
-                    // Ignore.
-                }
-            }
-        }
-        newFight.generateDuels(createdBy);
-        //Fight is saved in a group by cascade.
-        group.getFights().add(newFight);
-        groupProvider.save(group);
-        return Collections.singletonList(newFight);
-    }
-
-
-    private Team getNextTeam(List<Team> teams, List<Team> winners, List<Team> losers, Tournament tournament) {
-        return getNextKingTeam(teams, winners, losers, tournament, tournamentRepository);
+        return generateNextKingFight(tournament, group, createdBy, tournamentRepository);
     }
 
     @Override

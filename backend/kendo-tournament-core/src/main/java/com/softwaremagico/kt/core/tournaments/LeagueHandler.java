@@ -37,10 +37,13 @@ import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
+
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import com.softwaremagico.kt.persistence.repositories.TournamentRepository;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -121,9 +124,13 @@ public abstract class LeagueHandler implements ITournamentManager {
         return extraProperty;
     }
 
+    protected DrawResolution getDefaultDrawResolution() {
+        return DrawResolution.BOTH_ELIMINATED;
+    }
+
     public DrawResolution getDrawResolution(Tournament tournament) {
         final TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
-                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.BOTH_ELIMINATED.name());
+                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, getDefaultDrawResolution().name());
         return DrawResolution.getFromTag(extraProperty.getPropertyValue());
     }
 
@@ -168,6 +175,51 @@ public abstract class LeagueHandler implements ITournamentManager {
         extraProperty.setPropertyValue(String.valueOf(kingIndex.get()));
         tournamentExtraPropertyProvider.save(extraProperty);
         return nextTeam;
+    }
+
+    protected List<Fight> generateNextKingFight(Tournament tournament, Group group, String createdBy,
+                                                TournamentRepository tournamentRepository) {
+        final Fight lastFight = group.getFights().get(group.getFights().size() - 1);
+
+        final Fight newFight = new Fight();
+        newFight.setTournament(tournament);
+        // Previous winner with no draw
+        if (lastFight.getWinner() != null) {
+            newFight.setTeam1(lastFight.getWinner());
+            newFight.setTeam2(getNextKingTeam(group.getTeams(), Collections.singletonList(lastFight.getWinner()),
+                    Collections.singletonList(lastFight.getLoser()), tournament, tournamentRepository));
+        } else {
+            final DrawResolution drawResolution = getDrawResolution(tournament);
+            switch (drawResolution) {
+                case BOTH_ELIMINATED -> {
+                    newFight.setTeam1(getNextKingTeam(group.getTeams(), new ArrayList<>(),
+                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2()), tournament, tournamentRepository));
+                    newFight.setTeam2(getNextKingTeam(group.getTeams(), new ArrayList<>(),
+                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2(), newFight.getTeam1()), tournament,
+                            tournamentRepository));
+                }
+                case OLDEST_ELIMINATED -> {
+                    //Oldest is Team1 always.
+                    newFight.setTeam1(lastFight.getTeam2());
+                    newFight.setTeam2(getNextKingTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam2()),
+                            Collections.singletonList(lastFight.getTeam1()), tournament, tournamentRepository));
+                }
+                case NEWEST_ELIMINATED -> {
+                    //Newest is Team2 always.
+                    newFight.setTeam1(lastFight.getTeam1());
+                    newFight.setTeam2(getNextKingTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam1()),
+                            Collections.singletonList(lastFight.getTeam2()), tournament, tournamentRepository));
+                }
+                default -> {
+                    // Ignore.
+                }
+            }
+        }
+        newFight.generateDuels(createdBy);
+        //Fight is saved in a group by cascade.
+        group.getFights().add(newFight);
+        groupProvider.save(group);
+        return Collections.singletonList(newFight);
     }
 
 

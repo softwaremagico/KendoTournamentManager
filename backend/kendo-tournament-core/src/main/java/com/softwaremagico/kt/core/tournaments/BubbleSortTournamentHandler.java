@@ -39,8 +39,6 @@ import com.softwaremagico.kt.persistence.values.TournamentExtraPropertyKey;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -124,51 +122,12 @@ public class BubbleSortTournamentHandler extends LeagueHandler {
             return fights;
         }
 
-
-        final Fight lastFight = group.getFights().get(group.getFights().size() - 1);
-
-        final Fight newFight = new Fight();
-        newFight.setTournament(tournament);
-        // Previous winner with no draw
-        if (lastFight.getWinner() != null) {
-            newFight.setTeam1(lastFight.getWinner());
-            newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getWinner()),
-                    Collections.singletonList(lastFight.getLoser()), tournament));
-        } else {
-            final DrawResolution drawResolution = getDrawResolution(tournament);
-            switch (drawResolution) {
-                case BOTH_ELIMINATED -> {
-                    newFight.setTeam1(getNextTeam(group.getTeams(), new ArrayList<>(),
-                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2()), tournament));
-                    newFight.setTeam2(getNextTeam(group.getTeams(), new ArrayList<>(),
-                            Arrays.asList(lastFight.getTeam1(), lastFight.getTeam2(), newFight.getTeam1()), tournament));
-                }
-                case OLDEST_ELIMINATED -> {
-                    //Oldest is Team1 always.
-                    newFight.setTeam1(lastFight.getTeam2());
-                    newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam2()),
-                            Collections.singletonList(lastFight.getTeam1()), tournament));
-                }
-                case NEWEST_ELIMINATED -> {
-                    //Newest is Team2 always.
-                    newFight.setTeam1(lastFight.getTeam1());
-                    newFight.setTeam2(getNextTeam(group.getTeams(), Collections.singletonList(lastFight.getTeam1()),
-                            Collections.singletonList(lastFight.getTeam2()), tournament));
-                }
-                default -> {
-                    // Ignore.
-                }
-            }
-        }
-        newFight.generateDuels(createdBy);
-        //Fight is saved in a group by cascade.
-        group.getFights().add(newFight);
-        groupProvider.save(group);
-        return Collections.singletonList(newFight);
+        return generateNextKingFight(tournament, group, createdBy, tournamentRepository);
     }
 
-    private Team getNextTeam(List<Team> teams, List<Team> winners, List<Team> losers, Tournament tournament) {
-        return getNextKingTeam(teams, winners, losers, tournament, tournamentRepository);
+    @Override
+    protected DrawResolution getDefaultDrawResolution() {
+        return DrawResolution.OLDEST_ELIMINATED;
     }
 
     @Override
@@ -285,29 +244,5 @@ public class BubbleSortTournamentHandler extends LeagueHandler {
         group.setIndex(index);
         group.setTeams(teams);
         return addGroup(tournament, group);
-    }
-
-    public TournamentExtraProperty getKingIndex(Tournament tournament) {
-        TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
-                TournamentExtraPropertyKey.KING_INDEX);
-        if (extraProperty == null) {
-            extraProperty = tournamentExtraPropertyProvider.save(new TournamentExtraProperty(tournament,
-                    TournamentExtraPropertyKey.KING_INDEX, "1"));
-        } else {
-            //It is 'lazy' the tournament.
-            extraProperty.setTournament(tournamentRepository.findById(extraProperty.getTournament().getId()).orElse(null));
-        }
-        return extraProperty;
-    }
-
-    public DrawResolution getDrawResolution(Tournament tournament) {
-        TournamentExtraProperty extraProperty = tournamentExtraPropertyProvider.getByTournamentAndProperty(tournament,
-                TournamentExtraPropertyKey.KING_DRAW_RESOLUTION);
-        if (extraProperty == null) {
-            extraProperty = tournamentExtraPropertyProvider.save(new TournamentExtraProperty(tournament,
-                    TournamentExtraPropertyKey.KING_DRAW_RESOLUTION, DrawResolution.OLDEST_ELIMINATED.name()));
-        }
-
-        return DrawResolution.getFromTag(extraProperty.getPropertyValue());
     }
 }
