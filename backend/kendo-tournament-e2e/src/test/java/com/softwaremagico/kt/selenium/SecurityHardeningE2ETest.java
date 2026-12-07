@@ -26,6 +26,7 @@ import com.softwaremagico.kt.selenium.pages.FightPage;
 import com.softwaremagico.kt.selenium.pages.LoginPage;
 import com.softwaremagico.kt.selenium.pages.ParticipantPage;
 import com.softwaremagico.kt.selenium.pages.TournamentPage;
+import com.sun.net.httpserver.HttpServer;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -35,6 +36,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.net.URI;
+import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -42,6 +44,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
 
 /**
  * End-to-end coverage for the security hardening introduced after the audit:
@@ -104,6 +107,31 @@ public class SecurityHardeningE2ETest {
             Assert.assertTrue(response.body().contains("http-equiv=\"Content-Security-Policy\""),
                     "The existing enforced meta policy must remain in place.");
             Assert.assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
+        }
+    }
+
+    @Test
+    public void reportOnlyFramePolicyDoesNotBlockCrossOriginEmbedding() throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            final byte[] body = ("<!doctype html><iframe id=\"embedded\" src=\"" + BASE_URL + "/\"></iframe>")
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+            exchange.sendResponseHeaders(200, body.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(body);
+            }
+        });
+        server.start();
+        final WebDriver driver = createDriver();
+        try {
+            driver.get("http://127.0.0.1:" + server.getAddress().getPort() + "/");
+            final WebDriverClient browser = new WebDriverClient(driver);
+            driver.switchTo().frame(browser.findVisible(By.id("embedded")));
+            browser.findVisible(By.id("login"));
+        } finally {
+            quit(driver);
+            server.stop(0);
         }
     }
 

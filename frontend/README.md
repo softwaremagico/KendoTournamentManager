@@ -41,6 +41,26 @@ separately. After validating all deployments, enforcement can be considered as a
 separate change. The report-only header does not replace an enforced
 `frame-ancestors` header at a reverse proxy.
 
+For an opt-in evaluation, operators can configure their own reporting service
+and add a policy with `report-uri` and/or `report-to` on the **HTML response**.
+For example, after replacing the endpoint with a real, trusted HTTPS service:
+
+```nginx
+add_header Reporting-Endpoints 'csp="https://reports.example.org/csp"' always;
+add_header Content-Security-Policy-Report-Only "frame-ancestors 'self'; report-to csp; report-uri https://reports.example.org/csp" always;
+```
+
+Configure this in the location that actually serves `index.html`, including
+internal redirects from `/`; nginx `add_header` inheritance changes when a
+location defines its own headers. The legacy `report-uri` provides compatibility
+with browsers lacking the Reporting API. Browser support and report delivery
+vary, so verify them in each supported browser with both same-origin and
+cross-origin embedding before drawing conclusions. Do not send reports to the
+example domain. CSP reports can contain page URLs and other potentially
+sensitive data: restrict access and retention, rate-limit the collector and
+avoid recording URL fragments, query strings or credentials. The application
+does not provide or operate a reporting collector.
+
 ## Description
 
 This is the **Angular frontend** for the [Kendo Tournament Manager NG](https://github.com/softwaremagico/KendoTournamentManager),
