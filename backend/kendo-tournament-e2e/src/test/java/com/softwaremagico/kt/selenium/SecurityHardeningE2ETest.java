@@ -45,6 +45,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * End-to-end coverage for the security hardening introduced after the audit:
@@ -129,6 +132,54 @@ public class SecurityHardeningE2ETest {
             final WebDriverClient browser = new WebDriverClient(driver);
             driver.switchTo().frame(browser.findVisible(By.id("embedded")));
             browser.findVisible(By.id("login"));
+        } finally {
+            quit(driver);
+            server.stop(0);
+        }
+    }
+
+    @Test
+    public void reportOnlyFramePolicyCanSendReportsToAnOptInCollector() throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        final CountDownLatch received = new CountDownLatch(1);
+        final AtomicReference<String> report = new AtomicReference<>();
+        server.createContext("/report", exchange -> {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                report.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                received.countDown();
+            }
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+        });
+        server.createContext("/child", exchange -> {
+            final byte[] body = "<!doctype html><p id=\"loaded\">Loaded</p>".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+            exchange.getResponseHeaders().set("Content-Security-Policy-Report-Only",
+                    "frame-ancestors 'self'; report-uri /report");
+            exchange.sendResponseHeaders(200, body.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(body);
+            }
+        });
+        server.createContext("/", exchange -> {
+            final String child = "http://localhost:" + server.getAddress().getPort() + "/child";
+            final byte[] body = ("<!doctype html><iframe id=\"embedded\" src=\"" + child + "\"></iframe>")
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
+            exchange.sendResponseHeaders(200, body.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(body);
+            }
+        });
+        server.start();
+        final WebDriver driver = createDriver();
+        try {
+            driver.get("http://127.0.0.1:" + server.getAddress().getPort() + "/");
+            final WebDriverClient browser = new WebDriverClient(driver);
+            driver.switchTo().frame(browser.findVisible(By.id("embedded")));
+            browser.findVisible(By.id("loaded"));
+            Assert.assertTrue(received.await(10, TimeUnit.SECONDS), "A CSP report should reach the opt-in collector.");
+            Assert.assertTrue(report.get().contains("frame-ancestors"), "The report must identify the violated directive.");
         } finally {
             quit(driver);
             server.stop(0);
