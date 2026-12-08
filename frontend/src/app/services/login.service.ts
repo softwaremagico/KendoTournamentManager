@@ -275,7 +275,7 @@ export class LoginService {
   }
 
   private renew(): Observable<HttpResponse<unknown>> {
-    return this.http.get<unknown>(`${this.baseUrl}/jwt/renew`, {observe: 'response'}).pipe(
+    return this.http.post<unknown>(`${this.baseUrl}/jwt/renew`, {}, {observe: 'response'}).pipe(
       tap({
         next: () => console.info(`Renewing JWT successfully!`)
       })

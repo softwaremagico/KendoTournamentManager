@@ -149,6 +149,13 @@ describe('LoginService', () => {
     }
   });
 
+  it('renews using POST', () => {
+    (http.post as jasmine.Spy).and.returnValue(of(new HttpResponse()));
+    (service as any).renew().subscribe();
+    expect(http.post).toHaveBeenCalledWith('/backend/auth/jwt/renew', {}, {observe: 'response'});
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
   function authResponse(jwt: string, expires: number): HttpResponse<any> {
     return new HttpResponse({
       body: {username: 'aki', roles: ['ADMIN'], tenantId: 9},
