@@ -1,4 +1,4 @@
-import {HttpHandler, HttpRequest} from '@angular/common/http';
+import {HttpHandler, HttpHeaders, HttpRequest} from '@angular/common/http';
 import {of} from 'rxjs';
 import {HeaderInterceptor} from './header-interceptor';
 import {LoginService} from '../services/login.service';
@@ -33,7 +33,7 @@ describe('HeaderInterceptor', () => {
   it('replaces stale Authorization on the configured backend', () => {
     login.getJwtValue.and.returnValue('current-token');
     const request = new HttpRequest('GET', 'https://api.example.test/kendo-tournament-backend/tournaments',
-      {setHeaders: {Authorization: 'Bearer old-token'}});
+      {headers: new HttpHeaders({Authorization: 'Bearer old-token'})});
     interceptor.intercept(request, handler);
     const forwarded = handler.handle.calls.mostRecent().args[0];
     expect(forwarded.headers.getAll('Authorization')).toEqual(['Bearer current-token']);
@@ -77,7 +77,7 @@ describe('HeaderInterceptor', () => {
   it('does not replace explicitly supplied credentials for other services', () => {
     login.getJwtValue.and.returnValue('current-token');
     const request = new HttpRequest('GET', 'https://other.example.test/data', {
-      setHeaders: {Authorization: 'Bearer third-party-token'}
+      headers: new HttpHeaders({Authorization: 'Bearer third-party-token'})
     });
     interceptor.intercept(request, handler);
     expect(handler.handle.calls.mostRecent().args[0].headers.get('Authorization')).toBe('Bearer third-party-token');
