@@ -66,6 +66,6 @@ public class TenantDirectAccessTest extends AdvancedBrowserTest {
         new LoginPage(client).logoutAndOpen(URL); login(driver,adminB);
         Assert.assertTrue(list(api("GET","/tournaments",null)).isEmpty(),"New login must not retain previous tenant data.");
         Assert.assertTrue(List.of(403,404).contains(number(request(driver,"GET","/tournaments/"+tournamentId,null),"status")));
-        Assert.assertEquals(number(request(driver,"GET","/auth/jwt/renew",null),"status"),200,"Token renewal must remain valid in current tenant.");
+        Assert.assertEquals(number(request(driver,"POST","/auth/jwt/renew",null),"status"),200,"Token renewal must remain valid in current tenant.");
     }
 }

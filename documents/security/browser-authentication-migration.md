@@ -33,8 +33,9 @@ downgrade a production cookie to an insecure one to make a deployment work.
    server-validated token. Bearer requests must not accidentally bypass the
    cookie-specific check by adding an invalid or attacker-controlled header.
 4. Protect login, logout, renewal and tenant selection against login CSRF and
-   session fixation. Renewal currently uses GET; a cookie flow must not assume
-   that a state-changing GET is exempt from CSRF merely because of its method.
+   session fixation. The frontend renews via POST, but legacy Bearer clients
+   retain GET compatibility. A future cookie flow must reject cookie-authenticated
+   GET renewal rather than exempting it from CSRF because of its method.
 5. Explicitly defined CORS origins, credentialed requests and the CSRF token
    bootstrap must work without making secrets readable by untrusted origins.
    Public registration and signed invitation endpoints must remain usable

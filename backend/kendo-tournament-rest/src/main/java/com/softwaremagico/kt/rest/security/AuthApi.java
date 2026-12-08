@@ -70,6 +70,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -420,8 +421,9 @@ public class AuthApi {
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege, "
         + "@securityService.participantPrivilege, @securityService.guestPrivilege)")
-    @Operation(summary = "Renew JWT Token.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(path = "/jwt/renew", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Renew JWT Token. POST is preferred; GET is retained for existing Bearer clients.",
+            security = @SecurityRequirement(name = "bearerAuth"))
+    @RequestMapping(path = "/jwt/renew", method = {RequestMethod.GET, RequestMethod.POST}, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public ResponseEntity<Void> getNewJWT(Authentication authentication, HttpServletRequest httpRequest,
                                           @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token) {
