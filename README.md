@@ -140,6 +140,11 @@ Alternatively, for practical illustrations, you can directly check out a few des
 - Fully documented **REST API** (OpenAPI 3 / Swagger UI) available at
   `/kendo-tournament-backend/swagger-ui/index.html` once the backend is running.
 - JWT-based authentication enables third-party integrations and custom tooling.
+  The web application uses an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie
+  with double-submit CSRF protection, so the browser never stores the access JWT.
+  Bearer clients are unchanged; see
+  [`documents/security/browser-authentication-migration.md`](documents/security/browser-authentication-migration.md)
+  for the cookie attributes, credential precedence and deployment requirements.
 
 ---
 
