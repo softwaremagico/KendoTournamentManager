@@ -57,10 +57,13 @@ import java.util.List;
  *       including Swagger UI, the {@code /} namespace and WebSocket
  *       endpoints (which apply their own security through
  *       {@link WebSocketSecurityConfig}).</li>
- *   <li>Every other endpoint requires a valid {@code Authorization: Bearer} header.
- *       Tokens are validated by {@link JwtTokenFilter} which is inserted before
+ *   <li>Every other endpoint requires a valid {@code Authorization: Bearer} header
+ *       or the host-only browser session cookie. Tokens are validated by
+ *       {@link JwtTokenFilter} which is inserted before
  *       {@link UsernamePasswordAuthenticationFilter} in the filter chain.</li>
- *   <li>CSRF is disabled because the API is entirely token-based.</li>
+ *   <li>State-changing cookie-authenticated requests are checked by
+ *       {@link CsrfProtectionFilter} using a double-submit token; Bearer clients
+ *       are unaffected because they never rely on ambient browser credentials.</li>
  *   <li>Sessions are stateless; no HTTP session is ever created by Spring Security.</li>
  * </ul>
  * <p>
@@ -88,18 +91,22 @@ public class WebSecurityConfig {
             "/",
             "/info/**",
             "/*/public/**",
+            // Logout must always be able to clear expired browser cookies.
+            "/auth/logout",
             //Websockets uses custom security.
             WebSocketConfiguration.SOCKETS_STOMP_URL + "/**"
     };
 
     private final JwtTokenFilter jwtTokenFilter;
+    private final CsrfProtectionFilter csrfProtectionFilter;
 
     @Value("${server.cors.domains:}")
     private List<String> serverCorsDomains;
 
     @Autowired
-    public WebSecurityConfig(JwtTokenFilter jwtTokenFilter) {
+    public WebSecurityConfig(JwtTokenFilter jwtTokenFilter, CsrfProtectionFilter csrfProtectionFilter) {
         this.jwtTokenFilter = jwtTokenFilter;
+        this.csrfProtectionFilter = csrfProtectionFilter;
     }
 
     @Bean
@@ -121,7 +128,10 @@ public class WebSecurityConfig {
         http
                 //Disable cors headers
                 .cors(cors -> cors.configurationSource(generateCorsConfigurationSource()))
-                // CSRF is intentionally disabled because this API is fully stateless and authenticated via JWT bearer tokens.
+                // Spring Security's built-in CSRF is disabled because the API is
+                // stateless and only cookie-authenticated requests need protection.
+                // CsrfProtectionFilter applies the double-submit check to those
+                // requests while leaving Bearer clients untouched.
                 .csrf(AbstractHttpConfigurer::disable)
                 //Sessions should be stateless
                 .sessionManagement(httpSecuritySessionManagementConfigurer ->
@@ -140,7 +150,8 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(AUTH_WHITELIST).permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(this.jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(this.jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(this.csrfProtectionFilter, JwtTokenFilter.class);
         return http.build();
     }
 
@@ -162,6 +173,8 @@ public class WebSecurityConfig {
         configuration.addExposedHeader(HttpHeaders.AUTHORIZATION);
         configuration.addExposedHeader(HttpHeaders.EXPIRES);
         configuration.addExposedHeader(AuthApi.SESSION_HEADER);
+        configuration.addExposedHeader(AuthResponseHeaders.TENANT_HEADER);
+        configuration.addExposedHeader(AuthResponseHeaders.ROLES_HEADER);
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

@@ -58,7 +58,8 @@ import java.util.Objects;
  * The filter runs once per request ({@link OncePerRequestFilter}). It:
  * </p>
  * <ol>
- *   <li>Extracts the {@code Authorization: Bearer &lt;token&gt;} header.</li>
+ *   <li>Extracts the {@code Authorization: Bearer &lt;token&gt;} header, or the
+ *       host-only browser session cookie when no Authorization header is present.</li>
  *   <li>Validates the token signature and expiration via {@link JwtTokenUtil}.</li>
  *   <li>Optionally verifies that the client IP stored in the token matches the
  *       request source IP (enabled via {@code jwt.ip.check=true}).</li>
@@ -78,6 +79,10 @@ import java.util.Objects;
  */
 @Component
 public class JwtTokenFilter extends OncePerRequestFilter {
+    public static final String ATTRIBUTE_AUTH_SOURCE = "kendo.auth.source";
+    public static final String ATTRIBUTE_TOKEN = "kendo.auth.token";
+    public static final String SOURCE_BEARER = "bearer";
+    public static final String SOURCE_COOKIE = "cookie";
 
     private final boolean checkClientIp;
     private final boolean participantAccess;
@@ -118,39 +123,53 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                                  HttpServletResponse response,
                                  FilterChain chain)
             throws ServletException, IOException {
-        // Get authorization header and validate
+        // A present Authorization header always takes precedence. Falling back to
+        // the ambient cookie when a forged header is supplied would let an
+        // attacker cross-site request bypass the cookie CSRF check.
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (ObjectUtils.isEmpty(header) || !header.startsWith("Bearer ")) {
-            try {
-                chain.doFilter(request, response);
-            } finally {
-                TenantContext.clear();
+        final String token;
+        final String source;
+        if (header != null) {
+            if (!header.startsWith("Bearer ")) {
+                continueWithoutAuthentication(request, response, chain, false);
+                return;
             }
-            logMissingBearerToken(request);
-            return;
+            token = header.substring("Bearer ".length()).trim();
+            source = SOURCE_BEARER;
+        } else {
+            token = BrowserSessionCookie.readSession(request);
+            source = SOURCE_COOKIE;
         }
-
-        // Get jwt token and validate
-        final String token = header.substring("Bearer ".length()).trim();
-        if (token.isEmpty()) {
-            try {
-                chain.doFilter(request, response);
-            } finally {
-                TenantContext.clear();
-            }
-            JwtFilterLogger.debug(this.getClass(), "Bearer token is blank");
+        if (ObjectUtils.isEmpty(token)) {
+            continueWithoutAuthentication(request, response, chain, true);
             return;
         }
         if (!validateToken(token, request, response, chain)) {
             return;
         }
 
+        request.setAttribute(ATTRIBUTE_AUTH_SOURCE, source);
+        request.setAttribute(ATTRIBUTE_TOKEN, token);
         logTokenDetails(token);
         try {
             authenticate(request, token);
             chain.doFilter(request, response);
         } finally {
             TenantContext.clear();
+        }
+    }
+
+    private void continueWithoutAuthentication(HttpServletRequest request, HttpServletResponse response,
+                                               FilterChain chain, boolean logMissing) throws ServletException, IOException {
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            TenantContext.clear();
+        }
+        if (logMissing) {
+            logMissingBearerToken(request);
+        } else {
+            JwtFilterLogger.debug(this.getClass(), "Unsupported Authorization scheme ignored");
         }
     }
 

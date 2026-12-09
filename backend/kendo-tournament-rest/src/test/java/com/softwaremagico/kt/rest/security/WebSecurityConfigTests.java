@@ -46,7 +46,7 @@ public class WebSecurityConfigTests {
 
 	@BeforeMethod(alwaysRun = true)
 	public void setUp() {
-        this.webSecurityConfig = new WebSecurityConfig(mock(JwtTokenFilter.class));
+        this.webSecurityConfig = new WebSecurityConfig(mock(JwtTokenFilter.class), mock(CsrfProtectionFilter.class));
 	}
 
 	@Test
