@@ -55,7 +55,7 @@ describe('HTTP service endpoints', () => {
     (messages.logOnlyError.and as any).returnValue(() => of([]));
     logger = jasmine.createSpyObj<LoggerService>('LoggerService', ['info']);
     busy = {isBusy: jasmine.createSpyObj('isBusy', ['next'])} as unknown as SystemOverloadService;
-    login = {getJwtValue: () => 'jwt'} as unknown as LoginService;
+    login = {isLoggedIn: () => true} as unknown as LoginService;
   });
 
   it('requests application information from the backend', () => {

@@ -72,14 +72,14 @@ describe('ParticipantStatisticsComponent', () => {
     rankingServiceSpy = jasmine.createSpyObj('RankingService', ['getCompetitorsRanking']);
     achievementsServiceSpy = jasmine.createSpyObj('AchievementsService', ['getParticipantAchievements']);
     participantServiceSpy = jasmine.createSpyObj('ParticipantService', ['get', 'getByUsername']);
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getJwtValue', 'logout', 'setParticipantUserSession']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'logout', 'setParticipantUserSession']);
     environmentServiceSpy = jasmine.createSpyObj('EnvironmentService', ['isAchievementsEnabled']);
 
     rbacServiceSpy.isAllowed.and.returnValue(true);
     userSessionServiceSpy.getLanguage.and.returnValue('en');
     translocoServiceSpy.translate.and.returnValue('translated');
     environmentServiceSpy.isAchievementsEnabled.and.returnValue(false);
-    loginServiceSpy.getJwtValue.and.returnValue('jwt-token');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
 
     component = new ParticipantStatisticsComponent(
       routerSpy,
@@ -132,7 +132,7 @@ describe('ParticipantStatisticsComponent', () => {
   });
 
   it('should initialize data on ngOnInit when JWT is valid', () => {
-    loginServiceSpy.getJwtValue.and.returnValue('token');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
     spyOn(component, 'initializeData');
 
     component.ngOnInit();

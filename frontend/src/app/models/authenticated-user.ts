@@ -6,7 +6,6 @@ export class AuthenticatedUser extends Element {
   public password: string;
   public name: string;
   public lastname: string;
-  public jwt: string;
   public expires: number;
   public roles: UserRoles[];
   //Session is obtained from X-Session header when log-in.
@@ -24,7 +23,6 @@ export class AuthenticatedUser extends Element {
     to.password = from.password;
     to.name = from.name;
     to.lastname = from.lastname;
-    to.jwt = from.jwt;
     to.expires = from.expires;
     to.roles = from.roles;
     to.session = from.session;

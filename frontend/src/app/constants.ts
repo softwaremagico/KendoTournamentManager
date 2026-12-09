@@ -5,9 +5,17 @@ export class Constants {
   }
 
   public static readonly SESSION_STORAGE = class {
+    // Legacy JWT keys are only referenced to purge them during the cookie migration.
     public static readonly AUTH_TOKEN: string = 'jwt';
     public static readonly AUTH_EXPIRATION: string = 'jwt_expires';
     public static readonly USER: string = 'user';
+  }
+
+  public static readonly AUTH = class {
+    public static readonly MODE_HEADER: string = 'X-Kendo-Auth-Mode';
+    public static readonly COOKIE_MODE: string = 'cookie';
+    public static readonly CSRF_COOKIE: string = 'XSRF-TOKEN';
+    public static readonly CSRF_HEADER: string = 'X-XSRF-TOKEN';
   }
 
   public static readonly PATHS = class {

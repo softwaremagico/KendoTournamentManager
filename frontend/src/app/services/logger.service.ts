@@ -47,7 +47,7 @@ export class LoggerService {
   }
 
   private sendLog(level: 'info' | 'warning' | 'error', log: Log, operation: string) {
-    if (!this.loginService.getJwtValue()) {
+    if (!this.loginService.isLoggedIn()) {
       return EMPTY.subscribe();
     }
     const url: string = `${this.baseUrl}/${level}`;

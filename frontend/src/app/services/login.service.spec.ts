@@ -7,6 +7,7 @@ import {ActivityService} from './rbac/activity.service';
 import {LoginService} from './login.service';
 import {UserRoles} from './rbac/user-roles';
 import {UserSessionService} from './user-session.service';
+import {AuthenticatedUser} from '../models/authenticated-user';
 
 describe('LoginService', () => {
   let http: jasmine.SpyObj<HttpClient>;
@@ -24,77 +25,85 @@ describe('LoginService', () => {
     activities = jasmine.createSpyObj<ActivityService>('ActivityService', ['setRoles']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     session = jasmine.createSpyObj<UserSessionService>('UserSessionService', [
-      'getAuthToken', 'getExpirationDate', 'setAuthToken', 'setExpirationDate', 'setLocalUser', 'clearToken'
+      'forgetLegacyToken', 'isTokenExpired', 'isLoggedIn', 'getExpirationDate', 'setExpirationDate',
+      'setLocalUser', 'setUser', 'getUser', 'clearToken'
     ]);
-    session.getAuthToken.and.returnValue(null);
     session.getExpirationDate.and.returnValue(null);
+    session.getUser.and.returnValue(undefined);
+    session.isTokenExpired.and.returnValue(true);
     rxStomp = jasmine.createSpyObj<RxStompService>('RxStompService', ['activate', 'deactivate']);
     service = new LoginService(http, environment, activities, router, session, rxStomp);
   });
 
-  it('reads token metadata from the session', () => {
-    expect(service.getJwtValue()).toBeNull();
+  it('does not expose an access token and reads identity from stored metadata', () => {
+    expect(service.isLoggedIn()).toBeFalse();
     expect(service.getJwtExpirationValue()).toBe(0);
     expect(service.getTenantId()).toBeNull();
     expect(service.getJwtRoles()).toEqual([]);
+    expect(session.forgetLegacyToken).toHaveBeenCalled();
   });
 
-  it('decodes tenant and roles from a JWT', () => {
-    const payload = btoa(JSON.stringify({tenantId: 7, roles: ['ADMIN', 'VIEWER']}));
-    session.getAuthToken.and.returnValue(`header.${payload}.signature`);
+  it('reads tenant and roles from the non-secret user metadata', () => {
+    const user: AuthenticatedUser = userWithRoles([UserRoles.ADMIN, UserRoles.VIEWER]);
+    user.tenantId = 7;
+    session.getUser.and.returnValue(user);
+    session.isTokenExpired.and.returnValue(false);
+
+    expect(service.isLoggedIn()).toBeTrue();
     expect(service.getTenantId()).toBe(7);
     expect(service.getJwtRoles()).toEqual(['ADMIN', 'VIEWER']);
-
-    session.getAuthToken.and.returnValue('header.invalid.signature');
-    expect(service.getTenantId()).toBeNull();
-    expect(service.getJwtRoles()).toEqual([]);
   });
 
-  it('posts credentials and reads authentication headers from the response', () => {
-    const headers = new HttpHeaders({Authorization: 'token', Expires: '123', 'X-Session': 'session'});
+  it('posts credentials and reads non-secret authentication headers from the response', () => {
+    const headers = new HttpHeaders({
+      Expires: '123', 'X-Session': 'session', 'X-Tenant-Id': '9', 'X-Roles': 'ADMIN,VIEWER'
+    });
     const response = new HttpResponse({body: {username: 'aki', roles: []} as any, headers});
     (http.post as jasmine.Spy).and.returnValue(of(response));
 
     service.login('aki', 'password').subscribe(user => {
       expect(user.username).toBe('aki');
-      expect(user.jwt).toBe('token');
       expect(user.expires).toBe(123);
       expect(user.session).toBe('session');
+      expect(user.tenantId).toBe(9);
+      expect(user.roles).toEqual([UserRoles.ADMIN, UserRoles.VIEWER]);
     });
 
     expect(http.post).toHaveBeenCalledWith('/backend/auth/public/login', {username: 'aki', password: 'password'}, jasmine.any(Object));
   });
 
-  it('clears the session and the websocket on logout', () => {
+  it('clears the session, the websocket and the server cookies on logout', () => {
+    (http.post as jasmine.Spy).and.returnValue(of(new HttpResponse()));
     service.logout();
     expect(session.clearToken).toHaveBeenCalled();
     expect(activities.setRoles).toHaveBeenCalledWith([]);
     expect(rxStomp.deactivate).toHaveBeenCalled();
+    expect(http.post).toHaveBeenCalledWith('/backend/auth/logout', {}, jasmine.any(Object));
     expect(localStorage.getItem('account')).toBeNull();
     expect(localStorage.getItem('tournamentId')).toBeNull();
   });
 
   it('establishes a guest session from the authentication headers', () => {
-    (http.post as jasmine.Spy).and.returnValue(of(authResponse('guest-jwt', 1000)));
+    (http.post as jasmine.Spy).and.returnValue(of(authResponse(1000)));
     const callback = jasmine.createSpy('callback');
 
     service.setGuestUserSession(7, 'ticket-123', callback);
 
     expect(http.post).toHaveBeenCalledWith('/backend/auth/public/login/guest',
       jasmine.objectContaining({tournamentId: 7, ticket: 'ticket-123'}), jasmine.any(Object));
-    expect(session.setAuthToken).toHaveBeenCalledWith('guest-jwt');
     expect(session.setExpirationDate).toHaveBeenCalledWith(1000);
+    expect(session.setUser).toHaveBeenCalled();
     expect(activities.setRoles).toHaveBeenCalledWith([UserRoles.ADMIN]);
     expect(session.setLocalUser).toHaveBeenCalled();
     expect(rxStomp.activate).toHaveBeenCalled();
     expect(localStorage.getItem('account')).toBe('guest');
     expect(localStorage.getItem('tournamentId')).toBe('7');
     expect(localStorage.getItem('username')).toBe('aki');
-    expect(callback).toHaveBeenCalledWith('guest-jwt', 1000);
+    expect(callback).toHaveBeenCalled();
   });
 
   it('establishes a participant session and redirects when the login fails', () => {
-    (http.post as jasmine.Spy).and.returnValue(of(authResponse('participant-jwt', 1000)));
+    (http.post as jasmine.Spy).and.returnValue(of(authResponse(1000)));
     const callback = jasmine.createSpy('callback');
 
     service.setParticipantUserSession('temporal-token', callback);
@@ -102,23 +111,24 @@ describe('LoginService', () => {
     expect(http.post).toHaveBeenCalledWith('/backend/auth/public/participant/token',
       jasmine.objectContaining({content: 'temporal-token'}), jasmine.any(Object));
     expect(localStorage.getItem('account')).toBe('participant');
-    expect(callback).toHaveBeenCalledWith('participant-jwt', 1000);
+    expect(callback).toHaveBeenCalled();
 
     (http.post as jasmine.Spy).and.returnValue(throwError(() => new Error('invalid token')));
     service.setParticipantUserSession('invalid', (): void => {});
     expect(router.navigate).toHaveBeenCalledWith(['/']);
   });
 
-  it('selects a tenant and refreshes roles from the token', () => {
-    (http.post as jasmine.Spy).and.returnValue(of(authResponse('tenant-jwt', 1000)));
+  it('selects a tenant and refreshes roles from the backend', () => {
+    (http.post as jasmine.Spy).and.returnValue(of(authResponse(1000, 9)));
 
     let selectedTenant: number | undefined;
     service.selectTenant(9).subscribe(user => selectedTenant = user.tenantId);
     expect(http.post).toHaveBeenCalledWith('/backend/auth/tenants/9/select', {}, jasmine.any(Object));
     expect(selectedTenant).toBe(9);
 
-    const payload = btoa(JSON.stringify({tenantId: 9, roles: ['EDITOR']}));
-    session.getAuthToken.and.returnValue(`header.${payload}.signature`);
+    const user: AuthenticatedUser = userWithRoles([]);
+    session.getUser.and.returnValue(user);
+    session.isTokenExpired.and.returnValue(false);
     (http.get as jasmine.Spy).and.returnValue(of(['EDITOR']));
     service.refreshDataFormJwt();
     expect(activities.setRoles).toHaveBeenCalledWith([UserRoles.EDITOR]);
@@ -129,23 +139,20 @@ describe('LoginService', () => {
     try {
       const now: number = Date.now();
       const callback = jasmine.createSpy('callback');
-      const renewed = new HttpResponse({
-        headers: new HttpHeaders({Authorization: 'renewed-jwt', Expires: String(now + 120000)})
-      });
+      const renewed = new HttpResponse({headers: new HttpHeaders({Expires: String(now + 120000)})});
 
-      (service as any).handleRenewResponse('old-jwt', renewed, callback);
+      (service as any).handleRenewResponse(renewed, callback);
 
-      expect(callback).toHaveBeenCalledWith('renewed-jwt', now + 120000);
-      expect(session.setAuthToken).toHaveBeenCalledWith('renewed-jwt');
+      expect(callback).toHaveBeenCalledWith(now + 120000);
       expect(session.setExpirationDate).toHaveBeenCalledWith(now + 120000);
 
-      (service as any).handleRenewResponse('old-jwt', new HttpResponse({headers: new HttpHeaders({})}), callback);
+      (service as any).handleRenewResponse(new HttpResponse({headers: new HttpHeaders({})}), callback);
       expect(console.error).toHaveBeenCalledWith('Server returned invalid renew response');
 
-      service.autoRenewToken(null, 0, callback);
+      service.autoRenewToken(0, callback);
       expect((service as any).interval).toBeNull();
     } finally {
-      service.autoRenewToken(null, 0, (): void => {});
+      service.autoRenewToken(0, (): void => {});
     }
   });
 
@@ -156,10 +163,19 @@ describe('LoginService', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 
-  function authResponse(jwt: string, expires: number): HttpResponse<any> {
+  function userWithRoles(roles: UserRoles[]): AuthenticatedUser {
+    const user: AuthenticatedUser = new AuthenticatedUser();
+    user.username = 'aki';
+    user.roles = roles;
+    return user;
+  }
+
+  function authResponse(expires: number, tenantId: number = 9): HttpResponse<any> {
     return new HttpResponse({
-      body: {username: 'aki', roles: ['ADMIN'], tenantId: 9},
-      headers: new HttpHeaders({Authorization: jwt, Expires: String(expires), 'X-Session': 'session-id'})
+      body: {username: 'aki', roles: ['ADMIN'], tenantId},
+      headers: new HttpHeaders({
+        Expires: String(expires), 'X-Session': 'session-id', 'X-Tenant-Id': String(tenantId), 'X-Roles': 'ADMIN'
+      })
     });
   }
 });

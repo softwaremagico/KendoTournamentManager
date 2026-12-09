@@ -9,12 +9,12 @@ describe('LoggedInService', () => {
 
   beforeEach(() => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getJwtValue', 'refreshDataFormJwt']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'refreshDataFormJwt']);
     service = new LoggedInService(routerSpy, loginServiceSpy, {} as any);
   });
 
-  it('should block access and redirect to the login page when there is no JWT and the route is not whitelisted', () => {
-    loginServiceSpy.getJwtValue.and.returnValue(null);
+  it('should block access and redirect to the login page when there is no session and the route is not whitelisted', () => {
+    loginServiceSpy.isLoggedIn.and.returnValue(false);
 
     const state = {url: '/admin/secure?page=2'} as RouterStateSnapshot;
 
@@ -29,8 +29,8 @@ describe('LoggedInService', () => {
     );
   });
 
-  it('allows an authenticated user and refreshes roles from the JWT', () => {
-    loginServiceSpy.getJwtValue.and.returnValue('jwt');
+  it('allows an authenticated user and refreshes roles from the backend', () => {
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
     localStorage.removeItem('account');
 
     const allowed: boolean = service.canActivate({} as ActivatedRouteSnapshot, {url: '/admin/secure'} as RouterStateSnapshot);
@@ -42,7 +42,7 @@ describe('LoggedInService', () => {
   });
 
   it('allows whitelisted pages without a session', () => {
-    loginServiceSpy.getJwtValue.and.returnValue(null);
+    loginServiceSpy.isLoggedIn.and.returnValue(false);
 
     const allowed: boolean = service.canActivate({} as ActivatedRouteSnapshot,
       {url: '/tournaments/fights?id=7'} as RouterStateSnapshot);
@@ -52,13 +52,13 @@ describe('LoggedInService', () => {
   });
 
   it('allows the public registration page without a session and without role redirects', () => {
-    loginServiceSpy.getJwtValue.and.returnValue(null);
+    loginServiceSpy.isLoggedIn.and.returnValue(false);
 
     expect(service.canActivate({} as ActivatedRouteSnapshot,
       {url: '/register?invitation=jwt'} as RouterStateSnapshot)).toBeTrue();
     expect(routerSpy.navigate).not.toHaveBeenCalled();
 
-    loginServiceSpy.getJwtValue.and.returnValue('jwt');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
     localStorage.setItem('account', 'participant');
     expect(service.userLoginPageDependingOnRoles('/register', '')).toBeTrue();
     expect(routerSpy.navigate).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe('LoggedInService', () => {
   });
 
   it('redirects guest and participant sessions to their permitted pages', () => {
-    loginServiceSpy.getJwtValue.and.returnValue('jwt');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
 
     localStorage.setItem('account', 'participant');
     expect(service.userLoginPageDependingOnRoles('/admin', '')).toBeTrue();

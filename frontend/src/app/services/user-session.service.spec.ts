@@ -1,5 +1,6 @@
 import {CookieService} from 'ngx-cookie-service';
 import {UserSessionService} from './user-session.service';
+import {AuthenticatedUser} from '../models/authenticated-user';
 
 describe('UserSessionService', () => {
   let cookies: jasmine.SpyObj<CookieService>;
@@ -19,6 +20,13 @@ describe('UserSessionService', () => {
   function restore(storage: Storage, values: Record<string, string>): void {
     storage.clear();
     Object.entries(values).forEach(([key, value]) => storage.setItem(key, value));
+  }
+
+  function user(): AuthenticatedUser {
+    const authenticatedUser: AuthenticatedUser = new AuthenticatedUser();
+    authenticatedUser.username = 'aki';
+    authenticatedUser.tenantId = 9;
+    return authenticatedUser;
   }
 
   beforeEach(() => {
@@ -75,15 +83,32 @@ describe('UserSessionService', () => {
     expect(service.getNightMode()).toBeFalse();
   });
 
-  it('clears credentials on logout', () => {
-    service.setAuthToken('signed-token');
+  it('keeps only non-secret session metadata and clears it on logout', () => {
     service.setExpirationDate(Date.now() + 60_000);
-    expect(service.getAuthToken()).toBe('signed-token');
+    service.setUser(user(), true);
+    expect(service.getLocalAuthExpiration()).toBeGreaterThan(Date.now());
     expect(service.isLoggedIn).toBeTrue();
+    expect(localStorage.getItem('.jwt')).toBeNull();
+
     service.clearToken();
-    expect(service.getAuthToken()).toBeNull();
     expect(service.getLocalAuthExpiration()).toBeNull();
+    expect(localStorage.getItem('.user')).toBeNull();
     expect(service.isLoggedIn).toBeFalse();
+  });
+
+  it('never stores an access token and purges legacy JWTs on startup', () => {
+    const expires: number = Date.now() + 60_000;
+    localStorage.setItem('.jwt', 'old-token');
+    sessionStorage.setItem('.jwt', 'old-token');
+    localStorage.setItem('.jwt_expires', String(expires));
+    localStorage.setItem('.user', JSON.stringify(user()));
+
+    const restored: UserSessionService = new UserSessionService(cookies);
+
+    expect(localStorage.getItem('.jwt')).toBeNull();
+    expect(sessionStorage.getItem('.jwt')).toBeNull();
+    expect(restored.isLoggedIn).toBeTrue();
+    expect(restored.getUser()?.tenantId).toBe(9);
   });
 
   it('removes expired stored credentials on startup', () => {
