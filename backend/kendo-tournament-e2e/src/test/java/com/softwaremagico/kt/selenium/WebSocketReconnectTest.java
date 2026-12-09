@@ -65,6 +65,6 @@ public class WebSocketReconnectTest extends AdvancedBrowserTest {
                 "return window.e2eSockets.length>window.e2eOldSocketCount && window.e2eSockets.at(-1).readyState===1;")));
         score(duel(0),0,1,"Kote");
         remote.getWebDriverWait().until(browser -> new FightPage(remote).containsScore("K"));
-        Assert.assertEquals(number(request(other,"GET","/auth/jwt/renew",null),"status"),200);
+        Assert.assertEquals(number(request(other,"POST","/auth/jwt/renew",null),"status"),200);
     }
 }

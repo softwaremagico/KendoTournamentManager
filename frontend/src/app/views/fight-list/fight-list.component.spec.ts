@@ -134,7 +134,7 @@ describe('FightListComponent', () => {
     messageServiceSpy = jasmine.createSpyObj('MessageService', ['infoMessage', 'errorMessage']);
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
     fileServiceSpy = jasmine.createSpyObj('FileService', ['getTournamentPicture']);
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getJwtValue', 'getTenantId', 'setGuestUserSession']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'getTenantId', 'setGuestUserSession']);
     audioServiceSpy = jasmine.createSpyObj('AudioService', ['playWhistle', 'stopWhistle']);
 
     timeChangedServiceMock = {
@@ -166,7 +166,7 @@ describe('FightListComponent', () => {
     environmentServiceSpy.getWebsocketPrefix.and.returnValue('/ws');
     userSessionServiceSpy.getSwappedColors.and.returnValue(false);
     userSessionServiceSpy.getSwappedTeams.and.returnValue(false);
-    loginServiceSpy.getJwtValue.and.returnValue('jwt');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
     loginServiceSpy.getTenantId.and.returnValue(1);
     tournamentServiceSpy.update.and.returnValue(of({}) as any);
     duelServiceSpy.update.and.returnValue(of({}) as any);
@@ -209,6 +209,16 @@ describe('FightListComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize data on ngOnInit when a session is already active', () => {
+    (component as any).tournamentId = 9;
+    const initializeData = spyOn(component, 'initializeData');
+
+    component.ngOnInit();
+
+    expect(initializeData).toHaveBeenCalled();
+    expect(loginServiceSpy.setGuestUserSession).not.toHaveBeenCalled();
   });
 
   it('should initialize Senbatsu groups without requesting automatic fights', () => {

@@ -1,70 +1,99 @@
-# Browser authentication migration: security requirements
+# Browser authentication migration: cookie and CSRF flow
 
-This document records the design constraints for #1023, part of #995. It does
-not enable cookie authentication or change the current Bearer API.
+This document describes the cookie-based browser authentication introduced for
+#1023, part of #995. Bearer authentication remains available for API clients and
+automation.
 
-## Current behavior and compatibility
+## Behaviour
 
-The browser stores the JWT in `localStorage`; HTTP requests and STOMP CONNECT
-frames use that token. Login, guest access, participant access, tenant switching
-and renewal return tokens to JavaScript. Some external API clients and E2E tests
-also use Bearer authentication. Replacing only the HTTP interceptor would break
-renewal and WebSockets while leaving other copies of the token accessible.
+The web frontend no longer stores or reads the access JWT. It opts into cookie
+mode by sending `X-Kendo-Auth-Mode: cookie` on backend requests, and the backend
+answers with:
 
-The application supports frontend and backend on different origins, guest and
-participant links, multiple tenants and HTTP development environments. A
-host-only backend cookie can be used across origins only when browser cookie
-policy permits it; genuinely cross-site deployments may be blocked by browser
-third-party-cookie restrictions even with `SameSite=None; Secure`. A shared
-HTTPS origin through a reverse proxy is the preferred deployment. Never silently
-downgrade a production cookie to an insecure one to make a deployment work.
+| Cookie | Value | Attributes |
+|--------|-------|------------|
+| `__Host-kendo-session` | Signed JWT access token | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, host-only |
+| `XSRF-TOKEN` | Random CSRF token | `Secure`, `SameSite=Lax`, `Path=/`, readable by JavaScript |
 
-## Required properties
+The `__Host-` prefix forces the session cookie to be host-only and `Path=/`, and
+the backend rejects blank or malformed token values rather than issuing an
+insecure cookie. The frontend never stores the JWT in `localStorage`,
+`sessionStorage`, response bodies or log output; only non-secret metadata
+(expiry, tenant, roles and the `X-Session` audit correlation id) is persisted.
+Legacy `.jwt` entries left by older versions are deleted on startup.
 
-1. A browser session must not expose its access JWT in JavaScript-readable
-   storage, response bodies, response headers, URLs, logs or STOMP headers.
-   The existing Bearer API may remain available to explicitly selected
-   non-browser clients; the browser flow must not silently fall back to it.
-2. Authentication cookies must be host-only, `HttpOnly`, `Secure`, scoped to
-   the necessary path and have an explicit, documented `SameSite` policy and
-   bounded lifetime. Test cookie deletion with the same path and attributes.
-3. Cookie-authenticated state-changing requests must have CSRF protection.
-   `SameSite` and CORS are supplementary protections, not substitutes for a
-   server-validated token. Bearer requests must not accidentally bypass the
-   cookie-specific check by adding an invalid or attacker-controlled header.
-4. Protect login, logout, renewal and tenant selection against login CSRF and
-   session fixation. The frontend renews via POST, but legacy Bearer clients
-   retain GET compatibility. A future cookie flow must reject cookie-authenticated
-   GET renewal rather than exempting it from CSRF because of its method.
-5. Explicitly defined CORS origins, credentialed requests and the CSRF token
-   bootstrap must work without making secrets readable by untrusted origins.
-   Public registration and signed invitation endpoints must remain usable
-   without an authenticated session.
-6. WebSocket handshakes must validate the origin and establish an authenticated
-   principal without exposing a JWT to browser JavaScript. Keep the existing
-   tenant and role authorization on subscriptions and message delivery.
-7. Session restoration, expiry, logout and tenant switching must not expose
-   stale privileges. Decide and test how regular, guest and participant sessions
-   interact across browser tabs: cookies are shared, unlike per-tab storage.
-8. Logging, diagnostics and error responses must not reveal session cookies,
-   JWTs or CSRF tokens. Existing databases and encryption keys are not reset.
+Login, guest access, participant access, tenant selection and renewal all issue
+the same cookies in cookie mode. Renewal uses `POST /auth/jwt/renew`; the legacy
+`GET` form is retained for existing Bearer clients, while a cookie-authenticated
+`GET` renewal is rejected so a cross-site navigation cannot rotate the session.
+`POST /auth/logout` clears both cookies with the same path and attributes.
 
-## Required verification before switching the frontend
+### Credential precedence
 
-- Unit and integration tests for valid, absent, malformed and expired
-  credentials; cookie attributes; credential precedence; origin checks; and
-  CSRF rejection of cross-site and missing/incorrect-token mutations.
-- Login, failed login, logout, renewal, tenant switch and disabled-user tests;
-  include replay, concurrent sessions and token expiry.
-- Browser E2E tests for regular users, guests, participants, reloads, multiple
-  tabs, WebSocket reconnect and explicit cross-origin deployments. Verify that
-  no access JWT is present in `localStorage`, `sessionStorage` or JS-visible
-  responses.
-- API compatibility tests showing that Bearer clients keep working without
-  allowing a forged Bearer header to bypass cookie CSRF protection.
-- A documented rollout and rollback path, including proxy/HTTPS requirements,
-  configuration, third-party-cookie limitations and legacy-client migration.
+A present `Authorization` header always wins and is treated as a Bearer request;
+the session cookie is ignored. The cookie is only read when no `Authorization`
+header is sent. This prevents an attacker-controlled header from forcing a
+fallback to the ambient cookie and bypassing the CSRF check. Bearer responses keep
+returning the JWT in the `Authorization` header, while cookie responses omit it
+and expose only `Expires`, `X-Session`, `X-Tenant-Id` and `X-Roles`.
 
-The existing CSP is defense in depth. `HttpOnly` makes direct JWT extraction
-harder but does not prevent an XSS from performing actions in the victim's
-session. This migration must not weaken the existing CSP or CORS settings.
+### CSRF protection
+
+Cookie-authenticated state-changing requests must echo the `XSRF-TOKEN` cookie in
+the `X-XSRF-TOKEN` header. The backend compares both values in constant time.
+`SameSite` and CORS are defence in depth, not substitutes for the double-submit
+token. Requests that still carry only an expired or malformed cookie are not
+treated as authenticated, so they cannot block a fresh login. Public login and
+self-registration endpoints do not act on the ambient session and therefore skip
+the token requirement, but every mutating request that sends an `Origin` header
+must still come from the application origin or a configured CORS origin. Native
+clients that do not send `Origin` keep working.
+
+### WebSockets
+
+The HTTP handshake copies the session cookie into short-lived STOMP session
+attributes. The STOMP `CONNECT` handler falls back to that token when no
+`JWT-Token` header is present. The existing endpoint origin allow-list still
+rejects cross-site handshakes, and subscriptions keep the same tenant and role
+authorization. Non-browser clients may continue to set the `JWT-Token` header.
+
+## Deployment requirements
+
+Cookies are always `Secure`. Serving the browser application and the API from
+the same HTTPS site (for example through one reverse proxy) is the supported
+deployment. `SameSite=Lax` allows the same-site cross-port development
+topology used by Docker Compose. Genuinely cross-site deployments may be blocked
+by browser third-party-cookie restrictions even with `SameSite=None; Secure`,
+so they must use a shared origin instead. Never downgrade the cookie to an
+insecure one to make a deployment work.
+
+CORS must list the frontend origin explicitly; wildcards are rejected. The
+allowed headers include `X-Kendo-Auth-Mode`, `X-XSRF-TOKEN`, `X-Session` and the
+registration invitation header, and the exposed headers include the non-secret
+authentication metadata above.
+
+## Compatibility and rollback
+
+* Bearer clients, scripts and automated tests that send `Authorization: Bearer`
+  are unchanged and are not subject to CSRF checks.
+* Old frontends that still read the JWT from `localStorage` keep working against
+  a Bearer-mode backend, but should be upgraded with the release.
+* Rolling back to a Bearer-only release leaves browser users logged out because
+  the new frontend does not persist a JWT; they only need to log in again.
+* Rolling forward again reissues cookies at the next login or renewal.
+
+## Remaining hardening notes
+
+The CSP and CORS settings are unchanged and remain defence in depth. `HttpOnly`
+makes direct JWT extraction harder, but does not prevent an XSS from performing
+actions in the victim's session. Logging, diagnostics and error responses never
+include session cookies, JWTs or CSRF tokens, and existing databases and
+encryption keys are not modified by this migration.
+
+## Verification
+
+The suite covers cookie attributes and parsing, credential precedence, origin
+validation, CSRF acceptance and rejection, login/failed login, logout, renewal,
+tenant switching, guest and participant flows, WebSocket reconnects, and browser
+E2E checks asserting that no access JWT appears in `localStorage`,
+`sessionStorage` or JavaScript-visible responses.

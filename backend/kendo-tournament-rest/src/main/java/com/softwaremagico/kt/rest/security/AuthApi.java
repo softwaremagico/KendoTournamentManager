@@ -68,7 +68,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -187,7 +186,7 @@ public class AuthApi {
                 .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
             RestServerLogger.debug(this.getClass(), "User '" + request.getUsername().replaceAll("[\n\r\t]", "_") + "' authenticated.");
 
-            return getAuthenticatedLoginResponse(authenticate, ip);
+            return getAuthenticatedLoginResponse(authenticate, ip, BrowserSessionCookie.isCookieMode(httpRequest));
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass(), "Invalid credentials set from IP '{}' ({}).", ip, ex.getMessage());
             bruteForceService.loginFailed(ip);
@@ -251,7 +250,7 @@ public class AuthApi {
 
             //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             return ResponseEntity.ok()
-                .headers(getLoginHeaders(jwtToken, expiresAt, jwtTokenUtil.getSession(jwtToken)))
+                .headers(loginHeaders(jwtToken, expiresAt, httpRequest))
                 .body(user);
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass(), "Invalid credentials set from IP '{}' ({}).", ip, ex.getMessage());
@@ -268,7 +267,7 @@ public class AuthApi {
         return new ResponseEntity<>(headers, HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    private ResponseEntity<IAuthenticatedUser> getAuthenticatedLoginResponse(Authentication authenticate, String ip) {
+    private ResponseEntity<IAuthenticatedUser> getAuthenticatedLoginResponse(Authentication authenticate, String ip, boolean cookieMode) {
         try {
             final IAuthenticatedUser user = authenticatedUserProvider.findByUsername(authenticate.getName()).orElseThrow(() ->
                 new UsernameNotFoundException(String.format(USER_NOT_FOUND_MESSAGE, authenticate.getName())));
@@ -276,9 +275,9 @@ public class AuthApi {
             final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
             bruteForceService.loginSucceeded(ip);
 
-            //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             return ResponseEntity.ok()
-                .headers(getLoginHeaders(jwtToken, jwtExpiration, jwtTokenUtil.getSession(jwtToken)))
+                .headers(cookieMode ? AuthResponseHeaders.forBrowser(jwtTokenUtil, jwtToken, jwtExpiration)
+                        : AuthResponseHeaders.forBearer(jwtTokenUtil, jwtToken, jwtExpiration))
                 .body(user);
         } catch (UsernameNotFoundException ex) {
             RestServerLogger.warning(this.getClass(), "Bad credentials ({}) .", ex.getMessage());
@@ -305,7 +304,7 @@ public class AuthApi {
             final String jwtToken = jwtTokenUtil.generateAccessToken(token.getParticipant(), ip, jwtDuration);
 
             return ResponseEntity.ok()
-                .headers(getLoginHeaders(jwtToken, milliseconds, jwtTokenUtil.getSession(jwtToken)))
+                .headers(loginHeaders(jwtToken, milliseconds, httpRequest))
                 // The exchange endpoint is public: never return the participant's idCard.
                 .body(new ParticipantReducedDTO(token.getParticipant()));
         } finally {
@@ -425,8 +424,13 @@ public class AuthApi {
             security = @SecurityRequirement(name = "bearerAuth"))
     @RequestMapping(path = "/jwt/renew", method = {RequestMethod.GET, RequestMethod.POST}, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
-    public ResponseEntity<Void> getNewJWT(Authentication authentication, HttpServletRequest httpRequest,
-                                          @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token) {
+    public ResponseEntity<Void> getNewJWT(Authentication authentication, HttpServletRequest httpRequest) {
+        // Cookie authentication must never renew through GET: a cross-site
+        // navigation or subresource could otherwise rotate the session without a
+        // CSRF token. POST is used by the browser; Bearer clients may keep GET.
+        if ("GET".equalsIgnoreCase(httpRequest.getMethod()) && BrowserSessionCookie.isCookieMode(httpRequest)) {
+            return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).build();
+        }
         final IAuthenticatedUser user = authenticatedUserProvider.findByUsername(authentication.getName()).orElseThrow(() ->
             new UsernameNotFoundException(String.format(USER_NOT_FOUND_MESSAGE, authentication.getName())));
         final String ip = getClientIP(httpRequest);
@@ -434,19 +438,28 @@ public class AuthApi {
         JwtFilterLogger.info(this.getClass(), "Renewing JWT token for '{}' expiring at '{}'.", authentication.getName(),
             Instant.ofEpochMilli(jwtExpiration));
         final String accessToken = jwtTokenUtil.generateAccessToken(user, ip);
-        final String session = jwtTokenUtil.getSession(accessToken);
+        final boolean cookieMode = BrowserSessionCookie.isCookieMode(httpRequest);
         return ResponseEntity.ok()
-            .headers(getLoginHeaders(accessToken, jwtExpiration, session))
+            .headers(cookieMode ? AuthResponseHeaders.forBrowser(jwtTokenUtil, accessToken, jwtExpiration)
+                    : AuthResponseHeaders.forBearer(jwtTokenUtil, accessToken, jwtExpiration))
             .build();
     }
 
-
-    private HttpHeaders getLoginHeaders(String jwtToken, long expirationTime, String session) {
+    @Operation(summary = "Clears the browser session cookies.")
+    @PostMapping(path = "/logout")
+    @ResponseStatus(value = HttpStatus.NO_CONTENT)
+    public ResponseEntity<Void> logout() {
         final HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, jwtToken);
-        headers.add(HttpHeaders.EXPIRES, String.valueOf(expirationTime));
-        headers.add(SESSION_HEADER, session);
-        headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, SESSION_HEADER);
-        return headers;
+        headers.add(HttpHeaders.SET_COOKIE, BrowserSessionCookie.clear().toString());
+        headers.add(HttpHeaders.SET_COOKIE, BrowserSessionCookie.clearCsrf().toString());
+        headers.add(HttpHeaders.CACHE_CONTROL, "no-store");
+        return new ResponseEntity<>(headers, HttpStatus.NO_CONTENT);
+    }
+
+
+    private HttpHeaders loginHeaders(String jwtToken, long expirationTime, HttpServletRequest httpRequest) {
+        return BrowserSessionCookie.isCookieMode(httpRequest)
+                ? AuthResponseHeaders.forBrowser(jwtTokenUtil, jwtToken, expirationTime)
+                : AuthResponseHeaders.forBearer(jwtTokenUtil, jwtToken, expirationTime);
     }
 }

@@ -20,8 +20,8 @@ export class LoggedInService {
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
     const context: string = this.contextOf(state.url);
     const params: string = state.url.indexOf('?') > 0 ? state.url.substring(state.url.indexOf('?') + 1) : "";
-    if (this.loginService.getJwtValue() || this.isPublicPage(context)) {
-      //Read roles from JWT if it is a returning user.
+    if (this.loginService.isLoggedIn() || this.isPublicPage(context)) {
+      //Refresh roles from the backend if it is a returning user.
       this.loginService.refreshDataFormJwt();
       // JWT Token exists, is a registered participant.
       this.isUserLoggedIn.next(true);
@@ -40,7 +40,7 @@ export class LoggedInService {
       //A registration link is public and must not be redirected by role-based rules.
       return true;
     }
-    if (this.loginService.getJwtValue()) {
+    if (this.loginService.isLoggedIn()) {
       //Participant users must redirect to their statistics.
       if (localStorage.getItem('account') === 'participant'
         && (!route.startsWith('/participants/statistics') && !route.startsWith('/participants/fights'))) {

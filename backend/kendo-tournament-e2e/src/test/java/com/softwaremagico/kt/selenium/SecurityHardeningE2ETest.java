@@ -227,6 +227,56 @@ public class SecurityHardeningE2ETest {
     }
 
     @Test
+    public void browserSessionUsesHttpOnlyCookieAndNoStoredJwt() {
+        final org.openqa.selenium.Cookie session = administratorDriver.manage().getCookieNamed("__Host-kendo-session");
+        Assert.assertNotNull(session, "Login must establish the host-only session cookie.");
+        Assert.assertTrue(session.isHttpOnly(), "The session cookie must not be readable by JavaScript.");
+        Assert.assertTrue(session.isSecure(), "The session cookie must be Secure.");
+        Assert.assertEquals(session.getPath(), "/", "The session cookie must be scoped to the whole site.");
+
+        final JavascriptExecutor script = (JavascriptExecutor) administratorDriver;
+        Assert.assertNull(script.executeScript("return localStorage.getItem('.jwt');"),
+                "The access token must never be stored in localStorage.");
+        Assert.assertNull(script.executeScript("return sessionStorage.getItem('.jwt');"),
+                "The access token must never be stored in sessionStorage.");
+        final String visibleCookies = (String) script.executeScript("return document.cookie;");
+        Assert.assertFalse(visibleCookies.contains("__Host-kendo-session"),
+                "The HttpOnly session cookie must not appear in document.cookie: " + visibleCookies);
+        Assert.assertTrue(visibleCookies.contains("XSRF-TOKEN"),
+                "The JavaScript-readable CSRF cookie must be available to the frontend.");
+    }
+
+    @Test
+    public void cookieMutationWithoutCsrfTokenIsRejected() {
+        final Object status = ((JavascriptExecutor) administratorDriver).executeAsyncScript(
+                "const done = arguments[arguments.length - 1];" +
+                        "fetch(window.__config.backendUrl + '/auth/jwt/renew', {method: 'POST', credentials: 'include'})" +
+                        "  .then(response => done(response.status))" +
+                        "  .catch(error => done('error:' + error));");
+        Assert.assertEquals(String.valueOf(status), "403",
+                "A cookie-authenticated mutation without the double-submit token must be rejected.");
+    }
+
+    @Test
+    public void bearerClientKeepsWorkingWithoutCsrfToken() {
+        final Object result = ((JavascriptExecutor) administratorDriver).executeAsyncScript(
+                "const [username, password, done] = arguments;" +
+                        "fetch(window.__config.backendUrl + '/auth/public/login', {" +
+                        "  method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}," +
+                        "  body: JSON.stringify({username, password})" +
+                        "}).then(async response => {" +
+                        "  const token = response.headers.get('Authorization');" +
+                        "  if (!token) { done('no-token:' + response.status); return; }" +
+                        "  const renew = await fetch(window.__config.backendUrl + '/auth/jwt/renew', {" +
+                        "    method: 'POST', credentials: 'omit', headers: {Authorization: 'Bearer ' + token}" +
+                        "  });" +
+                        "  done('renew:' + renew.status);" +
+                        "}).catch(error => done('error:' + error));", USERNAME, PASSWORD);
+        Assert.assertEquals(result, "renew:200",
+                "Bearer clients must keep renewing without a CSRF token.");
+    }
+
+    @Test
     public void onlyConfiguredOriginCanCallBackendFromBrowser() {
         final String allowedResult = probeCrossOriginFetch(BASE_URL);
         Assert.assertTrue(allowedResult.startsWith("status:200"),

@@ -300,7 +300,7 @@ export class FightListComponent extends RbacBasedComponent implements OnInit, On
 
   ngOnInit(): void {
     //If no user, try to log in with guest.
-    if (this.loginService.getJwtValue()) {
+    if (this.loginService.isLoggedIn()) {
       this.initializeData();
     } else if (this.tournamentId) {
       this.loginService.setGuestUserSession(this.tournamentId, this.guestTicket, (): void => {

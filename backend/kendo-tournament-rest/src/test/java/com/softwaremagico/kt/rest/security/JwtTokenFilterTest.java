@@ -30,6 +30,7 @@ import com.softwaremagico.kt.rest.exceptions.InvalidJwtException;
 import com.softwaremagico.kt.rest.exceptions.InvalidIpException;
 import com.softwaremagico.kt.rest.exceptions.InvalidMacException;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mockito.InjectMocks;
@@ -147,6 +148,47 @@ public class JwtTokenFilterTest {
         verify(chain).doFilter(request, response);
         assertNotNull(SecurityContextHolder.getContext().getAuthentication());
         assertSame(SecurityContextHolder.getContext().getAuthentication().getPrincipal(), authenticatedUser);
+    }
+
+    @Test(groups = {"jwtTokenUtil"})
+    public void shouldAuthenticateWithSessionCookieWhenAuthorizationHeaderIsMissing() throws Exception {
+        final AuthenticatedUser user = new AuthenticatedUser("admin");
+        user.setTenantId(1);
+        when(request.getHeader(HttpHeaders.AUTHORIZATION)).thenReturn(null);
+        when(request.getCookies()).thenReturn(new Cookie[]{
+                new Cookie(BrowserSessionCookie.NAME, "cookie-token")});
+        when(jwtTokenUtil.validate("cookie-token")).thenReturn(true);
+        when(jwtTokenUtil.getUsername("cookie-token")).thenReturn("admin");
+        when(jwtTokenUtil.getTenantId("cookie-token")).thenReturn(1);
+        when(authenticatedUserProvider.findByUsername("admin")).thenReturn(Optional.of(user));
+        when(authenticatedUserProvider.belongsToTenant(user, 1)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(request).setAttribute(JwtTokenFilter.ATTRIBUTE_AUTH_SOURCE, JwtTokenFilter.SOURCE_COOKIE);
+        verify(request).setAttribute(JwtTokenFilter.ATTRIBUTE_TOKEN, "cookie-token");
+        assertSame(SecurityContextHolder.getContext().getAuthentication().getPrincipal(), user);
+    }
+
+    @Test(groups = {"jwtTokenUtil"})
+    public void shouldPreferBearerHeaderOverSessionCookie() throws Exception {
+        final AuthenticatedUser user = new AuthenticatedUser("admin");
+        user.setTenantId(1);
+        when(request.getHeader(HttpHeaders.AUTHORIZATION)).thenReturn("Bearer header-token");
+        when(request.getCookies()).thenReturn(new Cookie[]{
+                new Cookie(BrowserSessionCookie.NAME, "cookie-token")});
+        when(jwtTokenUtil.validate("header-token")).thenReturn(true);
+        when(jwtTokenUtil.getUsername("header-token")).thenReturn("admin");
+        when(jwtTokenUtil.getTenantId("header-token")).thenReturn(1);
+        when(authenticatedUserProvider.findByUsername("admin")).thenReturn(Optional.of(user));
+        when(authenticatedUserProvider.belongsToTenant(user, 1)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(request).setAttribute(JwtTokenFilter.ATTRIBUTE_AUTH_SOURCE, JwtTokenFilter.SOURCE_BEARER);
+        verify(jwtTokenUtil, never()).validate("cookie-token");
     }
 
     @Test(groups = {"jwtTokenUtil"})

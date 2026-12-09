@@ -21,20 +21,5 @@ export const frontendRxStompConfig: RxStompConfig = {
   // Skip this key to stop logging to console
   debug: (msg: string): void => {
    // console.log(new Date(), msg);
-  },
-
-  beforeConnect: (stompClient: any): Promise<void> => {
-    return new Promise<void>((resolve): void => {
-      const token: string | null = localStorage.getItem('.jwt');
-      if (token?.split('.').length !== 3) {
-        stompClient.deactivate();
-        resolve();
-        return;
-      }
-      stompClient._stompClient.connectHeaders = {
-        "JWT-Token": token
-      };
-      resolve();
-    });
   }
 };

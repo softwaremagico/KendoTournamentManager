@@ -34,7 +34,7 @@ describe('AppComponent', () => {
       'getAvailableLangs',
       'setActiveLang'
     ]);
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getJwtValue']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn']);
     userSessionServiceSpy = jasmine.createSpyObj('UserSessionService', ['getLanguage', 'getUser', 'getNightMode']);
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
     biitIconServiceSpy = jasmine.createSpyObj('BiitIconService', ['registerIcons']);

@@ -141,9 +141,10 @@ public class SelfRegistrationE2ETest {
         final List<Number> statuses = (List<Number>) ((JavascriptExecutor) administrator).executeAsyncScript("""
                 const [ids, done] = arguments;
                 const config = window.__config || __config;
-                const headers = {Authorization: 'Bearer ' + localStorage.getItem('.jwt')};
+                const csrf = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '';
+                const headers = {'X-XSRF-TOKEN': csrf};
                 Promise.all(ids.map(id => fetch(config.backendUrl + '/registration-reviews/' + id + '/approve', {
-                  method:'POST', headers
+                  method:'POST', credentials:'include', headers
                 }).then(r => r.status))).then(done).catch(() => done([]));
                 """, ids);
         Assert.assertEquals(statuses.stream().map(Number::intValue).sorted().toList(), List.of(200, 200));
@@ -165,13 +166,14 @@ public class SelfRegistrationE2ETest {
         final Map<String, Object> result = (Map<String, Object>) ((JavascriptExecutor) administrator).executeAsyncScript("""
                 const [id, previous, clubName, suffix, done] = arguments;
                 const config = window.__config || __config;
-                const headers = {Authorization: 'Bearer ' + localStorage.getItem('.jwt')};
+                const csrf = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '';
+                const headers = {'X-XSRF-TOKEN': csrf};
                 const token = link => new URLSearchParams(new URL(link).hash.split('?')[1]).get('invitation');
                 const configStatus = ticket => fetch(config.backendUrl + '/registration/public/configuration', {
                   headers: {'X-Registration-Invitation': ticket}
                 }).then(r => r.status);
                 const renew = () => fetch(config.backendUrl + '/qr/registration/tournament/' + id + '/renew', {
-                  method: 'POST', headers
+                  method: 'POST', credentials:'include', headers
                 }).then(async r => ({status:r.status, body:await r.json()}));
                 Promise.all([renew(), renew()]).then(async responses => {
                   if (responses.some(r => r.status !== 200)) { done({responses}); return; }
@@ -573,8 +575,9 @@ public class SelfRegistrationE2ETest {
                 .executeAsyncScript("""
                     const [path, done] = arguments;
                     const config = window.__config || __config;
-                    fetch(config.backendUrl + path, {method:'POST', headers: {
-                      Authorization: 'Bearer ' + localStorage.getItem('.jwt')
+                    const csrf = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '';
+                    fetch(config.backendUrl + path, {method:'POST', credentials:'include', headers: {
+                      'X-XSRF-TOKEN': csrf
                     }}).then(async r => done({status:r.status,body:await r.text()}))
                       .catch(e => done({status:0,body:String(e)}));
                     """, path);
@@ -627,9 +630,7 @@ public class SelfRegistrationE2ETest {
                 .executeAsyncScript("""
                     const [path, done] = arguments;
                     const config = window.__config || __config;
-                    fetch(config.backendUrl + path, {headers: {
-                      Authorization: 'Bearer ' + localStorage.getItem('.jwt')
-                    }})
+                    fetch(config.backendUrl + path, {credentials:'include'})
                     .then(async r => {const text = await r.text(); let data; try {data=JSON.parse(text)} catch {data=text}; done({status:r.status,body:data});})
                     .catch(e => done({status:0,body:String(e)}));
                     """, path);
