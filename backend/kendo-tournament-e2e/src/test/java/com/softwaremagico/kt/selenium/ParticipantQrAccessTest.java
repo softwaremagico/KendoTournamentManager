@@ -98,7 +98,10 @@ public class ParticipantQrAccessTest {
                 "The QR session must show the two persisted MEN scored by this participant.");
         final JavascriptExecutor storage = (JavascriptExecutor) participant;
         Assert.assertEquals(storage.executeScript("return localStorage.getItem('account');"), "participant");
-        Assert.assertNotNull(storage.executeScript("return localStorage.getItem('.jwt');"));
+        Assert.assertNull(storage.executeScript("return localStorage.getItem('.jwt');"),
+                "The participant access token must live in an HttpOnly cookie, never in web storage.");
+        Assert.assertNull(storage.executeScript("return sessionStorage.getItem('.jwt');"),
+                "The participant access token must live in an HttpOnly cookie, never in web storage.");
         Assert.assertTrue(participantClient.findAll(By.id("login")).isEmpty(), "Personal QR access must not require administrator credentials.");
 
         participantClient.refresh();
