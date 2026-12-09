@@ -211,6 +211,16 @@ describe('FightListComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize data on ngOnInit when a session is already active', () => {
+    (component as any).tournamentId = 9;
+    const initializeData = spyOn(component, 'initializeData');
+
+    component.ngOnInit();
+
+    expect(initializeData).toHaveBeenCalled();
+    expect(loginServiceSpy.setGuestUserSession).not.toHaveBeenCalled();
+  });
+
   it('should initialize Senbatsu groups without requesting automatic fights', () => {
     component.tournament = {id: 9, type: TournamentType.SENBATSU} as Tournament;
     (component as any).tournamentId = 9;

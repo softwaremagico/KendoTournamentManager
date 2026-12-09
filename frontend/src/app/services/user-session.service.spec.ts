@@ -118,4 +118,43 @@ describe('UserSessionService', () => {
     expect(localStorage.getItem('.jwt')).toBeNull();
     expect(localStorage.getItem('.jwt_expires')).toBeNull();
   });
+
+  it('restores a session-only user without local metadata', () => {
+    const expires: number = Date.now() + 60_000;
+    sessionStorage.setItem('.jwt_expires', String(expires));
+    sessionStorage.setItem('.user', JSON.stringify(user()));
+
+    const restored: UserSessionService = new UserSessionService(cookies);
+
+    expect(restored.isLoggedIn).toBeTrue();
+    expect(restored.getUser()?.tenantId).toBe(9);
+    expect(restored.getExpirationDate()?.getTime()).toBe(expires);
+  });
+
+  it('ignores malformed session metadata and clears the session', () => {
+    sessionStorage.setItem('.jwt_expires', String(Date.now() + 60_000));
+    sessionStorage.setItem('.user', '{not-json');
+
+    const restored: UserSessionService = new UserSessionService(cookies);
+
+    expect(restored.isLoggedIn).toBeFalse();
+    expect(restored.getUser()).toBeUndefined();
+    expect(sessionStorage.getItem('.user')).toBeNull();
+  });
+
+  it('detects expiry from local or session storage', () => {
+    expect(service.isTokenExpired()).toBeTrue();
+
+    localStorage.setItem('.jwt_expires', String(Date.now() + 60_000));
+    service.setUser(user());
+    expect(service.isTokenExpired()).toBeFalse();
+    expect(service.isLoggedIn).toBeTrue();
+
+    localStorage.setItem('.jwt_expires', '1');
+    expect(service.isTokenExpired()).toBeTrue();
+  });
+
+  it('returns no expiration date when nothing is stored', () => {
+    expect(service.getExpirationDate()).toBeNull();
+  });
 });
