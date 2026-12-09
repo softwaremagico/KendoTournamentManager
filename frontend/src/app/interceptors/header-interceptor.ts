@@ -42,7 +42,10 @@ export class HeaderInterceptor implements HttpInterceptor {
       }
       const backend = new URL(backendUrl, window.location.href);
       const request = new URL(requestUrl, window.location.href);
-      const backendPath = backend.pathname.replace(/\/+$/, '');
+      let backendPath: string = backend.pathname;
+      while (backendPath.endsWith('/')) {
+        backendPath = backendPath.slice(0, -1);
+      }
       return (backend.protocol === 'http:' || backend.protocol === 'https:') && request.origin === backend.origin
         && (request.pathname === backendPath || request.pathname.startsWith(`${backendPath}/`));
     } catch {
