@@ -138,7 +138,8 @@ public final class BrowserSessionCookie {
 
     private static ResponseCookie.ResponseCookieBuilder csrfCookie(String value) {
         return ResponseCookie.from(CSRF_COOKIE, value)
-                .httpOnly(false)
+                // The double-submit token must be readable by JavaScript to echo it in X-XSRF-TOKEN.
+                .httpOnly(false) // NOSONAR
                 .secure(true)
                 .sameSite("Lax")
                 .path("/");
