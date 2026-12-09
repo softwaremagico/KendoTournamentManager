@@ -36,6 +36,7 @@ import static org.mockito.Mockito.mock;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 
+@Test(groups = "websockets")
 public class BrowserSessionHandshakeInterceptorTest {
     private final BrowserSessionHandshakeInterceptor interceptor = new BrowserSessionHandshakeInterceptor();
 

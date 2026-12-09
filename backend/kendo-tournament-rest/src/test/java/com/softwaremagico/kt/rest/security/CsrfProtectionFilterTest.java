@@ -30,6 +30,7 @@ import org.testng.annotations.Test;
 
 import static org.testng.Assert.assertEquals;
 
+@Test(groups = "csrfProtection")
 public class CsrfProtectionFilterTest {
     private static final String CONFIGURED_ORIGIN = "https://app.example.com";
 

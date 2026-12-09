@@ -26,6 +26,8 @@
                 <include name="restErrorResponse"/>
                 <include name="createUserRequest"/>
                 <include name="jwtTokenUtil"/>
+                <include name="browserSessionCookie"/>
+                <include name="csrfProtection"/>
                 <include name="trustedProxy"/>
                 <include name="registrationPublic"/>
                 <include name="exceptionAdvice"/>
@@ -84,6 +86,9 @@
             <class name="com.softwaremagico.kt.rest.security.PublicRegistrationLimitFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.TrustedProxyAddressFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.JwtTokenFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.BrowserSessionCookieTest"/>
+            <class name="com.softwaremagico.kt.rest.security.CsrfProtectionFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.AuthApiCookieModeTest"/>
             <class name="com.softwaremagico.kt.rest.security.BruteForceServiceTests"/>
             <class name="com.softwaremagico.kt.logger.FrontendLoggerTest"/>
             <class name="com.softwaremagico.kt.ServerConfigurationTests"/>
@@ -135,6 +140,7 @@
             <class name="com.softwaremagico.kt.rest.security.TenancyDisabledTest"/>
             <class name="com.softwaremagico.kt.logger.LoggedHttpExceptionTest"/>
             <class name="com.softwaremagico.kt.websockets.WebSocketConfigurationTest"/>
+            <class name="com.softwaremagico.kt.websockets.BrowserSessionHandshakeInterceptorTest"/>
             <class name="com.softwaremagico.kt.websockets.WebsocketMessagesTest"/>
         </classes>
     </test>

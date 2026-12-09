@@ -35,6 +35,7 @@ import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
+@Test(groups = "browserSessionCookie")
 public class BrowserSessionCookieTest {
     @Test
     public void issuesSecureHostOnlyHttpOnlyCookie() {
