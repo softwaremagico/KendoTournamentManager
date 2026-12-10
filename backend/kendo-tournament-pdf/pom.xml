@@ -5,6 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>kendo-tournament-pdf</artifactId>
     <name>Kendo Tournament Manager (PDF)</name>
+    <description>PDF generation for Kendo Tournament Manager: diplomas, brackets and tournament reports.</description>
 
     <parent>
         <artifactId>kendo-tournament-backend</artifactId>
