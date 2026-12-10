@@ -5,6 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>kendo-tournament-rest</artifactId>
     <name>Kendo Tournament Manager (Rest)</name>
+    <description>REST API and Spring Boot application for Kendo Tournament Manager.</description>
 
     <parent>
         <artifactId>kendo-tournament-backend</artifactId>

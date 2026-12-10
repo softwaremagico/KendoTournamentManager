@@ -1,11 +1,11 @@
 name: Publish to Docker Hub
 
-# Only trigger, when the build workflow succeeded
+# Publish the images as soon as a GitHub release is published, whether it is
+# published from the UI/API or by the "Create Release" workflow.
 on:
-  workflow_run:
-    workflows: [ "Create Release" ]
+  release:
     types:
-      - completed
+      - published
   workflow_dispatch:
 
 jobs:
@@ -27,6 +27,34 @@ jobs:
 
       - uses: actions/checkout@v5
 
+      - name: Resolve release version
+        if: github.event_name == 'release'
+        run: echo "VERSION=${{ github.event.release.tag_name }}" >> "$GITHUB_ENV"
+
+      # The release is published before its assets finish uploading, so wait
+      # for the files the images are built from.
+      - name: Wait for release assets
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          for asset in kendo-tournament-backend.jar kendo-tournament-frontend-docker.zip; do
+            url="https://github.com/${{ github.repository }}/releases/download/${TAG}/${asset}"
+            for attempt in $(seq 1 90); do
+              if curl -fsIL "$url" -o /dev/null; then
+                echo "${asset} is available (attempt ${attempt})"
+                break
+              fi
+              echo "Waiting for ${asset} (attempt ${attempt}/90)"
+              sleep 10
+            done
+            if ! curl -fsIL "$url" -o /dev/null; then
+              echo "::error::Release asset ${asset} not found for ${TAG}"
+              exit 1
+            fi
+          done
+
 #      - name: Build docker-compose
 #        run: docker buildx bake --file docker-compose.yml
 #        with:
@@ -47,7 +75,7 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION=${version}
+          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-backend:latest -t softwaremagico/kendo-tournament-manager-backend:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg machine_domain=${machine_domain} \
@@ -73,7 +101,7 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION=${version}
+          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-frontend:latest -t softwaremagico/kendo-tournament-manager-frontend:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg machine_domain=${machine_domain} \
@@ -92,7 +120,7 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION=${version}
+          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-rproxy:latest -t softwaremagico/kendo-tournament-manager-rproxy:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg email=${email} \
