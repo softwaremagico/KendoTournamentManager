@@ -1,3 +1,4 @@
+import {ReconnectionTimeMode, RxStompConfig} from '@stomp/rx-stomp';
 import {UserSessionService} from '../services/user-session.service';
 import {RxStompService} from './rx-stomp.service';
 
@@ -5,6 +6,7 @@ describe('rxStompServiceFactory', () => {
   let factory: (session: UserSessionService) => RxStompService;
   let configure: jasmine.Spy;
   let activate: jasmine.Spy;
+  let stompConfig: RxStompConfig;
 
   beforeAll(async () => {
     // The STOMP configuration reads the runtime `__config` global, which the
@@ -12,7 +14,8 @@ describe('rxStompServiceFactory', () => {
     Object.defineProperty(globalThis, '__config', {configurable: true, value: {websocketsUrl: 'ws://localhost/ws'}});
     factory = (await import('./rx-stomp-service-factory')).rxStompServiceFactory;
     const config = await import('./frontend-rx-stomp.config');
-    config.frontendRxStompConfig.debug?.('coverage');
+    stompConfig = config.frontendRxStompConfig;
+    stompConfig.debug?.('coverage');
   });
 
   afterAll(() => {
@@ -41,5 +44,14 @@ describe('rxStompServiceFactory', () => {
 
     expect(configure).toHaveBeenCalled();
     expect(activate).not.toHaveBeenCalled();
+  });
+
+  it('reconnects with bounded exponential backoff and heartbeats', () => {
+    expect(stompConfig.reconnectTimeMode).toBe(ReconnectionTimeMode.EXPONENTIAL);
+    expect(stompConfig.reconnectDelay).toBe(500);
+    expect(stompConfig.maxReconnectDelay).toBe(15000);
+    expect(stompConfig.heartbeatIncoming).toBe(20000);
+    expect(stompConfig.heartbeatOutgoing).toBe(20000);
+    expect(stompConfig.connectionTimeout).toBe(10000);
   });
 });
