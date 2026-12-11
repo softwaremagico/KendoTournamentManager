@@ -4,7 +4,7 @@ package com.softwaremagico.kt.selenium;
  * #%L
  * Kendo Tournament Manager (End-to-End Tests)
  * %%
- * Copyright (C) 2021 - 2026 SoftwareMagico
+ * Copyright (C) 2021 - 2026 Softwaremagico
  * %%
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -22,9 +22,10 @@ package com.softwaremagico.kt.selenium;
  */
 
 import com.softwaremagico.kt.selenium.pages.FightPage;
+import com.softwaremagico.kt.selenium.pages.LoginPage;
 import com.softwaremagico.kt.selenium.pages.TournamentPage;
 import com.softwaremagico.kt.selenium.pages.UserPage;
-import com.softwaremagico.kt.selenium.pages.LoginPage;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.devtools.Command;
@@ -35,6 +36,8 @@ import org.testng.annotations.Test;
 import java.util.Map;
 
 public class WebSocketReconnectTest extends AdvancedBrowserTest {
+    private static final By CONNECTION_STATUS = By.cssSelector("app-websocket-status .connection-status");
+
     @Test
     public void reconnectRestoresCurrentStateAndContinuesReceivingLiveScores() {
         seed("League",2,1); fights.generateLeagueFights();
@@ -51,7 +54,12 @@ public class WebSocketReconnectTest extends AdvancedBrowserTest {
             window.e2eSockets=[];
             const NativeSocket=window.WebSocket;
             window.WebSocket=class extends NativeSocket {
-              constructor(...args) {super(...args);window.e2eSockets.push(this)}
+              constructor(...args) {
+                // While blocked, hand STOMP a closed endpoint so its reconnect loop keeps
+                // retrying without reaching the backend, emulating a network outage.
+                super(window.e2eBlockSockets ? 'ws://127.0.0.1:9' : args[0], ...args.slice(1));
+                window.e2eSockets.push(this);
+              }
             };
             """)));
         final LoginPage login=new LoginPage(new WebDriverClient(other)); login.open(URL);
@@ -60,11 +68,25 @@ public class WebSocketReconnectTest extends AdvancedBrowserTest {
         final TournamentPage remoteTournaments=new TournamentPage(remote);
         remoteTournaments.open(URL);remoteTournaments.select(tournament);remoteTournaments.openFights();
         fights.scoreFirstDuelFor("Team 1");new FightPage(remote).waitUntilContainsScore("M");
-        ((JavascriptExecutor)other).executeScript("window.e2eOldSocketCount=window.e2eSockets.length;window.e2eSockets.forEach(s=>s.close());");
+
+        // Drop the live socket and block new connections: the remote screen now misses events.
+        ((JavascriptExecutor)other).executeScript(
+                "window.e2eBlockSockets=true;window.e2eOldSocketCount=window.e2eSockets.length;window.e2eSockets.forEach(s=>s.close());");
+        remote.getWebDriverWait().until(browser -> !browser.findElements(CONNECTION_STATUS).isEmpty());
+
+        score(duel(0),0,1,"Kote");
+        Assert.assertFalse(new FightPage(remote).containsScore("K"));
+
+        // Restoring the network reconnects and resynchronises the state that changed offline.
+        ((JavascriptExecutor)other).executeScript("window.e2eBlockSockets=false;");
         remote.getWebDriverWait().until(browser -> Boolean.TRUE.equals(((JavascriptExecutor)browser).executeScript(
                 "return window.e2eSockets.length>window.e2eOldSocketCount && window.e2eSockets.at(-1).readyState===1;")));
-        score(duel(0),0,1,"Kote");
-        remote.getWebDriverWait().until(browser -> new FightPage(remote).containsScore("K"));
+        new FightPage(remote).waitUntilContainsScore("K");
+        remote.getWebDriverWait().until(browser -> browser.findElements(CONNECTION_STATUS).isEmpty());
+
+        // Live propagation must keep working after the resynchronisation.
+        score(duel(0),0,1,"Do");
+        remote.getWebDriverWait().until(browser -> new FightPage(remote).containsScore("D"));
         Assert.assertEquals(number(request(other,"POST","/auth/jwt/renew",null),"status"),200);
     }
 }
