@@ -7,6 +7,11 @@ on:
     types:
       - published
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to publish (for example v3.8.0). Defaults to the POM version on the selected ref."
+        required: false
+        type: string
 
 jobs:
   docker:
@@ -26,10 +31,42 @@ jobs:
 #        uses: docker/setup-buildx-action@v3
 
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
 
       - name: Resolve release version
-        if: github.event_name == 'release'
-        run: echo "VERSION=${{ github.event.release.tag_name }}" >> "$GITHUB_ENV"
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          pom_version=$(sed -n 's/.*<version>\([0-9][^<]*\)<\/version>.*/\1/p' backend/pom.xml | head -n 1)
+          if [ -z "$pom_version" ]; then
+            echo "::error::Unable to resolve the project version from backend/pom.xml"
+            exit 1
+          fi
+          pom_tag="v${pom_version}"
+
+          if [ "${{ github.event_name }}" = "release" ]; then
+            version="$RELEASE_TAG"
+          elif [ -n "${INPUT_VERSION:-}" ]; then
+            version="$INPUT_VERSION"
+            [[ "$version" == v* ]] || version="v${version}"
+          else
+            version="$pom_tag"
+          fi
+
+          if [[ ! "$version" =~ ^v[0-9]+(\.[0-9]+)*([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Resolved Docker version '${version}' is not a valid release tag."
+            exit 1
+          fi
+          if [ "$version" != "$pom_tag" ]; then
+            echo "::error::Docker version '${version}' does not match the checked-out POM version '${pom_tag}'. Dispatch the workflow from the matching ref or use the matching version."
+            exit 1
+          fi
+
+          echo "Resolved Docker image version: ${version}"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
 
       # The release is published before its assets finish uploading, so wait
       # for the files the images are built from.
@@ -75,7 +112,6 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-backend:latest -t softwaremagico/kendo-tournament-manager-backend:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg machine_domain=${machine_domain} \
@@ -101,7 +137,6 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-frontend:latest -t softwaremagico/kendo-tournament-manager-frontend:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg machine_domain=${machine_domain} \
@@ -120,7 +155,6 @@ jobs:
           set -a
           . ./.env
           set +a
-          VERSION="${VERSION:-$version}"
           docker build -t softwaremagico/kendo-tournament-manager-rproxy:latest -t softwaremagico/kendo-tournament-manager-rproxy:${VERSION} \
             --build-arg release=${VERSION} \
             --build-arg email=${email} \
