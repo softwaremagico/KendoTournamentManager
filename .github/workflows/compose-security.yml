@@ -21,6 +21,6 @@ jobs:
   compose:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 backend/kendo-tournament-e2e/check-compose-security.py
       - run: python3 docker/tests/test-proxy-ports.py
