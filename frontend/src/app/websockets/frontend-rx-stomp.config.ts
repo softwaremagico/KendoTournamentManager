@@ -6,7 +6,8 @@ declare const __config: { websocketsUrl?: string };
 export const frontendRxStompConfig: RxStompConfig = {
   brokerURL: __config.websocketsUrl ?? Environment.websocketsUrl,
 
-  // Detect half-open connections (device suspension, WiFi handovers) instead of
+  // Negotiate heartbeats with the broker when it supports them, so dead
+  // connections (device suspension, WiFi handovers) are detected instead of
   // waiting forever for a frame that will never arrive.
   heartbeatIncoming: 20000,
   heartbeatOutgoing: 20000,
