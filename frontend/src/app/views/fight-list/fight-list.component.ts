@@ -326,6 +326,11 @@ export class FightListComponent extends RbacBasedComponent implements OnInit, On
     this.subscribeGroupUpdated();
     this.subscribeMembersOrderChanged();
     this.subscribeFightsTopics();
+    this.rxStompService.reconnected$.pipe(takeUntil(this.destroySubject)).subscribe((): void => {
+      // Events emitted while the socket was down are not replayed, so reload the
+      // current tournament state instead of waiting for the next live event.
+      this.refreshFights();
+    });
   }
 
   updateTeamOrder(fight: Fight, fightReordered: Fight): boolean {

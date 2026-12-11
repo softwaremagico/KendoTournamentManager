@@ -384,6 +384,8 @@
   "competitorsClubRanking": "Classificació per competidors pertanyents a un club.",
   "competitorsRanking": "Classificació per competidors",
   "confirm": "Confirmar",
+  "connectionReconnecting": "Connexió perduda. Reconnectant…",
+  "connectionRestored": "Connexió restaurada. Sincronitzant dades…",
   "convertToCustomized": "Vol definir com a manual el torneig seleccionat?",
   "corruptedDatabase": "Error a l'accedir a la base de dades. Pot ser que estàs emprant una versió antiga de la base de dades de Kendo o que aquesta está corrupta.",
   "country": "Païs",

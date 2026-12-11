@@ -383,6 +383,8 @@
   "competitorsClubRanking": "Classificatie door deelnemers die tot een club behoren.",
   "competitorsRanking": "Standen per deelnemer",
   "confirm": "Bevestigen",
+  "connectionReconnecting": "Verbinding verbroken. Opnieuw verbinden…",
+  "connectionRestored": "Verbinding hersteld. Gegevens synchroniseren…",
   "convertToCustomized": "Wilt u het geselecteerde toernooi als aangepast definiëren?",
   "corruptedDatabase": "Probleem met benaderen database. Waarschijnlijk gebruik je een oude versie van Kendo database of deze is beschadigd.",
   "country": "Land",
