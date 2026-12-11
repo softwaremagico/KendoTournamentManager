@@ -32,3 +32,5 @@ application-raspdocker.properties
 .editorconfig
 .serena
 .db-backups/
+__pycache__/
+*.pyc
