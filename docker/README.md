@@ -334,7 +334,9 @@ Before going to production, verify the following:
 ## Updating to a new version
 
 1. Pull the latest source code (or download the new release).
-2. Update the `version` and `release` variables in `.env`.
+2. Update `version` in `.env` to the release tag you want to deploy (for example `v3.8.0`) and keep `release=${version}`.
+   This `version` is only the release selector for local/source builds (`docker build --build-arg release=...`).
+   Published Docker Hub image tags are resolved by `.github/workflows/docker-hub.yml` from the POM/tag, not from this file.
 3. Rebuild and restart the stack:
 
 ```bash

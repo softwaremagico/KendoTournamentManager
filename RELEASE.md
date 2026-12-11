@@ -26,7 +26,10 @@ User the file generated on `kendo-tournament-rest/target/kendo-tournament-backen
 
 # Update docker configuration
 
-Update the `.env` file with the new version and release names.
+Update `docker/.env` with the new release tag (`version=vX.Y.Z`) and keep `release=${version}`.
+This value selects which published GitHub release the local/source Docker build downloads; it is not the source of truth for
+published Docker Hub image tags. The `Publish to Docker Hub` workflow resolves the image version from the checked-out POM/tag
+and fails if it does not match, so keep `docker/.env` aligned with `backend/pom.xml` on release commits.
 
 # Deploy library to GitHub and Maven Repository
 
@@ -76,3 +79,14 @@ It is essential that each PR includes appropriate labels to ensure accurate docu
 
 To finalize a draft and create an official release, a new git tag corresponding to the new version must be created.
 Subsequently, the system will package all relevant code and binaries directly into the release.
+
+## Docker Hub images
+
+`Publish to Docker Hub` runs automatically when a GitHub release is published and can also be run manually with
+`workflow_dispatch`.
+
+- Automatic runs publish the release tag (`vX.Y.Z`).
+- Manual runs default to the version from `backend/pom.xml` on the selected ref. An optional `version` input can override it,
+  but it must match the checked-out POM version; mismatches fail before any image is built or pushed.
+- The workflow waits for the release assets before building, because the Dockerfiles download the published JAR/frontend ZIP.
+- Before a manual republish, confirm the selected ref and version are the intended release; the workflow also pushes `latest`.
