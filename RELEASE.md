@@ -90,3 +90,26 @@ Subsequently, the system will package all relevant code and binaries directly in
   but it must match the checked-out POM version; mismatches fail before any image is built or pushed.
 - The workflow waits for the release assets before building, because the Dockerfiles download the published JAR/frontend ZIP.
 - Before a manual republish, confirm the selected ref and version are the intended release; the workflow also pushes `latest`.
+
+## Verify a published release
+
+`Verify Release Publication` runs automatically when a release is published and can also be run manually with
+`workflow_dispatch` (provide the release tag, for example `v3.8.0`). It checks that the release is consumable:
+
+- GitHub release assets: `kendo-tournament-backend.jar`, `kendo-tournament-frontend-docker.zip` and
+  `kendo-tournament-frontend.zip` exist and are not empty.
+- Maven Central: `maven-metadata.xml` lists the version and the POM/JAR/`.asc` files are downloadable.
+- Docker Hub: the `vX.Y.Z` and `latest` tags exist for the backend, frontend and rproxy images, and `latest` is not older
+  than the release tag.
+- GitHub Packages: the `X.Y.Z-SNAPSHOT` version is present for the published Maven modules.
+
+Images and Maven artifacts propagate asynchronously, so the check retries for up to one hour by default. It fails with a
+clear message naming the channel and artifact that is missing.
+
+Run the same check locally (GitHub Packages uses `GITHUB_TOKEN`/`GH_TOKEN` or `gh auth token`):
+
+```bash
+python3 backend/kendo-tournament-e2e/verify-release.py v3.8.0
+```
+
+For a single attempt, use `--timeout 0`; to check fewer channels, use `--only release,maven,docker,packages`.
