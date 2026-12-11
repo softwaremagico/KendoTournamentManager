@@ -6,12 +6,16 @@ on:
       - 'docker/**'
       - 'docker-examples/**'
       - 'backend/kendo-tournament-e2e/check-compose-security.py'
+      - 'backend/kendo-tournament-e2e/check-docker-version.py'
+      - 'backend/pom.xml'
       - '.github/workflows/compose-security.yml'
   pull_request:
     paths:
       - 'docker/**'
       - 'docker-examples/**'
       - 'backend/kendo-tournament-e2e/check-compose-security.py'
+      - 'backend/kendo-tournament-e2e/check-docker-version.py'
+      - 'backend/pom.xml'
       - '.github/workflows/compose-security.yml'
 
 permissions:
@@ -22,5 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - run: python3 backend/kendo-tournament-e2e/check-docker-version.py
       - run: python3 backend/kendo-tournament-e2e/check-compose-security.py
       - run: python3 docker/tests/test-proxy-ports.py
