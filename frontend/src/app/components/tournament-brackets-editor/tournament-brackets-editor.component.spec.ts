@@ -30,6 +30,7 @@ describe('TournamentBracketsEditorComponent', () => {
   let groupsUpdatedServiceMock: GroupsUpdatedService;
   let numberOfWinnersUpdatedServiceMock: NumberOfWinnersUpdatedService;
   let rxStompServiceSpy: jasmine.SpyObj<RxStompService>;
+  let reconnectedSubject: Subject<void>;
   let environmentServiceSpy: jasmine.SpyObj<EnvironmentService>;
   let tournamentChangedServiceMock: TournamentChangedService;
   let csvServiceSpy: jasmine.SpyObj<CsvService>;
@@ -76,6 +77,8 @@ describe('TournamentBracketsEditorComponent', () => {
       numberOfWinners: new Subject<number>()
     } as NumberOfWinnersUpdatedService;
     rxStompServiceSpy = jasmine.createSpyObj('RxStompService', ['watch']);
+    reconnectedSubject = new Subject<void>();
+    (rxStompServiceSpy as any).reconnected$ = reconnectedSubject.asObservable();
     environmentServiceSpy = jasmine.createSpyObj('EnvironmentService', ['getWebsocketPrefix']);
     tournamentChangedServiceMock = {
       isTournamentChanged: new Subject()
@@ -305,6 +308,16 @@ describe('TournamentBracketsEditorComponent', () => {
     localStorage.setItem('session', 'other-session');
     topics$['/ws/tenant/1/groups'].next({body: JSON.stringify({topic: 'Group'})});
     expect(groupServiceSpy.getFromTournament).toHaveBeenCalled();
+    component.ngOnDestroy();
+  });
+
+  it('reloads groups after a websocket reconnection', () => {
+    spyOn(component, 'updateData');
+
+    component.ngOnInit();
+    reconnectedSubject.next();
+
+    expect(component.updateData).toHaveBeenCalledOnceWith(false, false);
     component.ngOnDestroy();
   });
 
