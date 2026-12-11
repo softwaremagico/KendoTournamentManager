@@ -36,7 +36,7 @@ jobs:
       - name: Build with Maven and generate coverage
         run: mvn -B clean verify -Dgpg.skip=true -Djacoco.skip=false --file backend/pom.xml
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@master
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         with:
           projectBaseDir: backend
           args: >
