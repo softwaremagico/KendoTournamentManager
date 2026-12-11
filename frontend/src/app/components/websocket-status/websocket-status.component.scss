@@ -1,0 +1,45 @@
+.connection-status {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--warning-color);
+  border-radius: 1.25rem;
+  background: var(--body-background);
+  color: var(--text-color);
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+  pointer-events: none;
+
+  &.restored {
+    border-color: var(--main-color);
+  }
+}
+
+.connection-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--warning-color);
+  animation: connection-pulse 1.2s ease-in-out infinite;
+
+  .restored & {
+    background: var(--main-color);
+    animation: none;
+  }
+}
+
+@keyframes connection-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}

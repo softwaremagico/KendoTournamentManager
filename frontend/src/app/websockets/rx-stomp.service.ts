@@ -14,10 +14,15 @@ export type WebSocketConnectionStatus = 'connected' | 'connecting' | 'disconnect
 export class RxStompService extends RxStomp {
 
   private readonly reconnectedSubject: Subject<void> = new Subject<void>();
+  private readonly sessionExpiredSubject: Subject<void> = new Subject<void>();
   private hasConnectedOnce: boolean = false;
+  private stoppingForExpiredSession: boolean = false;
 
   /** Emits after the socket is established again, never on the initial connection. */
   readonly reconnected$: Observable<void> = this.reconnectedSubject.asObservable();
+
+  /** Emits when a connection attempt is aborted because the local session expired. */
+  readonly sessionExpired$: Observable<void> = this.sessionExpiredSubject.asObservable();
 
   /** Connection state with consecutive duplicates removed. */
   readonly connectionStatus$: Observable<WebSocketConnectionStatus> = this.connectionState$.pipe(
@@ -46,6 +51,22 @@ export class RxStompService extends RxStomp {
       default:
         return 'disconnected';
     }
+  }
+
+  /**
+   * Stops the automatic reconnection loop when the session is no longer valid.
+   * Without this the client would keep retrying a connection the backend rejects,
+   * draining battery and hiding the real cause (the user must log in again).
+   */
+  stopForExpiredSession(): void {
+    if (this.stoppingForExpiredSession) {
+      return;
+    }
+    this.stoppingForExpiredSession = true;
+    this.sessionExpiredSubject.next();
+    void this.deactivate().finally((): void => {
+      this.stoppingForExpiredSession = false;
+    });
   }
 
   override deactivate(options?: { force?: boolean }): Promise<void> {

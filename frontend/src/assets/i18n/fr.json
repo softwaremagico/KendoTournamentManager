@@ -384,6 +384,8 @@
   "competitorsClubRanking": "Classement des compétiteurs appartenant à un club",
   "competitorsRanking": "Classement des compétiteurs",
   "confirm": "Confirmer",
+  "connectionReconnecting": "Connexion perdue. Reconnexion…",
+  "connectionRestored": "Connexion rétablie. Synchronisation des données…",
   "convertToCustomized": "Voulez-vous définir le tournoi sélectionné comme personnalisé ?",
   "corruptedDatabase": "Erreur lors de l’accès à la base de données. Il est possible que vous utilisiez une ancienne version ou qu’elle soit corrompue.",
   "country": "Pays",

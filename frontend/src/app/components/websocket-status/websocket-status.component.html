@@ -1,0 +1,6 @@
+@if (indicator !== 'hidden') {
+  <div [class.restored]="indicator === 'restored'" class="connection-status" role="status" aria-live="polite">
+    <span class="connection-dot"></span>
+    <span>{{ (indicator === 'restored' ? 'connectionRestored' : 'connectionReconnecting') | transloco }}</span>
+  </div>
+}

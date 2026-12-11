@@ -42,4 +42,19 @@ describe('RxStompService', () => {
     client.connectionState$.next(RxStompState.OPEN);
     expect(reconnections).toBe(1);
   });
+
+  it('stops the reconnection loop only once when the session expires', () => {
+    const client = new RxStompService();
+    const deactivate = spyOn(client, 'deactivate').and.returnValue(Promise.resolve());
+    let expirations: number = 0;
+    client.sessionExpired$.subscribe((): void => {
+      expirations++;
+    });
+
+    client.stopForExpiredSession();
+    client.stopForExpiredSession();
+
+    expect(expirations).toBe(1);
+    expect(deactivate).toHaveBeenCalledTimes(1);
+  });
 });

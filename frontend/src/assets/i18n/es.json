@@ -389,6 +389,8 @@
   "competitorsClubRanking": "Clasificación por competidores pertenecientes a un club.",
   "competitorsRanking": "Clasificación por competidores",
   "confirm": "Confirmar",
+  "connectionReconnecting": "Conexión perdida. Reconectando…",
+  "connectionRestored": "Conexión restaurada. Sincronizando datos…",
   "convertToCustomized": "¿Quiere definir como personalizado el torneo seleccionado?",
   "corruptedDatabase": "Error al acceder a la base de datos. Puede ser que estés utilizando una versión antigua de la base de datos de Kendo Tournament o que esta esté corrupta.",
   "country": "País",

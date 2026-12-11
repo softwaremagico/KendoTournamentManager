@@ -46,6 +46,17 @@ describe('rxStompServiceFactory', () => {
     expect(activate).not.toHaveBeenCalled();
   });
 
+  it('stops reconnecting when the session expires while the socket is down', () => {
+    const session = {isTokenExpired: (): boolean => true} as UserSessionService;
+    const stopSpy = spyOn(RxStompService.prototype, 'stopForExpiredSession');
+
+    factory(session);
+    const passedConfig = configure.calls.mostRecent().args[0] as RxStompConfig;
+    passedConfig.beforeConnect?.({} as RxStompService);
+
+    expect(stopSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('reconnects with bounded exponential backoff and heartbeats', () => {
     expect(stompConfig.reconnectTimeMode).toBe(ReconnectionTimeMode.EXPONENTIAL);
     expect(stompConfig.reconnectDelay).toBe(500);
