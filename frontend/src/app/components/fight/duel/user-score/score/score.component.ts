@@ -126,6 +126,11 @@ export class ScoreComponent extends TooltipPositionedComponent implements OnInit
   }
 
   updateScore(score: Score): void {
+    // A slow backend must not turn repeated clicks (or a replayed event) into
+    // several writes of the same score.
+    if (this.saving) {
+      return;
+    }
     if (this.updateDuel(score)) {
       this.saving = true;
       this.duel.finishedAt = undefined;
