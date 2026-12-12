@@ -30,6 +30,7 @@ import com.softwaremagico.kt.core.controller.models.TournamentDTO;
 import com.softwaremagico.kt.websockets.models.MessageContent;
 import com.softwaremagico.kt.websockets.models.messages.MessageContentType;
 import com.softwaremagico.kt.persistence.entities.TenantContext;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -121,6 +122,18 @@ public class WebSocketControllerUnitTests {
     public void shouldReturnExceptionMessageAndEchoPayload() {
         assertEquals(webSocketController.handleException(new IllegalStateException("err-msg")), "err-msg");
         assertEquals(webSocketController.echo("payload"), "Echoing... payload");
+    }
+
+    @Test
+    public void shouldCountSuccessfulBroadcasts() throws Exception {
+        final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        final WebSocketController controller = new WebSocketController(objectMapper, messagingTemplate,
+                new WebSocketMetrics(registry));
+        when(objectMapper.writeValueAsString(any())).thenReturn("{}");
+
+        controller.elementCreated(new ElementDTO(), "actor", "session");
+
+        assertEquals(registry.get(WebSocketMetrics.MESSAGES_SENT_METRIC).counter().count(), 1.0);
     }
 }
 

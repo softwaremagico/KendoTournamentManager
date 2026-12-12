@@ -18,6 +18,7 @@ plus a PostgreSQL database volume.
   - [Option B — Build from source](#option-b--build-from-source)
 - [Directory layout](#directory-layout)
 - [Configuration reference](#configuration-reference)
+- [Observability](#observability)
 - [Domain setup](#domain-setup)
   - [Using localhost](#using-localhost)
   - [Using a custom domain with HTTPS](#using-a-custom-domain-with-https)
@@ -173,6 +174,105 @@ them unreadable. Back up and verify the database before changing encryption sett
 | `database_password` | *(required)* | Database password. Generate with `openssl rand -hex 32`; startup fails if empty |
 | `database_port` | `5432` | Database port |
 | `database_encryption_key` | *(must be set; may be empty)* | Master key for field-level encryption of PII at rest. Generate with `openssl rand -hex 32` and keep it stable across restarts. Empty disables field-level encryption |
+
+---
+
+## Observability
+
+The backend exposes Spring Boot Actuator endpoints under the application context
+path, so with the bundled stack the base URL is
+`https://${machine_domain}/kendo-tournament-backend/actuator`.
+
+### Health probes
+
+| Endpoint | Authentication | Purpose |
+|----------|----------------|---------|
+| `/actuator/health/liveness` | Public | Process is running and the application context is healthy. Returns only the aggregated `status`. |
+| `/actuator/health/readiness` | Public | Process can serve traffic. Includes the `db` health indicator, so it returns `DOWN` when the database is unreachable. Returns only the aggregated `status`. |
+| `/actuator/health` | `ADMIN` / `SUPER_ADMIN` | Full health tree with component details (database, disk space, etc.). |
+
+The bundled Compose files already use the readiness probe:
+
+```yaml
+healthcheck:
+  test: curl -k --fail --request GET --silent \
+    http://localhost:8080/kendo-tournament-backend/actuator/health/readiness || exit 1
+  interval: 30s
+  timeout: 30s
+  retries: 5
+```
+
+The same URLs map directly to Kubernetes probes:
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /kendo-tournament-backend/actuator/health/liveness
+    port: 8080
+readinessProbe:
+  httpGet:
+    path: /kendo-tournament-backend/actuator/health/readiness
+    port: 8080
+```
+
+At startup the readiness probe stays `DOWN` until the context and the database
+are available. Keep `start_period` (Compose) or `initialDelaySeconds`
+(Kubernetes) long enough for the database and migrations on slow hosts.
+
+### Metrics
+
+Metrics are exported in Prometheus format at
+`/kendo-tournament-backend/actuator/prometheus`. The endpoint requires an
+administrator token, because it exposes internal details:
+
+```bash
+curl -H "Authorization: Bearer ${ADMIN_TOKEN}" \
+  https://${machine_domain}/kendo-tournament-backend/actuator/prometheus
+```
+
+For Prometheus, store the token in a file and point the scrape job at it:
+
+```yaml
+scrape_configs:
+  - job_name: kendo-tournament
+    metrics_path: /kendo-tournament-backend/actuator/prometheus
+    scheme: https
+    bearer_token_file: /etc/prometheus/kendo-token
+    static_configs:
+      - targets: ["kendo.example.com"]
+```
+
+The most useful series are:
+
+| Metric | Meaning |
+|--------|---------|
+| `http_server_requests_seconds_count` | Requests served, tagged by `uri`, `method`, `status` and `outcome`. |
+| `http_server_requests_seconds_sum` / `_max` | Accumulated and maximum request duration. |
+| `hikaricp_connections_active` | Open database connections. |
+| `jvm_memory_used_bytes` | JVM heap and non-heap usage. |
+| `process_uptime_seconds` | Process uptime. |
+| `kendo_websockets_sessions_active` | Active STOMP WebSocket sessions. |
+| `kendo_websockets_messages_sent_total` | Tournament updates broadcast over WebSocket. |
+
+### Configuration variables
+
+The defaults are suitable for the bundled deployment. Override them with
+environment variables when a platform needs a different exposure:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE` | `health,metrics,prometheus` | Actuator endpoints exposed over HTTP. |
+| `MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS` | `always` | Detail level of `/actuator/health`. Details are safe because the endpoint is restricted to administrators; public probes always hide them. |
+| `MANAGEMENT_ENDPOINT_HEALTH_GROUP_LIVENESS_INCLUDE` | `livenessState` | Contributors of the liveness group. |
+| `MANAGEMENT_ENDPOINT_HEALTH_GROUP_LIVENESS_SHOW_DETAILS` | `never` | Keeps the public liveness probe to the aggregated status. |
+| `MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE` | `readinessState,db` | Contributors of the readiness group. Keep `db` so a lost database marks the instance as not ready. |
+| `MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_SHOW_DETAILS` | `never` | Keeps the public readiness probe to the aggregated status. |
+| `MANAGEMENT_HEALTH_DB_ENABLED` | `true` | Enables the database health indicator used by readiness. |
+
+If you expose the stack through a reverse proxy, make sure the proxy forwards
+the health paths unchanged. Only the two probes should be reachable without
+authentication; the remaining actuator endpoints require an administrator
+token.
 
 ---
 

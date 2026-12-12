@@ -34,6 +34,8 @@ import com.softwaremagico.kt.persistence.entities.Group;
 import com.softwaremagico.kt.persistence.entities.TenantContext;
 import com.softwaremagico.kt.websockets.models.MessageContent;
 import com.softwaremagico.kt.websockets.models.messages.MessageContentType;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -67,9 +69,19 @@ public class WebSocketController {
 
     private final SimpMessagingTemplate messagingTemplate;
 
+    private final WebSocketMetrics webSocketMetrics;
+
+    /** Kept for unit tests that do not need a metric registry. */
     public WebSocketController(ObjectMapper objectMapper, SimpMessagingTemplate messagingTemplate) {
+        this(objectMapper, messagingTemplate, null);
+    }
+
+    @Autowired
+    public WebSocketController(ObjectMapper objectMapper, SimpMessagingTemplate messagingTemplate,
+                               @Nullable WebSocketMetrics webSocketMetrics) {
         this.objectMapper = objectMapper;
         this.messagingTemplate = messagingTemplate;
+        this.webSocketMetrics = webSocketMetrics;
     }
 
     private <T> String toJson(T object) throws JacksonException {
@@ -82,6 +94,9 @@ public class WebSocketController {
             final int tenantId = TenantContext.getRequiredTenantId();
             this.messagingTemplate.convertAndSend(WebSocketConfiguration.SOCKET_SEND_PREFIX + "/tenant/" + tenantId + mapping,
                     messageFactory.create());
+            if (webSocketMetrics != null) {
+                webSocketMetrics.messageSent();
+            }
         } catch (RuntimeException e) {
             WebsocketsLogger.errorMessage(this.getClass(), e);
         }
