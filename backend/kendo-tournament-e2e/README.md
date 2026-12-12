@@ -118,6 +118,20 @@ E2E_TESTS=TenantIsolationTest \
 bash ./backend/kendo-tournament-e2e/run-e2e.sh
 ```
 
+The tournament-day regressions (score correction over WebSocket, referee device
+takeover, duplicate rapid submissions, and bulk CSV imports) run alone with:
+
+```bash
+E2E_TESTS=CriticalTournamentFlowsTest bash ./backend/kendo-tournament-e2e/run-e2e.sh
+```
+
+A single scenario can be selected with Maven's `#` syntax, for example:
+
+```bash
+E2E_TESTS='CriticalTournamentFlowsTest#bulkCsvImportKeepsUniqueRowsAndRejectsInvalidAndDuplicateOnes' \
+bash ./backend/kendo-tournament-e2e/run-e2e.sh
+```
+
 Set `E2E_KEEP_ENVIRONMENT=true` only while diagnosing a failed run. It keeps
 the temporary Compose project available for log inspection; clean it manually
 with the project name printed by Docker Compose when finished.
@@ -325,6 +339,7 @@ it does not mock backend responses.
 | `SwissProgressionTest` | Three rounds with eight teams; independent match-point and Buchholz calculations; no repeated opponents; configured round limit. Five-team variant verifies distinct byes and no fabricated MEN statistics. Scoring is explicitly configured to 3/1. |
 | `ManualTournamentProgressionTest` | Manual Custom fight and ranking; rejected out-of-range Senbatsu drag, four completed challenges, and one surviving team. |
 | `ResultCorrectionTest` | Reopen a completed duel, remove MEN and replace with opponent KOTE; verify ranking, both participants' statistics, and a second session. League tie: verify shared position and draw counters, select representatives, resolve daihyōsen, and check the winner and deciding hit after reload. Championship tie: verify automatic daihyōsen, blocked final while pending, correct winner progression, and final classification without duplicate fights. |
+| `CriticalTournamentFlowsTest` | Correct and replace a hit while a second authenticated session is listening; continue a fight from a referee's device and verify both sessions keep the MEN and KOTE; hold a duel write in flight and prove a rapid second submission is discarded; import 25 valid participants plus duplicated/invalid rows through the CSV control and verify only unique valid rows persist. |
 | `TenantDirectAccessTest` | Known foreign participant/club/tournament IDs: read, update, delete, statistics and export rejection; original data preserved; logout and login into another organization; token-renewal request. |
 | `WebSocketReconnectTest` | Close actual browser WebSockets, observe a new open connection, and verify subsequent live score delivery without reloading the page. |
 | `SubstitutionTest` | Swap a reserve into a future fight, reload the persisted order, preserve the completed fight, and attribute later KOTE to the replacement. |
