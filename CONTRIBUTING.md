@@ -33,6 +33,14 @@ To enhance the chances of your pull request being accepted, please consider the 
 - Limit each change to a single focused issue; if multiple independent changes are necessary, please submit separate pull requests for each.
 - Be responsive during code review, as much as possible.
 
+## Quality and Sonar backlog
+
+SonarCloud findings are tracked in [SONAR_BACKLOG.md](SONAR_BACKLOG.md). The
+plan defines the priority order, the batches, the guardrails for rules such as
+`readonly`, and the quality gate target. Please follow it when fixing code
+smells: one rule or module per pull request, tests for complexity refactors and
+no behaviour changes in mechanical batches.
+
 ## Resources
 
 - [Contributing to Open Source on GitHub](https://guides.github.com/activities/contributing-to-open-source/)
