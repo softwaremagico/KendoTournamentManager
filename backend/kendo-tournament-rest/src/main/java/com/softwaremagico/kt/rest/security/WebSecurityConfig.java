@@ -22,6 +22,7 @@ package com.softwaremagico.kt.rest.security;
  */
 
 import com.softwaremagico.kt.logger.RestServerLogger;
+import com.softwaremagico.kt.security.AvailableRole;
 import com.softwaremagico.kt.websockets.WebSocketConfiguration;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,6 +94,8 @@ public class WebSecurityConfig {
             "/*/public/**",
             // Logout must always be able to clear expired browser cookies.
             "/auth/logout",
+            // Container probes. They only expose the aggregated status.
+            "/actuator/health/liveness", "/actuator/health/readiness",
             //Websockets uses custom security.
             WebSocketConfiguration.SOCKETS_STOMP_URL + "/**"
     };
@@ -149,6 +152,11 @@ public class WebSecurityConfig {
                 )
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(AUTH_WHITELIST).permitAll()
+                        // Detailed health, metrics and any other actuator endpoint are
+                        // reserved for administrators; anonymous clients only see the
+                        // public liveness and readiness probes above.
+                        .requestMatchers("/actuator/**").hasAnyAuthority(
+                                AvailableRole.ADMIN.name(), AvailableRole.SUPER_ADMIN.name())
                         .anyRequest().authenticated())
                 .addFilterBefore(this.jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(this.csrfProtectionFilter, JwtTokenFilter.class);
