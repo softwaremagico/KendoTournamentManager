@@ -22,13 +22,23 @@ package com.softwaremagico.kt.rest;
  */
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroup;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.jdbc.health.DataSourceHealthIndicator;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.datasource.AbstractDataSource;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testng.annotations.Test;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -37,6 +47,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertTrue;
 
 /**
  * Verifies the public probes, the protected detailed health endpoint and the
@@ -62,6 +75,39 @@ public class ActuatorObservabilityTest extends AbstractTestNGSpringContextTests 
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private HealthEndpointGroups healthEndpointGroups;
+
+    @Test
+    public void probesUseTheExpectedContributors() {
+        final HealthEndpointGroup liveness = healthEndpointGroups.get("liveness");
+        final HealthEndpointGroup readiness = healthEndpointGroups.get("readiness");
+        assertNotNull(liveness);
+        assertNotNull(readiness);
+        assertTrue(liveness.isMember("livenessState"));
+        assertTrue(readiness.isMember("readinessState"));
+        assertTrue(readiness.isMember("db"));
+    }
+
+    @Test
+    public void databaseHealthIndicatorReportsDownWhenTheDatabaseIsUnreachable() {
+        final DataSource failingDataSource = new AbstractDataSource() {
+            @Override
+            public Connection getConnection() throws SQLException {
+                throw new SQLException("database unavailable");
+            }
+
+            @Override
+            public Connection getConnection(String username, String password) throws SQLException {
+                throw new SQLException("database unavailable");
+            }
+        };
+
+        final Health health = new DataSourceHealthIndicator(failingDataSource).health();
+
+        assertEquals(health.getStatus(), Status.DOWN);
+    }
 
     @Test
     public void livenessProbeIsPublicAndOnlyShowsAggregatedStatus() throws Exception {
