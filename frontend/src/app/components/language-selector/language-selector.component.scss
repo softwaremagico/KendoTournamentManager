@@ -6,5 +6,7 @@
 }
 
 .content {
-  min-width: 650px;
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(650px, calc(100vw - 4rem));
 }

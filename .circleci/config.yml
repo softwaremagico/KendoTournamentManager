@@ -53,6 +53,9 @@ jobs:
             - ~/.npm
             - node_modules
       - run:
+          name: Check translation catalogues
+          command: npm run check:i18n
+      - run:
           name: Run tests
           command: npm test -- --watch=false --browsers=ChromeHeadlessCI
 
