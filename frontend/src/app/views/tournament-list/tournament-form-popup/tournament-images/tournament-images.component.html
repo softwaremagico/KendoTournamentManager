@@ -5,7 +5,7 @@
 
 <div class="canvas" *transloco="let t">
   <biit-tab-group class="images-tabs" id="images-tabs">
-    <biit-tab id="banner-tab" [name]="t('t.banner')">
+    <biit-tab id="banner-tab" [name]="t('banner')">
       <div class="tab-row">
         <div class="image-editor">
           @if (bannerImage) {
@@ -46,7 +46,7 @@
         }
       </div>
     </biit-tab>
-    <biit-tab id="diplomas-tab" [name]="t('t.diplomas')">
+    <biit-tab id="diplomas-tab" [name]="t('diplomas')">
       <div class="tab-row">
         <div class="controls">
           <button biit-icon icon="up_double_arrow" class="up-double-arrow arrow" (click)="moveLineUpFast()">
@@ -101,7 +101,7 @@
         }
       </div>
     </biit-tab>
-    <biit-tab id="accreditation-tab" [name]="t('t.accreditation')">
+    <biit-tab id="accreditation-tab" [name]="t('accreditation')">
       <div class="tab-row">
         <div class="image-editor">
           @if (accreditationImage) {
@@ -142,7 +142,7 @@
         }
       </div>
     </biit-tab>
-    <biit-tab id="default-photo-tab" [name]="t('t.defaultPicture')">
+    <biit-tab id="default-photo-tab" [name]="t('defaultPicture')">
       <div class="tab-row">
         <div class="image-editor">
           @if (defaultPhotoImage) {
