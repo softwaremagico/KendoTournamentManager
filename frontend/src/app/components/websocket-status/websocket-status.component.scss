@@ -1,8 +1,16 @@
-.connection-status {
+.connection-panel {
   position: fixed;
   bottom: 1rem;
   left: 1rem;
   z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(32rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.connection-status {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -13,10 +21,14 @@
   color: var(--text-color);
   box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.2);
   font-size: 0.9rem;
-  pointer-events: none;
 
   &.restored {
     border-color: var(--main-color);
+  }
+
+  &.offline,
+  &.conflict {
+    border-color: var(--error-color, var(--warning-color));
   }
 }
 
@@ -31,6 +43,56 @@
     background: var(--main-color);
     animation: none;
   }
+
+  .offline &,
+  .conflict & {
+    background: var(--error-color, var(--warning-color));
+    animation: none;
+  }
+}
+
+.conflict-panel {
+  padding: 0.75rem;
+  border: 1px solid var(--error-color, var(--warning-color));
+  border-radius: 0.75rem;
+  background: var(--body-background);
+  color: var(--text-color);
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.2);
+  pointer-events: auto;
+}
+
+.conflict-title {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+}
+
+.conflict-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.conflict-duel {
+  font-size: 0.9rem;
+}
+
+.conflict-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.conflict-action {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--main-color);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
 }
 
 @keyframes connection-pulse {

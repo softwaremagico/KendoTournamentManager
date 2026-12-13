@@ -6,15 +6,18 @@ import {LoggedInService} from '../../interceptors/logged-in.service';
 import {logoutAndRedirectToLogin} from '../../interceptors/auth-session-error';
 import {LoginService} from '../../services/login.service';
 import {MessageService} from '../../services/message.service';
+import {DuelConflict} from '../../services/duel-queue.service';
+import {ConflictResolution, DuelSyncService} from '../../services/duel-sync.service';
 import {RxStompService, WebSocketConnectionStatus} from '../../websockets/rx-stomp.service';
 
-export type ConnectionIndicator = 'hidden' | 'reconnecting' | 'restored';
+export type ConnectionIndicator = 'hidden' | 'reconnecting' | 'restored' | 'offline' | 'syncing' | 'conflict';
 
 /**
- * Global live-updates indicator.
+ * Global connection indicator.
  *
- * Shows that live data is being retried after a connection loss and, once the
- * socket is back, that the views are resynchronising with the backend.
+ * Combines the WebSocket lifecycle, the browser online state and the offline
+ * duel queue: it shows when live data is retried, when scoring is being saved
+ * only on the device and when a queued update conflicts with the server data.
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -28,6 +31,9 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
   static readonly RESTORED_DURATION_MS: number = 3000;
 
   indicator: ConnectionIndicator = 'hidden';
+  pendingCount: number = 0;
+  conflicts: DuelConflict[] = [];
+  online: boolean = true;
 
   private loggedIn: boolean = false;
   private connected: boolean = false;
@@ -41,7 +47,8 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
               private readonly loggedInService: LoggedInService,
               private readonly loginService: LoginService,
               private readonly messageService: MessageService,
-              private readonly router: Router) {
+              private readonly router: Router,
+              private readonly duelSyncService: DuelSyncService) {
   }
 
   ngOnInit(): void {
@@ -59,6 +66,18 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
       this.updateIndicator();
     });
     this.rxStompService.sessionExpired$.pipe(takeUntil(this.destroySubject)).subscribe((): void => this.handleExpiredSession());
+    this.duelSyncService.online$.pipe(takeUntil(this.destroySubject)).subscribe((online: boolean): void => {
+      this.online = online;
+      this.updateIndicator();
+    });
+    this.duelSyncService.pendingCount$.pipe(takeUntil(this.destroySubject)).subscribe((pending: number): void => {
+      this.pendingCount = pending;
+      this.updateIndicator();
+    });
+    this.duelSyncService.conflicts$.pipe(takeUntil(this.destroySubject)).subscribe((conflicts: DuelConflict[]): void => {
+      this.conflicts = conflicts;
+      this.updateIndicator();
+    });
   }
 
   ngOnDestroy(): void {
@@ -67,21 +86,65 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
     this.destroySubject.complete();
   }
 
+  /** Translation key of the current indicator message. */
+  get indicatorKey(): string {
+    switch (this.indicator) {
+      case 'restored':
+        return 'connectionRestored';
+      case 'offline':
+        return 'connectionOffline';
+      case 'syncing':
+        return 'connectionSyncing';
+      case 'conflict':
+        return 'connectionConflict';
+      default:
+        return 'connectionReconnecting';
+    }
+  }
+
+  keepLocal(conflict: DuelConflict): void {
+    this.resolve(conflict, 'local');
+  }
+
+  useServer(conflict: DuelConflict): void {
+    this.resolve(conflict, 'server');
+  }
+
+  private resolve(conflict: DuelConflict, resolution: ConflictResolution): void {
+    void this.duelSyncService.resolveConflict(conflict.duelId, resolution);
+  }
+
   private updateIndicator(): void {
     if (!this.loggedIn) {
       this.hide();
       return;
     }
-    if (this.connected) {
-      this.clearReconnectingTimer();
-      if (this.wasReconnecting) {
-        this.wasReconnecting = false;
-        this.showRestored();
-      } else if (this.indicator !== 'restored') {
-        this.indicator = 'hidden';
-      }
-    } else {
+    if (this.conflicts.length > 0) {
+      this.clearTimers();
+      this.indicator = 'conflict';
+      return;
+    }
+    if (!this.online) {
+      this.clearTimers();
+      this.wasReconnecting = true;
+      this.indicator = 'offline';
+      return;
+    }
+    if (!this.connected) {
       this.scheduleReconnecting();
+      return;
+    }
+    this.clearReconnectingTimer();
+    if (this.pendingCount > 0) {
+      this.clearRestoredTimer();
+      this.indicator = 'syncing';
+      return;
+    }
+    if (this.wasReconnecting) {
+      this.wasReconnecting = false;
+      this.showRestored();
+    } else if (this.indicator !== 'restored') {
+      this.indicator = 'hidden';
     }
   }
 
@@ -95,7 +158,7 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
     // before showing the warning avoids flashing on every transient blip.
     this.reconnectingTimer = setTimeout((): void => {
       this.reconnectingTimer = undefined;
-      if (this.loggedIn && !this.connected) {
+      if (this.loggedIn && this.online && !this.connected) {
         this.wasReconnecting = true;
         this.indicator = 'reconnecting';
       }
@@ -108,7 +171,7 @@ export class WebSocketStatusComponent implements OnInit, OnDestroy {
     this.indicator = 'restored';
     this.restoredTimer = setTimeout((): void => {
       this.restoredTimer = undefined;
-      if (this.connected) {
+      if (this.connected && this.online) {
         this.indicator = 'hidden';
       }
     }, WebSocketStatusComponent.RESTORED_DURATION_MS);
