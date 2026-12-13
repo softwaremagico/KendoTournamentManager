@@ -294,7 +294,7 @@
       "gold": "Aconsegueix només 'Kote' durant cinc tornejos consecutius."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtingut a:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtingut a:<br>",
   "achievementToolTipObtainedAt": "Obtingut a",
   "achievementToolTipObtainedBy": "Obtingut per",
   "achievementToolTipOthersTotal": "(Obtingut per altres <b>{{totalParticipants}}</b> competidors).",

@@ -294,7 +294,7 @@
       "gold": "Scoor alleen 'Kote' in vijf opeenvolgende toernooien."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Verkregen op:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Verkregen op:<br>",
   "achievementToolTipObtainedAt": "Verkregen op",
   "achievementToolTipObtainedBy": "Verkregen door",
   "achievementToolTipOthersTotal": "(Behaald door andere <b>{{totalParticipants}}</b> deelnemers).",
@@ -362,7 +362,7 @@
   "clubCity": "Stad",
   "clubCountry": "Land",
   "clubDelete": "Club Verwijderen",
-  "clubDeleteQuestion": "Weet je zeker dat je <strong>{{name}} wilt verwijderen? Deze actie zal ook alle deelnemers verwijderen die aan deze clubs zijn verbonden.",
+  "clubDeleteQuestion": "Weet je zeker dat je <strong>{{name}}</strong> wilt verwijderen? Deze actie zal ook alle deelnemers verwijderen die aan deze clubs zijn verbonden.",
   "clubDeleted": "De club is verwijderd!",
   "clubEdit": "Club Bewerken",
   "clubEmail": "E-mail",

@@ -294,7 +294,7 @@
       "gold": "Ottieni solo 'Kote' per cinque tornei consecutivi."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Ottenuto a:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Ottenuto il:<br>",
   "achievementToolTipObtainedAt": "Ottenuto a",
   "achievementToolTipObtainedBy": "Ottenuto da",
   "achievementToolTipOthersTotal": "(Ottenuto da altri <b>{{totalParticipants}}</b> concorrenti).",

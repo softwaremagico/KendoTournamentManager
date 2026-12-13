@@ -299,7 +299,7 @@
       "gold": "Obtén solo 'Kote' durante cinco torneos sucesivos."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtenido en:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtenido en:<br>",
   "achievementToolTipObtainedAt": "Obtenido en",
   "achievementToolTipObtainedBy": "Obtenido por",
   "achievementToolTipOthersTotal": "(Obtenido por otros <b>{{totalParticipants}}</b> competidores).",
