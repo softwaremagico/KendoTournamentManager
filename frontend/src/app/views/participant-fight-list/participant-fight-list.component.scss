@@ -161,3 +161,20 @@
     height: 75vh;
   }
 }
+
+/* Keep the read-only fight list usable on 10" tablets in portrait. */
+@media screen and (max-width: 1024px) {
+  .fights-container {
+    padding-left: 8px;
+    margin-right: 8px;
+  }
+
+  .fights-layout {
+    min-width: 0;
+  }
+
+  .upper-menu {
+    padding-left: 8px;
+    margin: 6px;
+  }
+}
