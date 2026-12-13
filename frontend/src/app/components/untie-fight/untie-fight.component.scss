@@ -105,3 +105,10 @@
   opacity: 100%;
   font-weight: bold;
 }
+
+/* Keep the untie scoreboard usable on 10" tablets in portrait. */
+@media screen and (max-width: 900px) {
+  .untie {
+    min-width: 0;
+  }
+}
