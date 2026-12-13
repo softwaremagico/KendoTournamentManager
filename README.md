@@ -185,6 +185,20 @@ bash ./backend/kendo-tournament-e2e/run-e2e.sh --stop
 See [`backend/kendo-tournament-e2e/README.md`](./backend/kendo-tournament-e2e/README.md)
 for credentials, supported variables, and the complete scenario catalogue.
 
+### WebSocket load tests
+
+The load harness measures how fast a fight update reaches several concurrent
+shiaijos and spectators, and reports p50/p95/p99 propagation latency for 2, 8
+and 16 simultaneous shiaijos:
+
+```bash
+bash ./backend/loadtest/run-loadtest.sh
+```
+
+See [`backend/loadtest/README.md`](./backend/loadtest/README.md) for the
+scenario details and [`backend/loadtest/RESULTS.md`](./backend/loadtest/RESULTS.md)
+for the current baseline and safe threshold.
+
 ## Run locally for manual testing
 
 To build and start the application in a disposable Docker environment without
