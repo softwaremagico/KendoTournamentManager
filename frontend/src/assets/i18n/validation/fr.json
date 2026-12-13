@@ -1,0 +1,9 @@
+{
+  "validationFailed": "Échec de la validation. Vérifiez si certains champs sont vides ou invalides.",
+  "dataIsMandatory": "Ce champ est obligatoire.",
+  "minLengthError": "Les données saisies sont trop courtes.",
+  "maxLengthError": "Les données saisies sont trop longues.",
+  "credentialsMismatch": "Les mots de passe ne correspondent pas.",
+  "usernameInvalid": "Le nom d'utilisateur a un format invalide. Supprimez les espaces.",
+  "formatInvalid": "Le format du champ est invalide."
+}

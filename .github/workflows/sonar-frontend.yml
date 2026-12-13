@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+      - name: Check translation catalogues
+        working-directory: frontend
+        run: npm run check:i18n
       - name: Run tests with coverage
         working-directory: frontend
         run: npm run test:ci
