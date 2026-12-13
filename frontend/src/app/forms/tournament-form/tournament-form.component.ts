@@ -200,7 +200,7 @@ export class TournamentFormComponent extends RbacBasedComponent implements OnIni
 
   onSave(): void {
     if (!this.validate()) {
-      this.biitSnackbarService.showNotification(this.transloco.translate('v.validationFailed'), NotificationType.WARNING);
+      this.biitSnackbarService.showNotification(this.transloco.translate('input_data_is_invalid'), NotificationType.WARNING);
       return;
     }
 

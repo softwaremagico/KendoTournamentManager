@@ -1,4 +1,7 @@
 {
+  "assign": "Toewijzen",
+  "unassign": "Toewijzing verwijderen",
+  "assigned": "Toegewezen",
   "registrationRateLimit": "Vanaf deze verbinding is onlangs een inschrijving verstuurd. Wacht even en probeer het opnieuw.",
   "registrationTeamOptionalHint": "Een team kiezen is optioneel. Als je geen team kiest, wordt er later een toegewezen.",
   "registrationTeamFreeSlots": "{{slots}} vrije plaatsen",

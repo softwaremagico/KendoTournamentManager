@@ -130,7 +130,7 @@ export class ParticipantFormComponent extends RbacBasedComponent implements OnIn
 
   onSave(): void {
     if (!this.validate()) {
-      this.biitSnackbarService.showNotification(this.transloco.translate('v.validationFailed'), NotificationType.WARNING);
+      this.biitSnackbarService.showNotification(this.transloco.translate('input_data_is_invalid'), NotificationType.WARNING);
       return;
     }
 

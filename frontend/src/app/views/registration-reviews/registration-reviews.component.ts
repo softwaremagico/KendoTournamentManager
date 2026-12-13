@@ -43,7 +43,7 @@ export class RegistrationReviewsComponent implements OnInit, OnDestroy {
       new DatatableColumn(this.transloco.translate('name'), 'participantName'),
       new DatatableColumn(this.transloco.translate('lastname'), 'participantLastname'),
       new DatatableColumn(this.transloco.translate('club'), 'clubName'),
-      new DatatableColumn(this.transloco.translate('role'), 'roleLabel'),
+      new DatatableColumn(this.transloco.translate('roles'), 'roleLabel'),
       new DatatableColumn(this.transloco.translate('team'), 'teamPreference'),
       new DatatableColumn(this.transloco.translate('tournament'), 'tournamentName'),
       new DatatableColumn(this.transloco.translate('registrationReviewStatus'), 'statusLabel'),

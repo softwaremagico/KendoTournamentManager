@@ -1,4 +1,7 @@
 {
+  "assign": "Asignar",
+  "unassign": "Desasignar",
+  "assigned": "Asignado",
   "registrationRateLimit": "Se ha enviado una inscripción recientemente desde esta conexión. Espera un momento antes de volver a intentarlo.",
   "registrationTeamOptionalHint": "Elegir equipo es opcional. Si no eliges uno, se asignará más adelante.",
   "registrationTeamFreeSlots": "{{slots}} plazas libres",
