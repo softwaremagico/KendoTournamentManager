@@ -1,9 +1,10 @@
 .team-area {
-  min-width: 200px;
+  box-sizing: border-box;
+  min-width: 0;
   max-width: 500px;
   padding: 1em;
-  width: 500px;
-  margin: 1em;
+  width: min(500px, 100%);
+  margin: 1em 0;
 }
 
 .untie-generator {
@@ -47,7 +48,8 @@
   margin: 20px;
   border-radius: 10px;
   height: 40px;
-  min-width: 350px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 ::ng-deep .selected .user-card {
