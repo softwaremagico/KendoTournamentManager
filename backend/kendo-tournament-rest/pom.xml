@@ -208,4 +208,29 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!--
+            Dedicated WebSocket load-test harness. It is not part of the default
+            suite because it opens dozens of real STOMP sessions and takes much
+            longer than the regular backend tests. Run it with:
+              mvn -pl kendo-tournament-rest -Ploadtest test
+        -->
+        <profile>
+            <id>loadtest</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>${maven-surefire-plugin.version}</version>
+                        <configuration>
+                            <suiteXmlFiles combine.self="override">
+                                <suiteXmlFile>src/test/resources/testng-loadtest.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
