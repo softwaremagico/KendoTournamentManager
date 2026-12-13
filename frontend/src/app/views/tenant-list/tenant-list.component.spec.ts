@@ -32,7 +32,7 @@ describe('TenantListComponent', () => {
   it('does not load tenants for a non-super-admin', () => {
     session.getUser.and.returnValue(undefined);
     component.ngOnInit();
-    expect(component.error).toContain('permisos');
+    expect(component.error).toBe('tenantAdministrationDenied');
     expect(tenants.getAll).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,7 @@ describe('TenantListComponent', () => {
   it('reports a failed tenant update', () => {
     tenants.update.and.returnValue(throwError(() => new Error('offline')));
     component.save(tenant);
-    expect(component.error).toBe('No se pudo actualizar el tenant.');
+    expect(component.error).toBe('storeDataError');
   });
 
   it('deduplicates users and updates tenant membership', () => {
