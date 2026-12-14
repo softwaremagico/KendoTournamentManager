@@ -170,7 +170,10 @@ export class DuelQueueService {
   }
 
   private static snapshot(duel: Duel): Duel {
-    return JSON.parse(JSON.stringify(duel)) as Duel;
+    // Keep the in-memory snapshot identical to its localStorage representation,
+    // including Date serialization and omission of undefined properties.
+    const serialized: string = JSON.stringify(duel);
+    return JSON.parse(serialized) as Duel;
   }
 
   private restore(): void {

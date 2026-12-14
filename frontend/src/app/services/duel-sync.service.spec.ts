@@ -81,6 +81,23 @@ describe('DuelSyncService', () => {
 
   afterEach(() => service.ngOnDestroy());
 
+  it('starts synchronizing an existing queue when already logged in', async () => {
+    service.ngOnDestroy();
+    const pendingEntry: DuelQueueEntry = entry();
+    queue.pending.and.returnValue([pendingEntry]);
+    duelService.get.and.returnValue(of(buildDuel([Score.MEN])));
+    duelService.push.and.returnValue(of(pendingEntry.duel));
+    loggedIn.next(true);
+
+    service = new DuelSyncService(duelService, queue, networkStatus, messageService,
+      {reconnected$: reconnected.asObservable()} as unknown as RxStompService,
+      {isUserLoggedIn: loggedIn} as unknown as LoggedInService);
+    await service.flush();
+
+    expect(duelService.push).toHaveBeenCalledWith(pendingEntry.duel);
+    expect(queue.remove).toHaveBeenCalledWith(1);
+  });
+
   it('pushes a queued duel when the server still holds the base version', async () => {
     const pendingEntry: DuelQueueEntry = entry([Score.MEN, Score.KOTE]);
     const server: Duel = buildDuel([Score.MEN]);
@@ -268,7 +285,7 @@ describe('DuelSyncService', () => {
     loggedIn.next(true);
     conflictSubject.next([conflict()]);
 
-    expect(conflicts[conflicts.length - 1].length).toBe(1);
+    expect(conflicts[conflicts.length - 1]).toHaveSize(1);
     expect(flushSpy).toHaveBeenCalled();
   });
 

@@ -70,9 +70,6 @@ export class DuelSyncService implements OnDestroy {
         this.clearRetry();
       }
     });
-    if (this.loggedInService.isUserLoggedIn.value) {
-      void this.flush();
-    }
   }
 
   ngOnDestroy(): void {
