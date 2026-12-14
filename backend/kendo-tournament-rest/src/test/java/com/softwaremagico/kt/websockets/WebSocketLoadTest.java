@@ -44,6 +44,7 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.awaitility.core.ConditionTimeoutException;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -54,7 +55,6 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -66,7 +66,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
+import static org.awaitility.Awaitility.await;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -90,10 +92,8 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
     private static final String USER_PASSWORD = "password";
     private static final String[] USER_ROLES = {"admin", "viewer"};
     private static final int ROUNDS = 5;
-    private static final int WARMUP_ROUNDS = 1;
     private static final int[] SHIAIJO_SIZES = {2, 8, 16};
     private static final long MESSAGE_TIMEOUT_SECONDS = 20;
-    private static final long SETTLE_MILLIS = 1000;
     private static final String REPORT_DIRECTORY = "target/loadtest";
 
     @LocalServerPort
@@ -116,8 +116,6 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
     private StompHeaders headers;
 
     private String topic;
-
-    private final List<String> reportRows = Collections.synchronizedList(new ArrayList<>());
 
     private record Subscriber(StompSession session, Map<Integer, Long> arrivals, AtomicLong received,
                               AtomicLong allReceived, AtomicLong parseErrors) {
@@ -169,9 +167,6 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
             for (int spectator = 0; spectator < subscribersPerKind; spectator++) {
                 spectators.add(connect(stompClient, null));
             }
-            // SUBSCRIBE frames are asynchronous; give the broker time to register
-            // all destinations before the first measured broadcast.
-            Thread.sleep(SETTLE_MILLIS);
             warmUp(fightingSessions, spectators);
 
             final long[] latencies = new long[shiaijos * ROUNDS];
@@ -253,46 +248,42 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
         }
     }
 
-    private void awaitSpectators(List<Subscriber> spectators, long expectedMessages) throws InterruptedException {
-        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(MESSAGE_TIMEOUT_SECONDS);
-        for (Subscriber spectator : spectators) {
-            while (spectator.received().get() < expectedMessages && System.nanoTime() < deadline) {
-                Thread.sleep(1);
-            }
+    private void awaitSpectators(List<Subscriber> spectators, long expectedMessages) {
+        try {
+            await().pollInterval(1, TimeUnit.MILLISECONDS).atMost(MESSAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .until(() -> spectators.stream().allMatch(spectator -> spectator.received().get() >= expectedMessages));
+        } catch (ConditionTimeoutException ignored) {
+            // Report any remaining fan-out drift rather than aborting the scenario.
         }
     }
 
-    private Long awaitArrival(Subscriber subscriber, int messageId) throws InterruptedException {
-        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(MESSAGE_TIMEOUT_SECONDS);
-        while (System.nanoTime() < deadline) {
-            final Long received = subscriber.arrivals().remove(messageId);
-            if (received != null) {
-                return received;
-            }
-            Thread.sleep(1);
+    private Long awaitArrival(Subscriber subscriber, int messageId) {
+        final AtomicReference<Long> arrival = new AtomicReference<>();
+        try {
+            await().pollInterval(1, TimeUnit.MILLISECONDS).atMost(MESSAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .until(() -> {
+                        arrival.set(subscriber.arrivals().remove(messageId));
+                        return arrival.get() != null;
+                    });
+        } catch (ConditionTimeoutException ignored) {
+            return null;
         }
-        return null;
+        return arrival.get();
     }
 
-    private void warmUp(List<Subscriber> fightingSessions, List<Subscriber> spectators)
-            throws InterruptedException {
+    private void warmUp(List<Subscriber> fightingSessions, List<Subscriber> spectators) {
         final List<Subscriber> allSubscribers = new ArrayList<>(fightingSessions);
         allSubscribers.addAll(spectators);
-        for (int round = 0; round < 2; round++) {
-            final FightDTO fight = new FightDTO();
-            fight.setId(-100 - round);
-            fight.setShiaijo(0);
-            webSocketController.fightUpdated(fight, "loadtest", null);
-            final long expectedWarmUps = round + 1L;
-            for (Subscriber subscriber : allSubscribers) {
-                final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(MESSAGE_TIMEOUT_SECONDS);
-                while (subscriber.allReceived().get() < expectedWarmUps && System.nanoTime() < deadline) {
-                    Thread.sleep(1);
-                }
-                assertTrue(subscriber.allReceived().get() >= expectedWarmUps,
-                        "A subscriber did not receive the warm-up frame");
-            }
-        }
+        // SUBSCRIBE frames are asynchronous. Retry until every subscriber has
+        // actually received a frame, rather than assuming a fixed settling time.
+        await().pollInterval(50, TimeUnit.MILLISECONDS).atMost(MESSAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .until(() -> {
+                    final FightDTO fight = new FightDTO();
+                    fight.setId(-100);
+                    fight.setShiaijo(0);
+                    webSocketController.fightUpdated(fight, "loadtest", null);
+                    return allSubscribers.stream().allMatch(subscriber -> subscriber.allReceived().get() > 0);
+                });
         allSubscribers.forEach(subscriber -> {
             subscriber.arrivals().clear();
             subscriber.received().set(0);
@@ -320,7 +311,6 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
 
             @Override
             public void handleFrame(StompHeaders headers, Object payload) {
-                allReceived.incrementAndGet();
                 try {
                     final MessageContent message = (MessageContent) payload;
                     final FightDTO fight = objectMapper.readValue(message.getPayload(), FightDTO.class);
@@ -334,6 +324,8 @@ public class WebSocketLoadTest extends AbstractTestNGSpringContextTests {
                     }
                 } catch (JacksonException ex) {
                     parseErrors.incrementAndGet();
+                } finally {
+                    allReceived.incrementAndGet();
                 }
             }
         };
