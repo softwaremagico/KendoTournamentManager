@@ -65,7 +65,7 @@ describe('DuelQueueService', () => {
     service.enqueue(duel, 12345);
 
     const entries: DuelQueueEntry[] = service.pending();
-    expect(entries.length).toBe(1);
+    expect(entries).toHaveSize(1);
     expect(entries[0].duel.competitor1Score).toEqual([Score.MEN, Score.KOTE]);
     expect(entries[0].baseUpdatedAt).toBe(12345);
     expect(base).toBe(Date.parse('2026-01-01T10:00:00.000Z'));
@@ -110,16 +110,16 @@ describe('DuelQueueService', () => {
 
     expect(service.pendingCount()).toBe(0);
     const conflicts: DuelConflict[] = service.getConflicts();
-    expect(conflicts.length).toBe(1);
+    expect(conflicts).toHaveSize(1);
     expect(conflicts[0].duelId).toBe(1);
     expect(conflicts[0].server.competitor1Score).toEqual([Score.DO]);
 
     const reloaded = new DuelQueueService();
-    expect(reloaded.getConflicts().length).toBe(1);
+    expect(reloaded.getConflicts()).toHaveSize(1);
 
     reloaded.removeConflict(1);
     reloaded.removeConflict(99);
-    expect(reloaded.getConflicts().length).toBe(0);
+    expect(reloaded.getConflicts()).toHaveSize(0);
   });
 
   it('keeps working when local storage is not available', () => {
