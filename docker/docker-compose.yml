@@ -135,6 +135,8 @@ services:
       - BOOTSTRAP_SUPER_ADMIN_USERNAME=${BOOTSTRAP_SUPER_ADMIN_USERNAME:-}
       - BOOTSTRAP_SUPER_ADMIN_PASSWORD=${BOOTSTRAP_SUPER_ADMIN_PASSWORD:-}
       - DATABASE_USER=${database_user}
+      - HEALTH_DISK_PATH=${HEALTH_DISK_PATH:-/opt/kendo-tournament-backend}
+      - HEALTH_DISK_USAGE_THRESHOLD=${HEALTH_DISK_USAGE_THRESHOLD:-90}
       - DATABASE_PASSWORD=${database_password:?Set database_password in .env}
       # Also override older released JARs whose application.properties contains
       # a literal password rather than a DATABASE_PASSWORD placeholder.
@@ -166,10 +168,11 @@ services:
       - "traefik.docker.network=containers"
       - "traefik.http.services.kendo-tournament-backend.loadbalancer.server.port=8080"
     healthcheck:
-      test: curl -k --fail --request GET --silent http://localhost:8080/kendo-tournament-backend/actuator/health/readiness || exit 1
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:8080/kendo-tournament-backend/info/health-check"]
       interval: 30s
       timeout: 30s
       retries: 5
+      start_period: 90s
     logging:
       options:
         max-size: "2m"

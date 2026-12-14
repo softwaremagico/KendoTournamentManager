@@ -77,6 +77,11 @@ services:
       - "traefik.http.services.kendo-tournament-frontend.loadbalancer.server.port=4200"
     depends_on:
       - "kendo-tournament-backend"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:4200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
 
   kendo-tournament-backend:
@@ -97,6 +102,8 @@ services:
       - BOOTSTRAP_SUPER_ADMIN_USERNAME=${BOOTSTRAP_SUPER_ADMIN_USERNAME:-}
       - BOOTSTRAP_SUPER_ADMIN_PASSWORD=${BOOTSTRAP_SUPER_ADMIN_PASSWORD:-}
       - DATABASE_USER=${database_user}
+      - HEALTH_DISK_PATH=${HEALTH_DISK_PATH:-/opt/kendo-tournament-backend}
+      - HEALTH_DISK_USAGE_THRESHOLD=${HEALTH_DISK_USAGE_THRESHOLD:-90}
       - DATABASE_PASSWORD=${database_password:?Set database_password in .env}
       - SPRING_KENDO_DATASOURCE_PASSWORD=${database_password:?Set database_password in .env}
       - DATABASE_ENCRYPTION_KEY=${database_encryption_key?Set database_encryption_key in .env (empty disables encryption)}
@@ -123,6 +130,13 @@ services:
       - "traefik.http.middlewares.auth.basicauth.users=${TRAEFIK_BASIC_AUTH_USERS:?Set TRAEFIK_BASIC_AUTH_USERS in .env to an htpasswd hash}"
       - "traefik.docker.network=containers"
       - "traefik.http.services.kendo-tournament-backend.loadbalancer.server.port=8080"
+    # This endpoint checks database and disk on v3.8.1+; v3.8.0 checks HTTP only.
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:8080/kendo-tournament-backend/info/health-check"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 90s
 
 
   kendo-tournament-database:
@@ -139,3 +153,9 @@ services:
       - MYSQL_DATABASE=${database_name}
       - MYSQL_USER=${database_user}
       - MYSQL_PASSWORD=${database_password:?Set database_password in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql --protocol=tcp -h 127.0.0.1 -u \"$${MYSQL_USER}\" -D \"$${MYSQL_DATABASE}\" -e 'SELECT 1' > /dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s

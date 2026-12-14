@@ -7,6 +7,7 @@ on:
       - 'docker-examples/**'
       - 'backend/kendo-tournament-e2e/check-compose-security.py'
       - 'backend/kendo-tournament-e2e/check-docker-version.py'
+      - 'backend/kendo-tournament-e2e/docker-compose*.yml'
       - 'backend/pom.xml'
       - '.github/workflows/compose-security.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
       - 'docker-examples/**'
       - 'backend/kendo-tournament-e2e/check-compose-security.py'
       - 'backend/kendo-tournament-e2e/check-docker-version.py'
+      - 'backend/kendo-tournament-e2e/docker-compose*.yml'
       - 'backend/pom.xml'
       - '.github/workflows/compose-security.yml'
 
@@ -29,3 +31,4 @@ jobs:
       - run: python3 backend/kendo-tournament-e2e/check-docker-version.py
       - run: python3 backend/kendo-tournament-e2e/check-compose-security.py
       - run: python3 docker/tests/test-proxy-ports.py
+      - run: python3 docker/tests/test-compose-healthchecks.py
