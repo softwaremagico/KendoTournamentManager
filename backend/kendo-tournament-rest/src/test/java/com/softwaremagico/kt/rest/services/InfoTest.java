@@ -29,6 +29,15 @@ import org.springframework.http.ResponseEntity;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+
 import static org.mockito.Mockito.*;
 import static org.testng.Assert.assertEquals;
 
@@ -37,6 +46,8 @@ public class InfoTest {
 
 	@Mock
 	private VersionController versionController;
+	@Mock
+	private DataSource dataSource;
 
 	private Info info;
 	private HttpServletRequest httpServletRequest;
@@ -44,7 +55,7 @@ public class InfoTest {
 	@BeforeMethod(alwaysRun = true)
 	public void setUp() {
 		MockitoAnnotations.openMocks(this);
-		this.info = new Info(this.versionController);
+		this.info = new Info(this.versionController, this.dataSource, ".", 100);
 		this.httpServletRequest = mock(HttpServletRequest.class);
 	}
 
@@ -70,7 +81,70 @@ public class InfoTest {
 	}
 
 	@Test
-	public void shouldExecuteHealthCheck() {
-		this.info.healthCheck(null);
+	public void shouldExecuteHealthCheck() throws Exception {
+		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
+		when(dataSource.getConnection()).thenReturn(connection);
+		when(connection.createStatement()).thenReturn(statement);
+		assertEquals(info.healthCheck().getStatusCode().value(), 200);
+		assertEquals(info.healthCheck().getStatusCode().value(), 200);
+		verify(statement).setQueryTimeout(5);
+		verify(statement).execute("SELECT 1");
+		verify(dataSource, times(1)).getConnection();
+		verify(connection).close();
+	}
+
+	@Test
+	public void shouldFailHealthCheckWhenDatabaseIsUnavailable() throws Exception {
+		when(dataSource.getConnection()).thenThrow(new SQLException("unavailable"));
+		assertEquals(info.healthCheck().getStatusCode().value(), 503);
+		assertEquals(info.healthCheck().getStatusCode().value(), 503);
+		verify(dataSource, times(1)).getConnection();
+	}
+
+	@Test
+	public void shouldFailHealthCheckForMissingDisk() throws Exception {
+		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
+		when(dataSource.getConnection()).thenReturn(connection);
+		when(connection.createStatement()).thenReturn(statement);
+		info = new Info(versionController, dataSource, "/nonexistent-kendo-health-check-path", 90);
+		assertEquals(info.healthCheck().getStatusCode().value(), 503);
+	}
+
+	@Test
+	public void concurrentRequestsShareOneDatabaseCheck() throws Exception {
+		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
+		when(dataSource.getConnection()).thenReturn(connection);
+		when(connection.createStatement()).thenReturn(statement);
+		CountDownLatch start = new CountDownLatch(1);
+		try (var executor = Executors.newFixedThreadPool(16)) {
+			var tasks = java.util.stream.IntStream.range(0, 100).mapToObj(index -> executor.submit(() -> {
+				start.await();
+				return info.healthCheck().getStatusCode().value();
+			})).toList();
+			start.countDown();
+			for (var task : tasks) {
+				assertEquals(task.get(10, TimeUnit.SECONDS).intValue(), 200);
+			}
+		}
+		verify(dataSource, times(1)).getConnection();
+	}
+
+	@Test
+	public void cacheExpiresAfterTwentySecondsAndAllowsRecovery() throws Exception {
+		AtomicLong clock = new AtomicLong();
+		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
+		when(connection.createStatement()).thenReturn(statement);
+		when(dataSource.getConnection()).thenThrow(new SQLException("unavailable")).thenReturn(connection);
+		info = new Info(versionController, dataSource, ".", 100, clock::get);
+		assertEquals(info.healthCheck().getStatusCode().value(), 503);
+		clock.set(TimeUnit.SECONDS.toNanos(19));
+		assertEquals(info.healthCheck().getStatusCode().value(), 503);
+		clock.set(TimeUnit.SECONDS.toNanos(20));
+		assertEquals(info.healthCheck().getStatusCode().value(), 200);
+		verify(dataSource, times(2)).getConnection();
 	}
 }

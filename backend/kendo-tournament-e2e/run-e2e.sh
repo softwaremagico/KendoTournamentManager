@@ -85,7 +85,7 @@ printf 'MySQL ready.\n'
 # Wait for backend health check with extended timeout
 e2e_backend_ready=false
 for attempt in $(seq 1 120); do
-  if curl --silent --show-error --fail --max-time 5 "http://localhost:18080/kendo-tournament-backend/actuator/health/readiness" >/dev/null 2>&1; then
+  if curl --silent --show-error --fail --max-time 5 "http://localhost:18080/kendo-tournament-backend/info/health-check" >/dev/null 2>&1; then
     e2e_backend_ready=true
     break
   fi

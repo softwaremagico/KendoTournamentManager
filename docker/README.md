@@ -179,9 +179,26 @@ them unreadable. Back up and verify the database before changing encryption sett
 
 ## Observability
 
-The backend exposes Spring Boot Actuator endpoints under the application context
-path, so with the bundled stack the base URL is
+All bundled Compose backend probes call the public
+`/kendo-tournament-backend/info/health-check` endpoint directly. In the source
+for v3.8.1, the endpoint checks the configured datasource using `SELECT 1`
+and disk usage; it caches both successful and failed results for 20 seconds.
+The default release-based Docker builds still download **v3.8.0**, whose
+endpoint only checks that the application responds. Database and disk checks
+require a source build or an image containing the v3.8.1 changes.
+
+The source-built endpoint checks the current working directory by default and
+fails at 90% usage. Configure `HEALTH_DISK_PATH` and
+`HEALTH_DISK_USAGE_THRESHOLD` (1–100) in the backend container, or use the
+properties `health.disk.path` and `health.disk.usage.threshold`. This checks
+the filesystem visible at that path in the backend container; check the
+database volume separately if it is on another filesystem.
+
+Actuator was added to the source after v3.8.0. When running a build from source
+that includes it (such as `docker-examples/local-build`), the backend exposes
+Actuator endpoints under the application context path, with the base URL
 `https://${machine_domain}/kendo-tournament-backend/actuator`.
+The Actuator probes and metrics described below are not available in v3.8.0.
 
 ### Health probes
 
@@ -191,7 +208,9 @@ path, so with the bundled stack the base URL is
 | `/actuator/health/readiness` | Public | Process can serve traffic. Includes the `db` health indicator, so it returns `DOWN` when the database is unreachable. Returns only the aggregated `status`. |
 | `/actuator/health` | `ADMIN` / `SUPER_ADMIN` | Full health tree with component details (database, disk space, etc.). |
 
-The bundled Compose files already use the readiness probe:
+The local source-build Compose uses `/info/health-check`. For versions that
+include Actuator, readiness can instead be used when a database check without
+the disk usage check is desired:
 
 ```yaml
 healthcheck:
@@ -216,7 +235,7 @@ readinessProbe:
 ```
 
 At startup the readiness probe stays `DOWN` until the context and the database
-are available. Keep `start_period` (Compose) or `initialDelaySeconds`
+are available. Configure `start_period` (Compose) or `initialDelaySeconds`
 (Kubernetes) long enough for the database and migrations on slow hosts.
 
 ### Metrics
