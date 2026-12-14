@@ -20,6 +20,13 @@ not cache the resulting HTML. The supplied nginx configurations use `$request_id
 and `Cache-Control: no-store`. A static server without this substitution will
 block component styles; never replace the placeholder with a fixed value.
 
+A nonce only authorises `<style>` elements, not inline `style` attributes. The
+icon collection and the chart library render SVG and tooltip markup with style
+attributes, so `style-src-attr 'unsafe-inline'` is enabled for those attributes.
+This does not relax the rules for `<style>` elements: they still require the
+response nonce and a nonce is never valid for an attribute. An injected style
+attribute is limited to presentation changes and cannot execute JavaScript.
+
 Google Fonts are permitted. HTTP(S) and WebSocket connections remain permitted
 for deployments where the API is on another origin. Operators can apply a
 stricter HTTP response header for their specific API origins. A meta policy

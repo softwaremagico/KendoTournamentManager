@@ -145,8 +145,14 @@ export abstract class CustomChartComponent extends KendoComponent implements OnI
       type: type,
       dropShadow: this.getShadow(shadow),
       toolbar: this.getToolbar(showToolbar),
-      background: 'transparent'
-    }
+      background: 'transparent',
+      nonce: this.getCspNonce()
+    } as ApexChart
+  }
+
+  /** ApexCharts injects a style element; give it the nonce declared on app-root. */
+  private getCspNonce(): string | undefined {
+    return globalThis.document?.body?.querySelector('[ngCspNonce]')?.getAttribute('ngCspNonce') ?? undefined;
   }
 
   protected getTitle(title: string | undefined, titleAlignment: TitleAlignment = "center"): ApexTitleSubtitle {

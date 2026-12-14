@@ -104,6 +104,17 @@ public class SecurityHardeningE2ETest {
     }
 
     @Test
+    public void contentSecurityPolicyAllowsInlineStyleAttributes() {
+        final Boolean applied = (Boolean) ((JavascriptExecutor) administratorDriver).executeScript(
+                "const element = document.createElement('div');"
+                        + "element.setAttribute('style', 'display: none');"
+                        + "document.body.appendChild(element);"
+                        + "const display = window.getComputedStyle(element).display;"
+                        + "element.remove(); return display === 'none';");
+        Assert.assertTrue(applied, "Inline style attributes used by icons and charts must be applied.");
+    }
+
+    @Test
     public void reportOnlyFramePolicyIsPresentOnEntryDocuments() throws Exception {
         final HttpClient client = HttpClient.newHttpClient();
         for (String path : List.of("/", "/index.html")) {
