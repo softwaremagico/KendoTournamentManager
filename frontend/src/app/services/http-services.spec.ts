@@ -14,7 +14,9 @@ import {AchievementType} from '../models/achievement-type.model';
 
 import {ClubService} from './club.service';
 import {CsvService} from './csv-service';
+import {DuelQueueService} from './duel-queue.service';
 import {DuelService} from './duel.service';
+import {NetworkStatusService} from './network-status.service';
 import {FightService} from './fight.service';
 import {FileService} from './file.service';
 import {GroupService} from './group.service';
@@ -55,7 +57,7 @@ describe('HTTP service endpoints', () => {
     (messages.logOnlyError.and as any).returnValue(() => of([]));
     logger = jasmine.createSpyObj<LoggerService>('LoggerService', ['info']);
     busy = {isBusy: jasmine.createSpyObj('isBusy', ['next'])} as unknown as SystemOverloadService;
-    login = {getJwtValue: () => 'jwt'} as unknown as LoginService;
+    login = {isLoggedIn: () => true} as unknown as LoginService;
   });
 
   it('requests application information from the backend', () => {
@@ -156,7 +158,9 @@ describe('HTTP service endpoints', () => {
   });
 
   it('scopes duel requests to the selected group, tournament and participant', () => {
-    const service = new DuelService(http, environment, messages, logger, login);
+    const queue = {enqueue: jasmine.createSpy('enqueue'), remove: jasmine.createSpy('remove')} as unknown as DuelQueueService;
+    const networkStatus = {isOnline: (): boolean => true} as unknown as NetworkStatusService;
+    const service = new DuelService(http, environment, messages, logger, login, queue, networkStatus);
     const duel = new Duel();
     service.update(duel).subscribe();
     service.getUntiesFromGroup(1).subscribe();

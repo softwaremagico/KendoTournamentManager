@@ -180,9 +180,11 @@ public abstract class AdvancedBrowserTest {
         return (Map<String, Object>) ((JavascriptExecutor) browser).executeAsyncScript("""
             const [method, path, body, done] = arguments;
             const config = window.__config || __config;
-            fetch(config.backendUrl + path, {method, headers: {
-              Authorization: 'Bearer ' + localStorage.getItem('.jwt'), 'Content-Type': 'application/json'
-            }, body: body == null ? undefined : JSON.stringify(body)})
+            const csrf = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '';
+            const headers = {'Content-Type': 'application/json'};
+            if (csrf) {headers['X-XSRF-TOKEN'] = csrf;}
+            fetch(config.backendUrl + path, {method, credentials: 'include', headers,
+              body: body == null ? undefined : JSON.stringify(body)})
             .then(async r => {const text = await r.text(); let data; try {data=JSON.parse(text)} catch {data=text}; done({status:r.status,body:data});})
             .catch(e => done({status:0,body:String(e)}));
             """, method, path, body);

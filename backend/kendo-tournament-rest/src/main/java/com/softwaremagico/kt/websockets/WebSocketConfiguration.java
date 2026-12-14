@@ -59,6 +59,7 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import java.security.Principal;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -138,10 +139,12 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
         final String[] allowedOrigins = getAllowedOrigins();
         // Same-origin only unless explicit frontend origins are configured.
         // A wildcard is never accepted for WebSocket handshakes either.
-        registry.addEndpoint(SOCKETS_STOMP_URL)
-                .setAllowedOrigins(allowedOrigins);
-        registry.addEndpoint(SOCKETS_STOMP_URL)
-                .setAllowedOrigins(allowedOrigins).withSockJS();
+        final var endpoint = registry.addEndpoint(SOCKETS_STOMP_URL);
+        endpoint.addInterceptors(new BrowserSessionHandshakeInterceptor());
+        endpoint.setAllowedOrigins(allowedOrigins);
+        final var sockJsEndpoint = registry.addEndpoint(SOCKETS_STOMP_URL);
+        sockJsEndpoint.addInterceptors(new BrowserSessionHandshakeInterceptor());
+        sockJsEndpoint.setAllowedOrigins(allowedOrigins).withSockJS();
     }
 
     private String[] getAllowedOrigins() {
@@ -322,11 +325,17 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
     private List<String> getJwtToken(StompHeaderAccessor accessor) {
         final LinkedMultiValueMap<String, String> nativeHeaders =
                 (LinkedMultiValueMap<String, String>) accessor.getHeader("nativeHeaders");
-        if (nativeHeaders == null) {
-            return List.of();
+        if (nativeHeaders != null) {
+            final List<String> jwtHeader = nativeHeaders.get(JWT_CUSTOM_HEADER);
+            if (jwtHeader != null && !jwtHeader.isEmpty()) {
+                return jwtHeader;
+            }
         }
-        final List<String> jwtHeader = nativeHeaders.get(JWT_CUSTOM_HEADER);
-        return jwtHeader == null ? List.of() : jwtHeader;
+        // Browser clients authenticate through the HttpOnly session cookie sent
+        // during the WebSocket handshake instead of exposing a JWT to JavaScript.
+        final Map<String, Object> attributes = accessor.getSessionAttributes();
+        final Object cookieToken = attributes == null ? null : attributes.get(BrowserSessionHandshakeInterceptor.TOKEN_ATTRIBUTE);
+        return cookieToken instanceof String token && !token.isBlank() ? List.of(token) : List.of();
     }
 
     public static class UserPrincipal implements Principal {

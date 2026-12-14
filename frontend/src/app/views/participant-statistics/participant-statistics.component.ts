@@ -97,7 +97,7 @@ export class ParticipantStatisticsComponent extends RbacBasedComponent implement
   }
 
   ngOnInit(): void {
-    if (this.loginService.getJwtValue()) {
+    if (this.loginService.isLoggedIn()) {
       //Already logged in.
       this.initializeData();
     } else if (this.temporalToken) {

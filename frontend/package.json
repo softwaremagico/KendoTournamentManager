@@ -9,6 +9,7 @@
     "test": "ng test",
     "test:ci": "npm run test:translations && ng test --no-watch --no-progress --browsers=ChromeHeadlessCI --code-coverage",
     "test:translations": "node scripts/check-translations.mjs",
+    "check:i18n": "node scripts/check-i18n.js",
     "prepare:translations": "npm run clean:translations && mkdir -p src/assets/i18n/wizardry-theme && cp -R ./node_modules/@biit-solutions/wizardry-theme/assets/i18n/. src/assets/i18n/wizardry-theme/",
     "clean:translations": "rm -rf src/assets/i18n/wizardry-theme/"
   },

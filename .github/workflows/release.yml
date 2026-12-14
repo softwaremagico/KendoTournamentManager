@@ -15,7 +15,7 @@ jobs:
       new-tag: ${{ steps.assign.outputs.NEW_TAG }}
     steps:
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0  # Fetch all commits and tags
 
@@ -35,7 +35,7 @@ jobs:
         name: Set environment variable
         run: echo "NEW_TAG=${{ steps.last-release-tag.outputs.new_tag }}" >> "$GITHUB_OUTPUT"
 
-      - uses: release-drafter/release-drafter@v6
+      - uses: release-drafter/release-drafter@v7
         with:
           tag: ${{ steps.last-release-tag.outputs.new_tag }}
           name: ${{ steps.last-release-tag.outputs.new_tag }}
@@ -55,7 +55,7 @@ jobs:
         working-directory: 'backend'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # Disabling shallow clones is recommended for improving the relevancy of reporting
           fetch-depth: 0
@@ -64,7 +64,7 @@ jobs:
         run: echo "Release tag is ${{needs.release.outputs.new-tag}}"
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'temurin'
@@ -98,7 +98,7 @@ jobs:
         node-version: [ 24.15.0 ]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # Disabling shallow clones is recommended for improving the relevancy of reporting
           fetch-depth: 0

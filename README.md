@@ -9,7 +9,7 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/softwaremagico/KendoTournamentManager)](https://github.com/softwaremagico/KendoTournamentManager)
 [![Issues](https://img.shields.io/github/issues/softwaremagico/KendoTournamentManager.svg)](https://github.com/softwaremagico/KendoTournamentManager/issues)
 [![CircleCI](https://circleci.com/gh/softwaremagico/KendoTournamentManager.svg?style=shield)](https://circleci.com/gh/softwaremagico/KendoTournamentManager)
-[![Time](https://img.shields.io/badge/development-940h-blueviolet.svg)]()
+[![Time](https://img.shields.io/badge/development-944h-blueviolet.svg)]()
 
 [![Powered by](https://img.shields.io/badge/powered%20by%20java-orange.svg?logo=OpenJDK&logoColor=white)]()
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=kendo-tournament-backend&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=kendo-tournament-backend)
@@ -140,6 +140,11 @@ Alternatively, for practical illustrations, you can directly check out a few des
 - Fully documented **REST API** (OpenAPI 3 / Swagger UI) available at
   `/kendo-tournament-backend/swagger-ui/index.html` once the backend is running.
 - JWT-based authentication enables third-party integrations and custom tooling.
+  The web application uses an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie
+  with double-submit CSRF protection, so the browser never stores the access JWT.
+  Bearer clients are unchanged; see
+  [`documents/security/browser-authentication-migration.md`](documents/security/browser-authentication-migration.md)
+  for the cookie attributes, credential precedence and deployment requirements.
 
 ---
 
@@ -179,6 +184,20 @@ bash ./backend/kendo-tournament-e2e/run-e2e.sh --stop
 
 See [`backend/kendo-tournament-e2e/README.md`](./backend/kendo-tournament-e2e/README.md)
 for credentials, supported variables, and the complete scenario catalogue.
+
+### WebSocket load tests
+
+The load harness measures how fast a fight update reaches several concurrent
+shiaijos and spectators, and reports p50/p95/p99 propagation latency for 2, 8
+and 16 simultaneous shiaijos:
+
+```bash
+bash ./backend/loadtest/run-loadtest.sh
+```
+
+See [`backend/loadtest/README.md`](./backend/loadtest/README.md) for the
+scenario details and [`backend/loadtest/RESULTS.md`](./backend/loadtest/RESULTS.md)
+for the current baseline and safe threshold.
 
 ## Run locally for manual testing
 

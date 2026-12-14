@@ -120,7 +120,7 @@ services:
       - "traefik.docker.network=containers"
       - "traefik.http.services.kendo-tournament-backend.loadbalancer.server.port=8080"
     healthcheck:
-      test: curl -k --fail --request GET --silent http://localhost:8080/kendo-tournament-backend/info/health-check || exit 1
+      test: curl -k --fail --request GET --silent http://localhost:8080/kendo-tournament-backend/actuator/health/readiness || exit 1
       interval: 30s
       timeout: 30s
       retries: 5

@@ -23,11 +23,11 @@ jobs:
     name: SonarCloud
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
@@ -35,11 +35,14 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+      - name: Check translation catalogues
+        working-directory: frontend
+        run: npm run check:i18n
       - name: Run tests with coverage
         working-directory: frontend
         run: npm run test:ci
       - name: SonarCloud Frontend Scan
-        uses: SonarSource/sonarcloud-github-action@master
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

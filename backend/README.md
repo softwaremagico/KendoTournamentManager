@@ -435,11 +435,21 @@ Tags are sorted alphabetically and all endpoints are grouped under the `kendo-to
 
 ## Authentication
 
-All protected endpoints require a **Bearer JWT token** in the `Authorization` header:
+Protected endpoints accept either a **Bearer JWT token** in the `Authorization`
+header or, for the web application, the host-only `HttpOnly` session cookie set
+at login:
 
 ```
 Authorization: Bearer <token>
 ```
+
+API clients and automation keep using the Bearer header. Browser clients send
+`X-Kendo-Auth-Mode: cookie`; the backend then sets an `HttpOnly`, `Secure`,
+`SameSite=Lax` session cookie plus a JavaScript-readable `XSRF-TOKEN` cookie.
+Cookie-authenticated state-changing requests must echo that value in the
+`X-XSRF-TOKEN` header. See
+[`documents/security/browser-authentication-migration.md`](../documents/security/browser-authentication-migration.md)
+for the full contract and deployment requirements.
 
 ### Obtaining a token
 
@@ -455,9 +465,11 @@ Content-Type: application/json
 }
 ```
 
-The response body contains:
-- `jwt` — the access token to include in all subsequent requests
-- `expiration` — token expiry timestamp (milliseconds)
+In Bearer mode the response exposes the access token in the `Authorization`
+response header together with `Expires` and `X-Session`. In cookie mode the JWT
+is never returned to JavaScript; only non-secret metadata (`Expires`,
+`X-Session`, `X-Tenant-Id`, `X-Roles`) is exposed and the cookies carry the
+session.
 
 ### Using the token in Swagger UI
 

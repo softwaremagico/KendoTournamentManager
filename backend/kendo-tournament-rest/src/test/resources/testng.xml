@@ -9,6 +9,7 @@
             <run>
                 <include name="authApi"/>
                 <include name="restAccess"/>
+                <include name="actuatorObservability"/>
                 <include name="dtoToEntity"/>
                 <include name="bruteForce"/>
                 <include name="bruteForceService"/>
@@ -26,6 +27,8 @@
                 <include name="restErrorResponse"/>
                 <include name="createUserRequest"/>
                 <include name="jwtTokenUtil"/>
+                <include name="browserSessionCookie"/>
+                <include name="csrfProtection"/>
                 <include name="trustedProxy"/>
                 <include name="registrationPublic"/>
                 <include name="exceptionAdvice"/>
@@ -39,6 +42,7 @@
                 <include name="guestQrAccess"/>
                 <include name="webSocketSecurityConfigTests"/>
                 <include name="webSocketConfiguration"/>
+                <include name="webSocketMetrics"/>
                 <include name="loggableDispatcherServletTests"/>
                 <include name="authApiUnitTests"/>
                 <include name="kendoUserDetailsServiceTests"/>
@@ -62,6 +66,7 @@
             <class name="com.softwaremagico.kt.security.TestAuthApi"/>
             <class name="com.softwaremagico.kt.security.AuthApiUnitTests"/>
             <class name="com.softwaremagico.kt.security.RestAccessTests"/>
+            <class name="com.softwaremagico.kt.rest.ActuatorObservabilityTest"/>
             <class name="com.softwaremagico.kt.security.BruteForceTests"/>
             <class name="com.softwaremagico.kt.security.UserRegistrationTest"/>
             <class name="com.softwaremagico.kt.security.PasswordTests"/>
@@ -84,6 +89,9 @@
             <class name="com.softwaremagico.kt.rest.security.PublicRegistrationLimitFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.TrustedProxyAddressFilterTest"/>
             <class name="com.softwaremagico.kt.rest.security.JwtTokenFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.BrowserSessionCookieTest"/>
+            <class name="com.softwaremagico.kt.rest.security.CsrfProtectionFilterTest"/>
+            <class name="com.softwaremagico.kt.rest.security.AuthApiCookieModeTest"/>
             <class name="com.softwaremagico.kt.rest.security.BruteForceServiceTests"/>
             <class name="com.softwaremagico.kt.logger.FrontendLoggerTest"/>
             <class name="com.softwaremagico.kt.ServerConfigurationTests"/>
@@ -135,6 +143,8 @@
             <class name="com.softwaremagico.kt.rest.security.TenancyDisabledTest"/>
             <class name="com.softwaremagico.kt.logger.LoggedHttpExceptionTest"/>
             <class name="com.softwaremagico.kt.websockets.WebSocketConfigurationTest"/>
+            <class name="com.softwaremagico.kt.websockets.WebSocketMetricsTest"/>
+            <class name="com.softwaremagico.kt.websockets.BrowserSessionHandshakeInterceptorTest"/>
             <class name="com.softwaremagico.kt.websockets.WebsocketMessagesTest"/>
         </classes>
     </test>

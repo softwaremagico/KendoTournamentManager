@@ -15,13 +15,14 @@ import { Router, RouterOutlet } from '@angular/router';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { BiitCookiesConsentModule } from '@biit-solutions/wizardry-theme/info';
 import { NavbarComponent } from './components/navigation/navbar/navbar.component';
+import { WebSocketStatusComponent } from './components/websocket-status/websocket-status.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    imports: [SnackbarComponent, BiitCookiesConsentModule, RouterOutlet, NavbarComponent]
+    imports: [SnackbarComponent, BiitCookiesConsentModule, RouterOutlet, NavbarComponent, WebSocketStatusComponent]
 })
 export class AppComponent extends RbacBasedComponent {
   selectedLanguage = 'en';

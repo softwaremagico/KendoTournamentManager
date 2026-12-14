@@ -292,14 +292,27 @@ h2.level-name {
   .delete-button {
     display: none !important;
   }
-  .filter-fights {
-    display: none;
-  }
 }
 
 @media screen and (max-height: 850px) {
   .fights-container {
     height: 75vh;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .fights-container {
+    min-width: 0;
+  }
+
+  .upper-menu {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .upper-menu button {
+    width: 48px;
+    height: 44px;
   }
 }
 

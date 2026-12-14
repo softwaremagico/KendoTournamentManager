@@ -55,6 +55,7 @@ describe('FightListComponent', () => {
   let groupUpdatedServiceMock: GroupUpdatedService;
   let systemOverloadServiceMock: SystemOverloadService;
   let rxStompServiceMock: RxStompService;
+  let reconnectedSubject: Subject<void>;
   let projectModeChangedServiceMock: ProjectModeChangedService;
 
   const buildTournament = (): Tournament => {
@@ -134,7 +135,7 @@ describe('FightListComponent', () => {
     messageServiceSpy = jasmine.createSpyObj('MessageService', ['infoMessage', 'errorMessage']);
     rbacServiceSpy = jasmine.createSpyObj('RbacService', ['isAllowed']);
     fileServiceSpy = jasmine.createSpyObj('FileService', ['getTournamentPicture']);
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['getJwtValue', 'getTenantId', 'setGuestUserSession']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'getTenantId', 'setGuestUserSession']);
     audioServiceSpy = jasmine.createSpyObj('AudioService', ['playWhistle', 'stopWhistle']);
 
     timeChangedServiceMock = {
@@ -157,7 +158,8 @@ describe('FightListComponent', () => {
     systemOverloadServiceMock = {
       isTransactionalBusy: { next: jasmine.createSpy('next') }
     } as any;
-    rxStompServiceMock = {} as RxStompService;
+    reconnectedSubject = new Subject<void>();
+    rxStompServiceMock = {reconnected$: reconnectedSubject.asObservable()} as RxStompService;
     projectModeChangedServiceMock = {
       isProjectMode: new BehaviorSubject<boolean>(false)
     } as ProjectModeChangedService;
@@ -166,7 +168,7 @@ describe('FightListComponent', () => {
     environmentServiceSpy.getWebsocketPrefix.and.returnValue('/ws');
     userSessionServiceSpy.getSwappedColors.and.returnValue(false);
     userSessionServiceSpy.getSwappedTeams.and.returnValue(false);
-    loginServiceSpy.getJwtValue.and.returnValue('jwt');
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
     loginServiceSpy.getTenantId.and.returnValue(1);
     tournamentServiceSpy.update.and.returnValue(of({}) as any);
     duelServiceSpy.update.and.returnValue(of({}) as any);
@@ -209,6 +211,16 @@ describe('FightListComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize data on ngOnInit when a session is already active', () => {
+    (component as any).tournamentId = 9;
+    const initializeData = spyOn(component, 'initializeData');
+
+    component.ngOnInit();
+
+    expect(initializeData).toHaveBeenCalled();
+    expect(loginServiceSpy.setGuestUserSession).not.toHaveBeenCalled();
   });
 
   it('should initialize Senbatsu groups without requesting automatic fights', () => {
@@ -617,6 +629,21 @@ describe('FightListComponent', () => {
     untiesTopic$.next({
       body: JSON.stringify({topic: 'Duel', session: 'other-session'})
     } as Message);
+
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should resynchronise fights after a websocket reconnection', () => {
+    Object.defineProperty(component, 'tournamentId', {value: 9, configurable: true});
+    (rxStompServiceMock as any).watch = jasmine.createSpy('watch').and.returnValue(new Subject<Message>().asObservable());
+    tournamentServiceSpy.get.and.returnValue(of(buildTournament()));
+    groupServiceSpy.getFromTournament.and.returnValue(of([]));
+    const refreshSpy = spyOn<any>(component, 'refreshFights');
+
+    component.initializeData();
+    refreshSpy.calls.reset();
+
+    reconnectedSubject.next();
 
     expect(refreshSpy).toHaveBeenCalledTimes(1);
   });

@@ -143,13 +143,41 @@ public class FightPage {
     }
 
     public void scoreFirstDuelFor(String winningTeam) {
+        scoreFirstDuelFor(winningTeam, 0);
+    }
+
+    /**
+     * Records a MEN on a specific score slot of the first duel. Slot 1 is used
+     * when another session already scored the first hit of the same duel.
+     */
+    public void scoreFirstDuelFor(String winningTeam, int scoreSlot) {
+        final WebElement fight = webDriverClient.findVisible(By.cssSelector("fight"));
+        scoreFirstDuelSide(leftTeamWins(fight, winningTeam) ? 0 : 1, scoreSlot, "Men");
+    }
+
+    /**
+     * Records a hit on an explicit side (0 = left/competitor 1, 1 = right/
+     * competitor 2) of the first duel. Used to reproduce a referee or device
+     * takeover in the middle of a fight.
+     */
+    public void scoreFirstDuelSide(int side, int scoreSlot, String label) {
         webDriverClient.dismissSuccessNotifications();
         final WebElement fight = webDriverClient.findVisible(By.cssSelector("fight"));
-        final boolean leftWins = leftTeamWins(fight, winningTeam);
         final WebElement duel = fight.findElement(By.cssSelector("duel"));
-        final List<WebElement> userScores = duel.findElements(By.cssSelector("user-score"));
-        userScores.get(leftWins ? 0 : 1).findElement(By.cssSelector("score .score-area")).click();
-        clickMenScore();
+        final List<WebElement> slots = duel.findElements(By.cssSelector("user-score")).get(side)
+                .findElements(By.cssSelector("score .score-area")).stream()
+                .filter(WebElement::isDisplayed).toList();
+        slots.get(scoreSlot).click();
+        clickScore(label);
+    }
+
+    public long countScores(String score) {
+        return webDriverClient.findAll(By.cssSelector("duel .point-value")).stream()
+                .filter(point -> point.getText().equals(score)).count();
+    }
+
+    public void waitUntilScoreCount(String score, int count) {
+        webDriverClient.getWebDriverWait().until(driver -> countScores(score) >= count);
     }
 
     public boolean containsScore(String score) {
@@ -284,6 +312,10 @@ public class FightPage {
     }
 
     private void clickMenScore() {
+        clickScore("Men");
+    }
+
+    private void clickScore(String label) {
         webDriverClient.dismissSuccessNotifications();
         final org.openqa.selenium.JavascriptExecutor scripts = (org.openqa.selenium.JavascriptExecutor) webDriverClient.getDriver();
         scripts.executeScript("""
@@ -306,10 +338,10 @@ public class FightPage {
                 }
                 window.e2eScoreRequestBaseline = window.e2eScoreRequests;
                 """);
-        final By men = By.xpath("//div[contains(@class, 'mat-mdc-menu-panel')]//button[@mat-menu-item]"
-                + "[normalize-space()='Men']");
+        final By scoreMenuItem = By.xpath("//div[contains(@class, 'mat-mdc-menu-panel')]//button[@mat-menu-item]"
+                + "[normalize-space()='" + label + "']");
         webDriverClient.getWebDriverWait().until(driver -> {
-            final List<WebElement> options = driver.findElements(men).stream().filter(WebElement::isDisplayed).toList();
+            final List<WebElement> options = driver.findElements(scoreMenuItem).stream().filter(WebElement::isDisplayed).toList();
             if (options.isEmpty()) {
                 return false;
             }

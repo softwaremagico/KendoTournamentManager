@@ -46,7 +46,7 @@ public class WebSecurityConfigTests {
 
 	@BeforeMethod(alwaysRun = true)
 	public void setUp() {
-        this.webSecurityConfig = new WebSecurityConfig(mock(JwtTokenFilter.class));
+        this.webSecurityConfig = new WebSecurityConfig(mock(JwtTokenFilter.class), mock(CsrfProtectionFilter.class));
 	}
 
 	@Test
@@ -185,6 +185,14 @@ public class WebSecurityConfigTests {
 	}
 
 	@Test
+	public void shouldWhitelistOnlyActuatorProbes() {
+		assertTrue(this.hasAuthWhitelistPath("/actuator/health/liveness"));
+		assertTrue(this.hasAuthWhitelistPath("/actuator/health/readiness"));
+		assertFalse(this.hasAuthWhitelistPath("/actuator/health"));
+		assertFalse(this.hasAuthWhitelistPath("/actuator/prometheus"));
+	}
+
+	@Test
 	public void shouldWhitelistWebSocketPath() {
 		assertTrue(this.hasAuthWhitelistPath(WebSocketConfiguration.SOCKETS_STOMP_URL));
 	}
@@ -196,6 +204,7 @@ public class WebSecurityConfigTests {
 
 	private boolean hasAuthWhitelistPath(String path) {
 		final String[] whitelistPatterns = {"/v3/api-docs/**", "/swagger-ui/**", "/", "/info/**", "/*/public/**",
+				"/actuator/health/liveness", "/actuator/health/readiness",
 				WebSocketConfiguration.SOCKETS_STOMP_URL + "/**"};
 
 		for (final String pattern : whitelistPatterns) {

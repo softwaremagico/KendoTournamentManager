@@ -13,9 +13,11 @@ export class UserSessionService {
   private readonly context: string = '';
 
   constructor(private readonly cookies: CookieService) {
-    const authToken: string | null = this.getAuthToken();
-    const expires: number | null = this.getLocalAuthExpiration();
+    // The access token now lives in an HttpOnly cookie. Any JWT persisted by a
+    // previous version is removed so it can never be read by JavaScript again.
+    this.forgetLegacyToken();
 
+    const expires: number | null = this.getLocalAuthExpiration() ?? this.getSessionAuthExpiration();
     const localUserData: string | null = this.getLocalUser();
     let user: AuthenticatedUser | undefined = localUserData !== null ? AuthenticatedUser.clone(
       JSON.parse(localUserData)) : undefined;
@@ -23,25 +25,16 @@ export class UserSessionService {
       const sessionUserData: string | null = this.getSessionUser();
       try {
         user = sessionUserData !== null ? AuthenticatedUser.clone(JSON.parse(sessionUserData)) : undefined;
-      } catch (e) {
-
+      } catch {
+        user = undefined;
       }
+    }
+    if (!user || !expires || Number.isNaN(Number(expires)) || expires < Date.now()) {
+      this.clearToken();
+      return;
     }
     this.user = user;
-    if (!expires || Number.isNaN(Number(expires)) || expires < Date.now()) {
-      localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
-      localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`);
-      localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.USER}`);
-    }
-    if (authToken) {
-      sessionStorage.setItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`, authToken);
-      this.setSessionUser(user);
-      this.store = true;
-      if (expires && !Number.isNaN(Number(expires))) {
-        sessionStorage.setItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`, expires.toString());
-      }
-      this.loggedIn = true;
-    }
+    this.loggedIn = true;
   }
 
   setLanguage(language: string | undefined): void {
@@ -126,15 +119,6 @@ export class UserSessionService {
     return Boolean(localStorage.getItem("nightMode"));
   }
 
-  setAuthToken(authToken: string): void {
-    localStorage.setItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`, authToken);
-    this.loggedIn = true;
-  }
-
-  getAuthToken(): string | null {
-    return localStorage.getItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
-  }
-
   getLocalAuthExpiration(): number | null {
     const data: string | null = localStorage.getItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`);
     if (data) {
@@ -172,8 +156,8 @@ export class UserSessionService {
   }
 
   isTokenExpired(): boolean {
-    const expired: boolean = !sessionStorage.getItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`) ||
-      Date.now() > +(this.getLocalAuthExpiration() || 0) || !this.getToken();
+    const expires: number = this.getLocalAuthExpiration() ?? this.getSessionAuthExpiration() ?? 0;
+    const expired: boolean = !expires || Date.now() > expires || !this.user;
     if (!expired) {
       this.loggedIn = true;
     }
@@ -181,31 +165,32 @@ export class UserSessionService {
   }
 
   getExpirationDate(): Date | null {
-    const sessionExpiration: string | null = sessionStorage.getItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`);
-    if (!Number.isNaN(+(sessionExpiration || Number.NaN))) {
-      return new Date(+(this.getSessionAuthExpiration() || 0));
-    }
-    return null;
+    const expires: number | null = this.getLocalAuthExpiration() ?? this.getSessionAuthExpiration();
+    return expires ? new Date(expires) : null;
   }
 
   setExpirationDate(expires: number) {
     localStorage.setItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`, expires.toString());
-  }
-
-  getToken(): string | null {
-    return sessionStorage.getItem(`${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
+    if (expires > Date.now()) {
+      this.loggedIn = true;
+    }
   }
 
   clearToken(): void {
-    sessionStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
+    this.forgetLegacyToken();
     sessionStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`);
     sessionStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.USER}`);
     this.store = false;
-    localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
     localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_EXPIRATION}`);
     localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.USER}`);
     this.loggedIn = false;
     this.user = undefined;
+  }
+
+  /** Removes JWTs persisted by versions that kept the access token in web storage. */
+  forgetLegacyToken(): void {
+    localStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
+    sessionStorage.removeItem(`${this.context}.${Constants.SESSION_STORAGE.AUTH_TOKEN}`);
   }
 
   setUser(user: AuthenticatedUser, enableStore: boolean | undefined = undefined): void {

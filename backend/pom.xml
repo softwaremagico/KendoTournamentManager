@@ -7,6 +7,7 @@
     <artifactId>kendo-tournament-backend</artifactId>
     <version>3.8.0</version>
     <name>Kendo Tournament Manager</name>
+    <description>Parent POM for the Kendo Tournament Manager backend: domain, persistence, PDF generation and REST API.</description>
     <packaging>pom</packaging>
 
     <organization>

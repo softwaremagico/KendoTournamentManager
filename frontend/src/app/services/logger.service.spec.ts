@@ -15,12 +15,12 @@ describe('LoggerService', () => {
     (http.post as jasmine.Spy).and.returnValue(of(undefined));
     environment = jasmine.createSpyObj<EnvironmentService>('EnvironmentService', ['getBackendUrl']);
     environment.getBackendUrl.and.returnValue('/backend');
-    login = jasmine.createSpyObj<LoginService>('LoginService', ['getJwtValue']);
+    login = jasmine.createSpyObj<LoginService>('LoginService', ['isLoggedIn']);
     service = new LoggerService(http, environment, login);
   });
 
   it('does not send telemetry without an authenticated session', () => {
-    login.getJwtValue.and.returnValue(null);
+    login.isLoggedIn.and.returnValue(false);
 
     service.info('anonymous event');
 
@@ -28,7 +28,7 @@ describe('LoggerService', () => {
   });
 
   it('sends telemetry for an authenticated session', () => {
-    login.getJwtValue.and.returnValue('jwt');
+    login.isLoggedIn.and.returnValue(true);
 
     service.warning('authenticated event');
 

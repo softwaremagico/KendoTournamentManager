@@ -86,3 +86,10 @@
 .fault.over {
   color: var(--fight-over);
 }
+
+/* Enlarge the fault hit area on touch devices without changing the drawing. */
+@media (pointer: coarse) {
+  .fault {
+    min-width: 44px;
+  }
+}

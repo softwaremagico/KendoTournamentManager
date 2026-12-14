@@ -22,6 +22,8 @@ package com.softwaremagico.kt;
  */
 
 import com.softwaremagico.kt.rest.security.AuthApi;
+import com.softwaremagico.kt.rest.security.AuthResponseHeaders;
+import com.softwaremagico.kt.rest.security.BrowserSessionCookie;
 import com.softwaremagico.kt.rest.services.RegistrationPublicService;
 import org.modelmapper.ModelMapper;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
@@ -73,8 +75,12 @@ public class ServerConfiguration {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**").allowedMethods("HEAD", "GET", "PUT", "POST", "DELETE", "PATCH")
-                        .allowedHeaders(HttpHeaders.AUTHORIZATION, RegistrationPublicService.INVITATION_HEADER)
-                        .exposedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.EXPIRES, AuthApi.SESSION_HEADER, AuthApi.SESSION_HEADER);
+                        .allowedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE,
+                                RegistrationPublicService.INVITATION_HEADER,
+                                BrowserSessionCookie.AUTH_MODE_HEADER, BrowserSessionCookie.CSRF_HEADER,
+                                AuthApi.SESSION_HEADER)
+                        .exposedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.EXPIRES, AuthApi.SESSION_HEADER,
+                                AuthResponseHeaders.TENANT_HEADER, AuthResponseHeaders.ROLES_HEADER);
             }
         };
     }

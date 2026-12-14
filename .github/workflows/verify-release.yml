@@ -1,0 +1,66 @@
+name: Verify Release Publication
+
+# Confirms that a published release is really consumable from every channel:
+# GitHub release assets, Maven Central, Docker Hub and GitHub Packages. Images
+# and Maven artifacts propagate asynchronously, so the script retries with a
+# bounded budget instead of checking once.
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to verify (for example v3.8.0)"
+        required: true
+        type: string
+      timeout_seconds:
+        description: "Maximum time to wait for propagation, in seconds"
+        required: false
+        default: "3600"
+        type: string
+      interval_seconds:
+        description: "Seconds between attempts"
+        required: false
+        default: "90"
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: verify-release-${{ github.event.release.tag_name || inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify release is consumable
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Always run the current verifier: release tags created before this
+          # workflow existed do not contain the script.
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Verify published channels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.version }}
+          RELEASE_PUBLISHED_AT: ${{ github.event.release.published_at }}
+          TIMEOUT_SECONDS: ${{ inputs.timeout_seconds || '3600' }}
+          INTERVAL_SECONDS: ${{ inputs.interval_seconds || '90' }}
+        run: |
+          set -euo pipefail
+          args=(
+            "${RELEASE_TAG}"
+            --timeout "${TIMEOUT_SECONDS}"
+            --interval "${INTERVAL_SECONDS}"
+          )
+          if [ -n "${RELEASE_PUBLISHED_AT:-}" ]; then
+            args+=(--not-before "${RELEASE_PUBLISHED_AT}")
+          fi
+          python3 backend/kendo-tournament-e2e/verify-release.py "${args[@]}"

@@ -28,7 +28,7 @@ export class HttpErrorInterceptor implements HttpInterceptor {
           || url.includes('/auth/public/');
         // Only a session that actually exists can become invalid. Anonymous
         // failures are handled by the component that made the request.
-        const hasSession: boolean = !!this.loginService.getJwtValue();
+        const hasSession: boolean = this.loginService.isLoggedIn();
         if (typeof httpError.status === 'number' && isAuthSessionErrorStatus(httpError.status)
           && !isPublicRequest && hasSession
           //Ensure errors only from Kendo Tournament (for future external calls).

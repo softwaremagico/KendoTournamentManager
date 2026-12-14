@@ -48,6 +48,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -147,6 +148,25 @@ public class WebSocketConfigurationTest {
         when(disconnect.getSessionId()).thenReturn("session");
         configuration.onDisconnect(disconnect);
         assertNull(outbound.preSend(message, mock(org.springframework.messaging.MessageChannel.class)));
+    }
+
+    @Test
+    public void preSend_connectWithoutJwtHeader_expectTokenFromHandshakeCookie() {
+        final ChannelInterceptor interceptor = captureInterceptor();
+        final StompHeaderAccessor connect = StompHeaderAccessor.create(StompCommand.CONNECT);
+        connect.setSessionId("cookie-session");
+        connect.setSessionAttributes(Map.of(BrowserSessionHandshakeInterceptor.TOKEN_ATTRIBUTE, "cookie.token"));
+        connect.setLeaveMutable(true);
+        when(mockJwtTokenUtil.validate("cookie.token")).thenReturn(true);
+        when(mockJwtTokenUtil.getUsername("cookie.token")).thenReturn("john");
+        when(mockJwtTokenUtil.getTenantId("cookie.token")).thenReturn(1);
+        when(mockJwtTokenUtil.getRoles("cookie.token")).thenReturn(Set.of("VIEWER"));
+        when(tenantRepository.existsByIdAndActiveTrue(1)).thenReturn(true);
+
+        interceptor.preSend(org.springframework.messaging.support.MessageBuilder.createMessage(new byte[0], connect.getMessageHeaders()),
+                mock(org.springframework.messaging.MessageChannel.class));
+
+        assertNotNull(connect.getUser());
     }
 
     @Test

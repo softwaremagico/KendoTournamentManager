@@ -152,3 +152,11 @@
 .duel:has(user-score .showAvatar) {
   opacity: 100%;
 }
+
+/* Let the scoreboard shrink on 10" tablets in portrait. The score and fault
+ * cells keep their size, only the participant name wraps. */
+@media screen and (max-width: 900px) {
+  .fight {
+    min-width: 0;
+  }
+}

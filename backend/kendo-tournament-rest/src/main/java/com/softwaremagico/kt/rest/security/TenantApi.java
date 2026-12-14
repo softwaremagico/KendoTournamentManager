@@ -41,7 +41,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -111,7 +110,9 @@ public class TenantApi {
                     request.getPassword(), AvailableRole.ADMIN);
             final String jwtToken = jwtTokenUtil.generateAccessToken(user, getClientIP(httpRequest));
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .headers(getLoginHeaders(jwtToken, jwtTokenUtil.getJwtExpirationTime(), jwtTokenUtil.getSession(jwtToken)))
+                    .headers(BrowserSessionCookie.isCookieMode(httpRequest)
+                            ? AuthResponseHeaders.forBrowserMetadataOnly(jwtTokenUtil, jwtToken, jwtTokenUtil.getJwtExpirationTime())
+                            : AuthResponseHeaders.forBearer(jwtTokenUtil, jwtToken, jwtTokenUtil.getJwtExpirationTime()))
                     .body(user);
         } finally {
             TenantContext.clear();
@@ -156,7 +157,9 @@ public class TenantApi {
         user.setTenantId(tenantId);
         authenticatedUserController.updateLastTenant(authentication.getName(), tenantId);
         final String jwtToken = jwtTokenUtil.generateAccessToken(user, getClientIP(httpRequest));
-        return ResponseEntity.ok().headers(getLoginHeaders(jwtToken, jwtTokenUtil.getJwtExpirationTime(), jwtTokenUtil.getSession(jwtToken)))
+        return ResponseEntity.ok().headers(BrowserSessionCookie.isCookieMode(httpRequest)
+                        ? AuthResponseHeaders.forBrowser(jwtTokenUtil, jwtToken, jwtTokenUtil.getJwtExpirationTime())
+                        : AuthResponseHeaders.forBearer(jwtTokenUtil, jwtToken, jwtTokenUtil.getJwtExpirationTime()))
                 .body(user);
     }
 
@@ -298,14 +301,5 @@ public class TenantApi {
         // verified socket peer is trusted. Forwarded headers can be spoofed by
         // an anonymous caller and must never end up in a signed token.
         return httpRequest.getRemoteAddr();
-    }
-
-    private HttpHeaders getLoginHeaders(String jwtToken, long expirationTime, String session) {
-        final HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.AUTHORIZATION, jwtToken);
-        headers.add(HttpHeaders.EXPIRES, String.valueOf(expirationTime));
-        headers.add(AuthApi.SESSION_HEADER, session);
-        headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, AuthApi.SESSION_HEADER);
-        return headers;
     }
 }

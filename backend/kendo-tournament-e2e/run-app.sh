@@ -313,7 +313,7 @@ compose up --detach --wait
 # clearer message if a service becomes unhealthy after startup.
 for attempt in $(seq 1 120); do
   if curl --silent --show-error --fail --max-time 5 \
-    "${api_base_url}/info/health-check" >/dev/null 2>&1; then
+    "${api_base_url}/actuator/health/readiness" >/dev/null 2>&1; then
     break
   fi
   if [[ "${attempt}" -eq 120 ]]; then

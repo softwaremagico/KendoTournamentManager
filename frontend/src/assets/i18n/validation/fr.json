@@ -1,9 +1,9 @@
 {
-  "validationFailed": "La validation a échoué. Vérifiez que les champs ne sont pas vides ou invalides.",
+  "validationFailed": "Échec de la validation. Vérifiez si certains champs sont vides ou invalides.",
   "dataIsMandatory": "Ce champ est obligatoire.",
-  "minLengthError": "La valeur est trop courte.",
-  "maxLengthError": "La valeur est trop longue.",
+  "minLengthError": "Les données saisies sont trop courtes.",
+  "maxLengthError": "Les données saisies sont trop longues.",
   "credentialsMismatch": "Les mots de passe ne correspondent pas.",
-  "usernameInvalid": "Le format du nom d'utilisateur est invalide. Supprimez les espaces.",
+  "usernameInvalid": "Le nom d'utilisateur a un format invalide. Supprimez les espaces.",
   "formatInvalid": "Le format du champ est invalide."
 }

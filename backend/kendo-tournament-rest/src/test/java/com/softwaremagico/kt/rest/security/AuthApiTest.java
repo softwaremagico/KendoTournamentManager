@@ -567,8 +567,7 @@ public class AuthApiTest {
 		when(this.jwtTokenUtil.generateAccessToken(user, "192.168.1.1")).thenReturn("new-jwt-token");
 		when(this.jwtTokenUtil.getSession("new-jwt-token")).thenReturn("new-session");
 
-		final ResponseEntity<Void> response = this.authApi.getNewJWT(this.authentication, this.httpRequest,
-				"old-jwt-token");
+		final ResponseEntity<Void> response = this.authApi.getNewJWT(this.authentication, this.httpRequest);
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getHeaders().get(HttpHeaders.AUTHORIZATION)).containsExactly("new-jwt-token");
@@ -580,7 +579,7 @@ public class AuthApiTest {
 		when(this.authentication.getName()).thenReturn("unknownuser");
 		when(this.authenticatedUserProvider.findByUsername("unknownuser")).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> this.authApi.getNewJWT(this.authentication, this.httpRequest, "jwt-token"))
+		assertThatThrownBy(() -> this.authApi.getNewJWT(this.authentication, this.httpRequest))
 				.isInstanceOf(UsernameNotFoundException.class);
 	}
 
@@ -645,8 +644,6 @@ public class AuthApiTest {
 		final ResponseEntity<?> response = this.authApi.login(authRequest, this.httpRequest);
 
 		assertThat(response.getHeaders().get(AuthApi.SESSION_HEADER)).containsExactly("session-value");
-		assertThat(response.getHeaders().get(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS))
-				.containsExactly(AuthApi.SESSION_HEADER);
 	}
 
 	@Test

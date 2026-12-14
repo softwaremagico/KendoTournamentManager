@@ -130,7 +130,7 @@ public class AuthApiUnitTests {
 		when(this.jwtTokenUtil.generateAccessToken(authenticatedUser, "10.0.0.1")).thenReturn("jwt-token");
 		when(this.jwtTokenUtil.getSession("jwt-token")).thenReturn("session-id");
 
-		final ResponseEntity<Void> response = authApi.getNewJWT(authentication, request, "old-token");
+		final ResponseEntity<Void> response = authApi.getNewJWT(authentication, request);
 
 		assertEquals(response.getStatusCode().value(), 200);
 		assertNotNull(response.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
@@ -152,6 +152,6 @@ public class AuthApiUnitTests {
 		when(request.getHeader("X-Forwarded-For")).thenReturn(null);
 		when(request.getRemoteAddr()).thenReturn("127.0.0.1");
 
-		authApi.getNewJWT(authentication, request, "old-token");
+		authApi.getNewJWT(authentication, request);
 	}
 }

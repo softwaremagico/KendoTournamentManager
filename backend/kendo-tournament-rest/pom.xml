@@ -5,6 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>kendo-tournament-rest</artifactId>
     <name>Kendo Tournament Manager (Rest)</name>
+    <description>REST API and Spring Boot application for Kendo Tournament Manager.</description>
 
     <parent>
         <artifactId>kendo-tournament-backend</artifactId>
@@ -50,6 +51,15 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
@@ -198,4 +208,29 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!--
+            Dedicated WebSocket load-test harness. It is not part of the default
+            suite because it opens dozens of real STOMP sessions and takes much
+            longer than the regular backend tests. Run it with:
+              mvn -pl kendo-tournament-rest -Ploadtest test
+        -->
+        <profile>
+            <id>loadtest</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>${maven-surefire-plugin.version}</version>
+                        <configuration>
+                            <suiteXmlFiles combine.self="override">
+                                <suiteXmlFile>src/test/resources/testng-loadtest.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

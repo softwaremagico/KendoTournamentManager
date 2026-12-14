@@ -1,0 +1,29 @@
+@if (indicator !== 'hidden' || conflicts.length > 0) {
+  <section class="connection-panel">
+    @if (indicator !== 'hidden') {
+      <output [class.conflict]="indicator === 'conflict'" [class.offline]="indicator === 'offline'"
+              [class.restored]="indicator === 'restored'" aria-live="polite" class="connection-status">
+        <span class="connection-dot"></span>
+        <span>{{ indicatorKey | transloco:{ count: pendingCount } }}</span>
+      </output>
+    }
+    @if (conflicts.length > 0) {
+      <div class="conflict-panel" role="alert">
+        <p class="conflict-title">{{ 'offlineConflictTitle' | transloco }}</p>
+        @for (conflict of conflicts; track conflict.duelId) {
+          <div class="conflict-row">
+            <span class="conflict-duel">{{ 'offlineConflictDuel' | transloco:{ id: conflict.duelId } }}</span>
+            <span class="conflict-actions">
+              <button (click)="keepLocal(conflict)" class="conflict-action" type="button">
+                {{ 'offlineConflictKeepLocal' | transloco }}
+              </button>
+              <button (click)="useServer(conflict)" class="conflict-action" type="button">
+                {{ 'offlineConflictUseServer' | transloco }}
+              </button>
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

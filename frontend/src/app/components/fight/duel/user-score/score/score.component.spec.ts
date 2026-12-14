@@ -174,6 +174,17 @@ describe('ScoreComponent', () => {
     expect(component.mouseY).toBeUndefined();
   });
 
+  it('should ignore score updates while a previous update is being saved', () => {
+    component.left = true;
+    component.swapTeams = false;
+    component.saving = true;
+
+    component.updateScore(Score.KOTE);
+
+    expect(duelServiceSpy.update).not.toHaveBeenCalled();
+    expect(component.duel.competitor1Score[0]).toBeUndefined();
+  });
+
   it('should remove an existing score when EMPTY is selected', () => {
     const combinations: [boolean, boolean, 'competitor1' | 'competitor2'][] = [
       [true, false, 'competitor1'],

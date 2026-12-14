@@ -84,6 +84,7 @@ export class TournamentBracketsEditorComponent implements OnInit, OnDestroy {
   removeAllTeamsConfirmation: boolean = false;
 
   private topicSubscription: Subscription;
+  private reconnectSubscription: Subscription;
 
   loadingGlobal: boolean = false;
 
@@ -119,10 +120,15 @@ export class TournamentBracketsEditorComponent implements OnInit, OnDestroy {
         this.updateData(true, false);
       }
     })
+    this.reconnectSubscription = this.rxStompService.reconnected$.subscribe((): void => {
+      // Group events emitted during the outage are lost; reload them after reconnecting.
+      this.updateData(false, false);
+    });
   }
 
   ngOnDestroy(): void {
     this.topicSubscription?.unsubscribe();
+    this.reconnectSubscription?.unsubscribe();
   }
 
   updateData(showBusy: boolean, ownAction: boolean): void {
