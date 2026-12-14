@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 const languages = ['en', 'es', 'ca', 'de', 'fr', 'it', 'nl'];
 const scopes = ['', 'navigation', 'validation'];
 const root = resolve('src/assets/i18n');
+const dependencyRoot = resolve('node_modules/@biit-solutions/wizardry-theme/assets/i18n');
 const errors = [];
 
 function flatten(value, prefix = '', result = {}) {
@@ -22,10 +23,15 @@ function matches(text, expression) {
   return [...text.matchAll(expression)].map(match => match[0]).sort();
 }
 
-for (const scope of scopes) {
+const catalogsToCheck = [
+  ...scopes.map(scope => ({root, scope, label: scope || 'root'})),
+  ...['utils', 'login-welcome'].map(scope => ({root: dependencyRoot, scope, label: `wizardry-theme/${scope}`}))
+];
+
+for (const {root: catalogRoot, scope, label: scopeLabel} of catalogsToCheck) {
   const catalogs = {};
   for (const language of languages) {
-    const path = resolve(root, scope, `${language}.json`);
+    const path = resolve(catalogRoot, scope, `${language}.json`);
     try {
       catalogs[language] = flatten(JSON.parse(readFileSync(path, 'utf8')));
     } catch (error) {
@@ -39,11 +45,11 @@ for (const scope of scopes) {
     const catalog = catalogs[language];
     if (!catalog) continue;
     for (const key of Object.keys(catalog)) {
-      if (!(key in reference)) errors.push(`${scope || 'root'}/${language}: extra key ${key}`);
+      if (!(key in reference)) errors.push(`${scopeLabel}/${language}: extra key ${key}`);
     }
     for (const [key, source] of Object.entries(reference)) {
       const target = catalog[key];
-      const label = `${scope || 'root'}/${language}: ${key}`;
+      const label = `${scopeLabel}/${language}: ${key}`;
       if (typeof source !== 'string' || typeof target !== 'string' || !target.trim()) {
         errors.push(`${label}: missing, empty or non-string translation`);
         continue;
@@ -65,5 +71,5 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Translation catalogs verified: ${scopes.length} scopes, ${languages.length} languages.`);
+  console.log(`Translation catalogs verified: ${catalogsToCheck.length} scopes, ${languages.length} languages.`);
 }
