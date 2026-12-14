@@ -1,127 +1,132 @@
-import {of, Subject} from 'rxjs';
-import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Team} from '../../../../models/team';
-import {Group} from '../../../../models/group';
-import {GroupService} from '../../../../services/group.service';
-import {GroupsUpdatedService} from '../groups-updated.service';
-import {GroupContainerComponent} from './group-container.component';
+import type { MockedObject } from "vitest";
+import { of, Subject } from 'rxjs';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { Team } from '../../../../models/team';
+import { Group } from '../../../../models/group';
+import { GroupService } from '../../../../services/group.service';
+import { GroupsUpdatedService } from '../groups-updated.service';
+import { GroupContainerComponent } from './group-container.component';
 
 describe('GroupContainerComponent', () => {
-  let component: GroupContainerComponent;
-  let groupServiceSpy: jasmine.SpyObj<GroupService>;
-  let groupsUpdatedServiceMock: GroupsUpdatedService;
-  let totalTeamsSubject: Subject<number>;
+    let component: GroupContainerComponent;
+    let groupServiceSpy: MockedObject<GroupService>;
+    let groupsUpdatedServiceMock: GroupsUpdatedService;
+    let totalTeamsSubject: Subject<number>;
 
-  const createTeam = (id: number, name: string): Team => ({
-    id,
-    name,
-    members: []
-  } as unknown as Team);
+    const createTeam = (id: number, name: string): Team => ({
+        id,
+        name,
+        members: []
+    } as unknown as Team);
 
-  const createGroup = (id: number, level: number, index: number, teams: Team[] = []): Group => ({
-    id,
-    level,
-    index,
-    teams,
-    fights: []
-  } as unknown as Group);
+    const createGroup = (id: number, level: number, index: number, teams: Team[] = []): Group => ({
+        id,
+        level,
+        index,
+        teams,
+        fights: []
+    } as unknown as Group);
 
-  beforeEach(() => {
-    groupServiceSpy = jasmine.createSpyObj('GroupService', ['setTeamsToGroup']);
-    totalTeamsSubject = new Subject<number>();
-    groupsUpdatedServiceMock = {
-      areTotalTeamsNumberUpdated: totalTeamsSubject
-    } as GroupsUpdatedService;
+    beforeEach(() => {
+        groupServiceSpy = {
+            setTeamsToGroup: vi.fn().mockName("GroupService.setTeamsToGroup")
+        } as unknown as MockedObject<GroupService>;
+        totalTeamsSubject = new Subject<number>();
+        groupsUpdatedServiceMock = {
+            areTotalTeamsNumberUpdated: totalTeamsSubject
+        } as GroupsUpdatedService;
 
-    component = new GroupContainerComponent(groupServiceSpy, groupsUpdatedServiceMock);
+        component = new GroupContainerComponent(groupServiceSpy, groupsUpdatedServiceMock);
 
-    component.level = 0;
-    component.index = 0;
-    component.group = createGroup(1, 0, 0, [createTeam(1, 'A')]);
-    component.groupsByLevel = new Map<number, Group[]>([
-      [0, [component.group, createGroup(2, 0, 1, [createTeam(2, 'B')])]]
-    ]);
-    component.getGroupHigh = () => 140;
-    component.getGroupTopSeparation = () => 0;
-    component.getGroupLeftSeparation = () => 0;
-  });
+        component.level = 0;
+        component.index = 0;
+        component.group = createGroup(1, 0, 0, [createTeam(1, 'A')]);
+        component.groupsByLevel = new Map<number, Group[]>([
+            [0, [component.group, createGroup(2, 0, 1, [createTeam(2, 'B')])]]
+        ]);
+        component.getGroupHigh = () => 140;
+        component.getGroupTopSeparation = () => 0;
+        component.getGroupLeftSeparation = () => 0;
+    });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should update totalTeams, groupHigh and estimatedTeams on total teams change', () => {
-    component.ngOnInit();
+    it('should update totalTeams, groupHigh and estimatedTeams on total teams change', () => {
+        component.ngOnInit();
 
-    totalTeamsSubject.next(10);
+        totalTeamsSubject.next(10);
 
-    expect(component.totalTeams).toBe(10);
-    expect(component.groupHigh).toBe(140);
-    expect(component.estimatedTeams).toBe(5);
-  });
+        expect(component.totalTeams).toBe(10);
+        expect(component.groupHigh).toBe(140);
+        expect(component.estimatedTeams).toBe(5);
+    });
 
-  it('should move team on dropTeam and persist teams to service', () => {
-    const srcTeam = createTeam(3, 'C');
-    const destinationGroup = createGroup(1, 0, 0, []);
+    it('should move team on dropTeam and persist teams to service', () => {
+        const srcTeam = createTeam(3, 'C');
+        const destinationGroup = createGroup(1, 0, 0, []);
 
-    component.groupsByLevel = new Map<number, Group[]>([
-      [0, [destinationGroup]]
-    ]);
+        component.groupsByLevel = new Map<number, Group[]>([
+            [0, [destinationGroup]]
+        ]);
 
-    const persistedGroup = createGroup(1, 0, 0, [srcTeam]);
-    groupServiceSpy.setTeamsToGroup.and.returnValue(of(persistedGroup));
+        const persistedGroup = createGroup(1, 0, 0, [srcTeam]);
+        groupServiceSpy.setTeamsToGroup.mockReturnValue(of(persistedGroup));
 
-    const event = {
-      previousContainer: { data: [srcTeam] },
-      container: { data: destinationGroup.teams },
-      previousIndex: 0,
-      currentIndex: 0
-    } as unknown as CdkDragDrop<Team[], any>;
+        const event = {
+            previousContainer: { data: [srcTeam] },
+            container: { data: destinationGroup.teams },
+            previousIndex: 0,
+            currentIndex: 0
+        } as unknown as CdkDragDrop<Team[], any>;
 
-    component.dropTeam(event);
+        component.dropTeam(event);
 
-    expect(groupServiceSpy.setTeamsToGroup).toHaveBeenCalledOnceWith(1, [srcTeam]);
-    expect(component.groupsByLevel.get(0)?.[0]).toEqual(persistedGroup);
-    expect(component.groupHigh).toBe(140);
-  });
+        expect(groupServiceSpy.setTeamsToGroup).toHaveBeenCalledTimes(1);
 
-  it('should allow drop only when level is 0, not disabled and below limit', () => {
-    const predicate = component.checkDroppedElement(0, 2, [createTeam(1, 'A')], false);
+        expect(groupServiceSpy.setTeamsToGroup).toHaveBeenCalledWith(1, [srcTeam]);
+        expect(component.groupsByLevel.get(0)?.[0]).toEqual(persistedGroup);
+        expect(component.groupHigh).toBe(140);
+    });
 
-    expect(predicate({} as any, {} as any)).toBeTrue();
-  });
+    it('should allow drop only when level is 0, not disabled and below limit', () => {
+        const predicate = component.checkDroppedElement(0, 2, [createTeam(1, 'A')], false);
 
-  it('should deny drop when dropping is disabled', () => {
-    const predicate = component.checkDroppedElement(0, 2, [createTeam(1, 'A')], true);
+        expect(predicate({} as any, {} as any)).toBe(true);
+    });
 
-    expect(predicate({} as any, {} as any)).toBeFalse();
-  });
+    it('should deny drop when dropping is disabled', () => {
+        const predicate = component.checkDroppedElement(0, 2, [createTeam(1, 'A')], true);
 
-  it('should deny drop when level is not zero', () => {
-    const predicate = component.checkDroppedElement(1, 2, [createTeam(1, 'A')], false);
+        expect(predicate({} as any, {} as any)).toBe(false);
+    });
 
-    expect(predicate({} as any, {} as any)).toBeFalse();
-  });
+    it('should deny drop when level is not zero', () => {
+        const predicate = component.checkDroppedElement(1, 2, [createTeam(1, 'A')], false);
 
-  it('should deny drop when teams reached the limit', () => {
-    const predicate = component.checkDroppedElement(0, 1, [createTeam(1, 'A')], false);
+        expect(predicate({} as any, {} as any)).toBe(false);
+    });
 
-    expect(predicate({} as any, {} as any)).toBeFalse();
-  });
+    it('should deny drop when teams reached the limit', () => {
+        const predicate = component.checkDroppedElement(0, 1, [createTeam(1, 'A')], false);
 
-  it('should return true from isLocked when level is not 0', () => {
-    component.level = 1;
+        expect(predicate({} as any, {} as any)).toBe(false);
+    });
 
-    expect(component.isLocked()).toBeTrue();
-  });
+    it('should return true from isLocked when level is not 0', () => {
+        component.level = 1;
 
-  it('should emit selected group on isClicked', () => {
-    spyOn(component.elementClicked, 'emit');
+        expect(component.isLocked()).toBe(true);
+    });
 
-    component.isClicked();
+    it('should emit selected group on isClicked', () => {
+        vi.spyOn(component.elementClicked, 'emit').mockReturnValue(undefined);
 
-    expect(component.elementClicked.emit).toHaveBeenCalledOnceWith(component.group);
-  });
+        component.isClicked();
+
+        expect(component.elementClicked.emit).toHaveBeenCalledTimes(1);
+
+        expect(component.elementClicked.emit).toHaveBeenCalledWith(component.group);
+    });
 });
-
-

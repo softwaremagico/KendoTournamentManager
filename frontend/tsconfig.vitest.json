@@ -33,6 +33,13 @@
     "src/app/components/fight/duel/duel.component.spec.ts",
     "src/app/components/progress-bar/progress-bar.component.spec.ts",
     "src/app/components/charts/**/*.spec.ts",
+    "src/app/components/basic/user-list/user-list.component.spec.ts",
+    "src/app/components/tournament-brackets-editor/tournament-brackets/group-container/group-container.component.spec.ts",
+    "src/app/components/fight-statistics-panel/fight-statistics-panel.component.spec.ts",
+    "src/app/services/notifications/notifications-basic.spec.ts",
+    "src/app/services/registration-review.service.spec.ts",
+    "src/app/websockets/rx-stomp-service-factory.spec.ts",
+    "src/app/views/tournament-list/tournament-form-popup/tournament-form-popup.component.spec.ts",
     "src/app/components/fight/duel/user-score/user-name/user-name.component.spec.ts",
     "src/app/components/mat-spinner-overlay/mat-spinner-overlay.component.spec.ts",
     "src/app/components/participant-picture/picture-dialog-box/picture-dialog-box.component.spec.ts",
@@ -41,6 +48,14 @@
     "src/app/components/user-card/user-card.component.spec.ts",
     "src/app/interceptors/auth-session-error.spec.ts",
     "src/app/services/duel-queue.service.spec.ts",
+    "src/app/services/duel-sync.service.spec.ts",
+    "src/app/services/duel.service.spec.ts",
+    "src/app/components/basic/filter/filter.component.spec.ts",
+    "src/app/forms/tournament-custom-scores-form/tournament-custom-scores-form.component.spec.ts",
+    "src/app/components/language-selector/language-selector.component.spec.ts",
+    "src/app/components/participant-picture/participant-picture.component.spec.ts",
+    "src/app/components/websocket-status/websocket-status.component.spec.ts",
+    "src/app/services/rbac/rbac.service.spec.ts",
     "src/**/*.d.ts"
   ]
 }

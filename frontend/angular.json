@@ -211,6 +211,13 @@
               "app/components/fight/duel/duel.component.spec.ts",
               "app/components/progress-bar/progress-bar.component.spec.ts",
               "app/components/charts/**/*.spec.ts",
+              "app/components/basic/user-list/user-list.component.spec.ts",
+              "app/components/tournament-brackets-editor/tournament-brackets/group-container/group-container.component.spec.ts",
+              "app/components/fight-statistics-panel/fight-statistics-panel.component.spec.ts",
+              "app/services/notifications/notifications-basic.spec.ts",
+              "app/services/registration-review.service.spec.ts",
+              "app/websockets/rx-stomp-service-factory.spec.ts",
+              "app/views/tournament-list/tournament-form-popup/tournament-form-popup.component.spec.ts",
               "app/components/fight/duel/user-score/user-name/user-name.component.spec.ts",
               "app/components/mat-spinner-overlay/mat-spinner-overlay.component.spec.ts",
               "app/components/participant-picture/picture-dialog-box/picture-dialog-box.component.spec.ts",
@@ -218,7 +225,15 @@
               "app/components/snackbar/snackbar.component.spec.ts",
               "app/components/user-card/user-card.component.spec.ts",
               "app/interceptors/auth-session-error.spec.ts",
-              "app/services/duel-queue.service.spec.ts"
+              "app/services/duel-queue.service.spec.ts",
+              "app/services/duel-sync.service.spec.ts",
+              "app/services/duel.service.spec.ts",
+              "app/components/basic/filter/filter.component.spec.ts",
+              "app/forms/tournament-custom-scores-form/tournament-custom-scores-form.component.spec.ts",
+              "app/components/language-selector/language-selector.component.spec.ts",
+              "app/components/participant-picture/participant-picture.component.spec.ts",
+              "app/components/websocket-status/websocket-status.component.spec.ts",
+              "app/services/rbac/rbac.service.spec.ts"
             ],
             "watch": false
           }
