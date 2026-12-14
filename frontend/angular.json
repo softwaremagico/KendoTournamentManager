@@ -157,6 +157,34 @@
             "buildTarget": "frontend:build"
           }
         },
+        "build-vitest": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "polyfills": ["zone.js", "zone.js/testing", "zone.js/plugins/vitest-patch"],
+            "tsConfig": "tsconfig.app.json",
+            "assets": ["src/favicon.ico", "src/assets", "src/config"],
+            "styles": [
+              "./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
+              "./node_modules/@angular/cdk/overlay-prebuilt.css",
+              "src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": ["./node_modules"]
+            },
+            "optimization": false
+          }
+        },
+        "test-vitest": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "frontend:build-vitest",
+            "tsConfig": "tsconfig.vitest.json",
+            "include": ["**/*.vitest.ts"],
+            "watch": false
+          }
+        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {

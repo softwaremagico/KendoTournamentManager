@@ -288,6 +288,14 @@ For full deployment including backend and reverse proxy, refer to the
 
 ---
 
+## Incremental Vitest migration
+
+The existing Karma suite remains the default (`npm run test:ci`). A separate
+pilot runs with `npm run test:vitest`, using `*.vitest.ts` files and jsdom.
+The pilot does not replace real-browser testing or the existing coverage
+thresholds. Migrate tests in batches, compare their behavior in a real
+browser, and update CI and coverage reporting before removing Karma.
+
 ## License
 
 This project is licensed under the [AGPL License v3.0](https://github.com/softwaremagico/KendoTournamentManager/blob/main/LICENSE).
