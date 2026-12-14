@@ -37,23 +37,67 @@ import com.softwaremagico.kt.persistence.values.TournamentType;
 import org.springframework.context.MessageSource;
 import org.testng.annotations.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Properties;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertTrue;
 
 @Test(groups = {"listsUnitTests"})
 public class BlogExporterTest {
 
     private MessageSource mockMessageSource() {
         final MessageSource messageSource = mock(MessageSource.class);
-        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("Text");
+        when(messageSource.getMessage(anyString(), any(), anyString(), any(Locale.class))).thenReturn("Text");
         return messageSource;
+    }
+
+    /**
+     * The blog export resolves the tournament type label by its code. If any type is missing from any
+     * language catalog, generating the ZIP fails with a NoSuchMessageException.
+     */
+    @Test
+    public void allTournamentTypesHaveTranslationInEveryLanguage() throws IOException {
+        for (final String language : List.of("", "_ca", "_de", "_es", "_fr", "_it", "_nl")) {
+            final Properties properties = new Properties();
+            try (InputStream input = BlogExporterTest.class.getResourceAsStream("/language/language" + language + ".properties")) {
+                assertNotNull(input, "Missing language file for locale '" + language + "'");
+                properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
+            }
+            for (final TournamentType type : TournamentType.values()) {
+                final String key = "tournament.type." + type.getCode();
+                assertTrue(properties.containsKey(key),
+                        "Missing key '" + key + "' in language" + language + ".properties");
+            }
+        }
+    }
+
+    @Test
+    public void missingTranslation_expectMessageKeyInsteadOfException() {
+        final MessageSource messageSource = mock(MessageSource.class);
+        when(messageSource.getMessage(anyString(), any(), anyString(), any(Locale.class)))
+                .thenAnswer(invocation -> invocation.getArgument(2));
+
+        final TournamentDTO tournament = new TournamentDTO("T", 1, 1, TournamentType.SWISS);
+        final ClubDTO club = new ClubDTO("Club", "City");
+        final ParticipantDTO competitor = new ParticipantDTO("1", "Alice", "Alastname", club);
+        final List<RoleDTO> roles = new ArrayList<>(List.of(new RoleDTO(tournament, competitor, RoleType.COMPETITOR)));
+
+        final BlogExporter blogExporter = new BlogExporter(messageSource, Locale.getDefault(), tournament,
+                roles, List.of(), List.of(competitor), List.of(), List.of());
+
+        assertTrue(blogExporter.getWordpressFormat().contains("tournament.type.swiss"));
     }
 
     private GroupDTO group(TournamentDTO tournament, int level, int shiaijo, List<FightDTO> fights) {
