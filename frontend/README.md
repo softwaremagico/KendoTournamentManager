@@ -290,11 +290,14 @@ For full deployment including backend and reverse proxy, refer to the
 
 ## Incremental Vitest migration
 
-The existing Karma suite remains the default (`npm run test:ci`). A separate
-pilot runs with `npm run test:vitest`, using `*.vitest.ts` files and jsdom.
-The pilot does not replace real-browser testing or the existing coverage
-thresholds. Migrate tests in batches, compare their behavior in a real
-browser, and update CI and coverage reporting before removing Karma.
+The migration branch runs the converted utilities, models and pipes with
+`npm run test:vitest` using jsdom. Other tests still require conversion from
+Jasmine; because some converted tests use Vitest mocks, the original Karma
+suite on this branch is no longer expected to pass. Use `main` for the
+unchanged Karma baseline until migration is complete. This partial suite does
+not replace real-browser testing or the existing coverage thresholds. Migrate
+the remaining tests in batches and update CI and coverage reporting before
+removing Karma.
 
 ## License
 

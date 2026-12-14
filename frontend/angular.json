@@ -181,7 +181,15 @@
           "options": {
             "buildTarget": "frontend:build-vitest",
             "tsConfig": "tsconfig.vitest.json",
-            "include": ["**/*.vitest.ts"],
+            "runnerConfig": "vitest.config.mts",
+            "include": [
+              "**/*.vitest.ts",
+              "app/utils/**/*.spec.ts",
+              "app/models/**/*.spec.ts",
+              "app/pipes/**/*.spec.ts",
+              "app/services/auth-guard.service.spec.ts",
+              "app/services/super-admin-guard.service.spec.ts"
+            ],
             "watch": false
           }
         },

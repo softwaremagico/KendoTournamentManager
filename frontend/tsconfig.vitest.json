@@ -4,5 +4,13 @@
     "outDir": "./out-tsc/vitest",
     "types": ["vitest/globals"]
   },
-  "include": ["src/**/*.vitest.ts", "src/**/*.d.ts"]
+  "include": [
+    "src/**/*.vitest.ts",
+    "src/app/utils/**/*.spec.ts",
+    "src/app/models/**/*.spec.ts",
+    "src/app/pipes/**/*.spec.ts",
+    "src/app/services/auth-guard.service.spec.ts",
+    "src/app/services/super-admin-guard.service.spec.ts",
+    "src/**/*.d.ts"
+  ]
 }
