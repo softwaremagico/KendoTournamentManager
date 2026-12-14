@@ -88,6 +88,13 @@ public class BlogExporter {
     }
 
     /**
+     * Returns the translated message, or the message key itself when no translation is found.
+     */
+    private String getMessage(String key) {
+        return messageSource.getMessage(key, null, key, locale);
+    }
+
+    /**
      * Header of the document
      */
     private static void addTitle(StringBuilder stringBuilder, TournamentDTO tournament) {
@@ -111,9 +118,9 @@ public class BlogExporter {
      * Extra information of the tournament
      */
     private void addInformation(StringBuilder stringBuilder, TournamentDTO tournament) {
-        stringBuilder.append(messageSource.getMessage("tournament.type." + tournament.getType().getCode(), null, locale));
+        stringBuilder.append(getMessage("tournament.type." + tournament.getType().getCode()));
         if (tournament.getTeamSize() > 1) {
-            stringBuilder.append(" (").append(messageSource.getMessage("classification.teams.name", null, locale)).append(" ")
+            stringBuilder.append(" (").append(getMessage("classification.teams.name")).append(" ")
                     .append(tournament.getTeamSize()).append(").\n");
         } else {
             stringBuilder.append(".\n");
@@ -125,7 +132,7 @@ public class BlogExporter {
      * List of all people that goes to the championship.
      */
     private void addCompetitors(StringBuilder stringBuilder) {
-        stringBuilder.append("<h4>").append(messageSource.getMessage("club.list", null, locale)).append("</h4>");
+        stringBuilder.append("<h4>").append(getMessage("club.list")).append("</h4>");
         final List<List<String>> rows = new ArrayList<>();
         for (final ParticipantDTO competitor : competitors) {
             final List<String> columns = new ArrayList<>();
@@ -133,7 +140,7 @@ public class BlogExporter {
             final RoleDTO competitorsRole = roles.stream().filter(roleDTO -> Objects.equals(roleDTO.getParticipant(), competitor)).findFirst().orElse(null);
             if (competitorsRole != null) {
                 columns.add(NameUtils.getLastnameName(competitor));
-                columns.add(messageSource.getMessage("role.type." + competitorsRole.getRoleType().getCode(), null, locale));
+                columns.add(getMessage("role.type." + competitorsRole.getRoleType().getCode()));
                 rows.add(columns);
             }
         }
@@ -145,7 +152,7 @@ public class BlogExporter {
      * Create the tables with the results of the fights.
      */
     private void addScoreTables(StringBuilder stringBuilder, TournamentDTO tournament) {
-        stringBuilder.append(NEW_LINE + "<h4>").append(messageSource.getMessage("fight.list", null, locale)).append("</h4>");
+        stringBuilder.append(NEW_LINE + "<h4>").append(getMessage("fight.list")).append("</h4>");
 
         final int[] widths = {25, 5, 5, 5, 5, 5, 5, 5, 25};
         for (int i = 0; i < groups.size(); i++) {
@@ -157,9 +164,9 @@ public class BlogExporter {
 
     private void appendGroupHeader(StringBuilder stringBuilder, GroupDTO group, int groupIndex) {
         if (groups.size() > 1) {
-            stringBuilder.append("<h4>").append(messageSource.getMessage("tournament.group", null, locale))
+            stringBuilder.append("<h4>").append(getMessage("tournament.group"))
                     .append(" ").append(groupIndex + 1).append(" (")
-                    .append(messageSource.getMessage("tournament.shiaijo", null, locale)).append(" ")
+                    .append(getMessage("tournament.shiaijo")).append(" ")
                     .append(ShiaijoName.getShiaijoName(group.getShiaijo())).append(")")
                     .append(CLOSING_H4_WITH_NEW_LINE);
         }
@@ -201,15 +208,15 @@ public class BlogExporter {
     }
 
     private void addTeamClassificationTable(StringBuilder stringBuilder) {
-        stringBuilder.append(NEW_LINE + "<h4>").append(messageSource.getMessage("classification.score", null, locale))
+        stringBuilder.append(NEW_LINE + "<h4>").append(getMessage("classification.score"))
                 .append(CLOSING_H4_WITH_NEW_LINE);
         final List<List<String>> rows = new ArrayList<>();
         // Header
         List<String> columns = new ArrayList<>();
-        columns.add("<b>" + messageSource.getMessage("classification.team.name", null, locale) + "</b>");
-        columns.add("<b>" + messageSource.getMessage("classification.teams.fights.won", null, locale) + "</b>");
-        columns.add("<b>" + messageSource.getMessage("classification.teams.duels.won", null, locale) + "</b>");
-        columns.add("<b>" + messageSource.getMessage("classification.teams.hits", null, locale) + "</b>");
+        columns.add("<b>" + getMessage("classification.team.name") + "</b>");
+        columns.add("<b>" + getMessage("classification.teams.fights.won") + "</b>");
+        columns.add("<b>" + getMessage("classification.teams.duels.won") + "</b>");
+        columns.add("<b>" + getMessage("classification.teams.hits") + "</b>");
         rows.add(columns);
 
         for (final ScoreOfTeamDTO scoreOfTeam : scoreOfTeams) {
@@ -225,14 +232,14 @@ public class BlogExporter {
     }
 
     private void addCompetitorClassificationTable(StringBuilder stringBuilder) {
-        stringBuilder.append(NEW_LINE + "<h4>").append(messageSource.getMessage("classification.competitors.title", null, locale))
+        stringBuilder.append(NEW_LINE + "<h4>").append(getMessage("classification.competitors.title"))
                 .append(CLOSING_H4_WITH_NEW_LINE);
         final List<List<String>> rows = new ArrayList<>();
         // Header
         List<String> columns = new ArrayList<>();
-        columns.add("<b>" + messageSource.getMessage("classification.competitors.competitor.name", null, locale) + "</b>");
-        columns.add("<b>" + messageSource.getMessage("classification.competitors.duels.won", null, locale) + "</b>");
-        columns.add("<b>" + messageSource.getMessage("classification.competitors.hits", null, locale) + "</b>");
+        columns.add("<b>" + getMessage("classification.competitors.competitor.name") + "</b>");
+        columns.add("<b>" + getMessage("classification.competitors.duels.won") + "</b>");
+        columns.add("<b>" + getMessage("classification.competitors.hits") + "</b>");
         rows.add(columns);
 
         for (final ScoreOfCompetitorDTO scoreOfCompetitor : scoreOfCompetitors) {
