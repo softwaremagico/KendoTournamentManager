@@ -188,7 +188,9 @@
               "app/models/**/*.spec.ts",
               "app/pipes/**/*.spec.ts",
               "app/services/auth-guard.service.spec.ts",
-              "app/services/super-admin-guard.service.spec.ts"
+              "app/services/super-admin-guard.service.spec.ts",
+              "app/services/network-status.service.spec.ts",
+              "app/services/audio.service.spec.ts"
             ],
             "watch": false
           }

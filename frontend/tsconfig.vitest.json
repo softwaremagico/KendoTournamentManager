@@ -11,6 +11,8 @@
     "src/app/pipes/**/*.spec.ts",
     "src/app/services/auth-guard.service.spec.ts",
     "src/app/services/super-admin-guard.service.spec.ts",
+    "src/app/services/network-status.service.spec.ts",
+    "src/app/services/audio.service.spec.ts",
     "src/**/*.d.ts"
   ]
 }

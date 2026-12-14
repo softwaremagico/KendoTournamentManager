@@ -2,22 +2,21 @@ import {AudioService} from './audio.service';
 
 describe('AudioService', () => {
   let service: AudioService;
-  let audio: jasmine.SpyObj<HTMLAudioElement>;
+  let audio: HTMLAudioElement;
 
   beforeEach(() => {
     service = new AudioService();
     audio = {
-      play: jasmine.createSpy('play'),
-      pause: jasmine.createSpy('pause'),
-      load: jasmine.createSpy('load'),
+      play: vi.fn().mockResolvedValue(undefined),
+      pause: vi.fn(),
+      load: vi.fn(),
       muted: false,
       loop: false
-    } as unknown as jasmine.SpyObj<HTMLAudioElement>;
-    audio.play.and.returnValue(Promise.resolve());
+    } as unknown as HTMLAudioElement;
   });
 
   it('plays and stops the alarm', () => {
-    spyOn(service, 'getAlarm').and.returnValue(audio);
+    vi.spyOn(service, 'getAlarm').mockReturnValue(audio);
     service.playAlarm();
     expect(audio.play).toHaveBeenCalled();
     service.stopAlarm();
@@ -26,7 +25,7 @@ describe('AudioService', () => {
   });
 
   it('plays and stops the whistle', () => {
-    spyOn(service, 'getWhistle').and.returnValue(audio);
+    vi.spyOn(service, 'getWhistle').mockReturnValue(audio);
     service.playWhistle();
     expect(audio.play).toHaveBeenCalled();
     service.stopWhistle();
@@ -34,15 +33,15 @@ describe('AudioService', () => {
   });
 
   it('stops a timed alarm and clears its timer', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
-      spyOn(service, 'getAlarm').and.returnValue(audio);
+      vi.spyOn(service, 'getAlarm').mockReturnValue(audio);
       service.playAlarmByTime(2);
-      jasmine.clock().tick(1001);
+      vi.advanceTimersByTime(1001);
       expect(audio.pause).toHaveBeenCalled();
       service.ngOnDestroy();
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 });
