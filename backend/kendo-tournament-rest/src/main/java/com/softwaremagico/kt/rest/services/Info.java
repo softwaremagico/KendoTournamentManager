@@ -42,6 +42,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +63,7 @@ public class Info {
     private final String diskPath;
     private final int diskUsageThreshold;
     private final LongSupplier nanoTime;
-    private volatile HealthSnapshot cachedHealth;
+    private final AtomicReference<HealthSnapshot> cachedHealth = new AtomicReference<>();
 
     private record HealthSnapshot(ResponseEntity<String> response, long checkedAt) { }
     private String latestVersion;
@@ -93,7 +94,7 @@ public class Info {
     @Operation(summary = "Check database connectivity and available disk space.")
     @GetMapping(value = "/health-check")
     public ResponseEntity<String> healthCheck() {
-        final HealthSnapshot cached = cachedHealth;
+        final HealthSnapshot cached = cachedHealth.get();
         if (cached != null && nanoTime.getAsLong() - cached.checkedAt() < HEALTH_CACHE_NANOS) {
             return cached.response();
         }
@@ -101,12 +102,12 @@ public class Info {
     }
 
     private synchronized ResponseEntity<String> refreshHealth() {
-        final HealthSnapshot cached = cachedHealth;
+        final HealthSnapshot cached = cachedHealth.get();
         if (cached != null && nanoTime.getAsLong() - cached.checkedAt() < HEALTH_CACHE_NANOS) {
             return cached.response();
         }
         final ResponseEntity<String> result = checkHealth();
-        cachedHealth = new HealthSnapshot(result, nanoTime.getAsLong());
+        cachedHealth.set(new HealthSnapshot(result, nanoTime.getAsLong()));
         return result;
     }
 

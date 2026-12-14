@@ -105,8 +105,9 @@ public class InfoTest {
 	@Test
 	public void shouldFailHealthCheckForMissingDisk() throws Exception {
 		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
 		when(dataSource.getConnection()).thenReturn(connection);
-		when(connection.createStatement()).thenReturn(mock(Statement.class));
+		when(connection.createStatement()).thenReturn(statement);
 		info = new Info(versionController, dataSource, "/nonexistent-kendo-health-check-path", 90);
 		assertEquals(info.healthCheck().getStatusCode().value(), 503);
 	}
@@ -114,8 +115,9 @@ public class InfoTest {
 	@Test
 	public void concurrentRequestsShareOneDatabaseCheck() throws Exception {
 		Connection connection = mock(Connection.class);
+		Statement statement = mock(Statement.class);
 		when(dataSource.getConnection()).thenReturn(connection);
-		when(connection.createStatement()).thenReturn(mock(Statement.class));
+		when(connection.createStatement()).thenReturn(statement);
 		CountDownLatch start = new CountDownLatch(1);
 		try (var executor = Executors.newFixedThreadPool(16)) {
 			var tasks = java.util.stream.IntStream.range(0, 100).mapToObj(index -> executor.submit(() -> {
@@ -134,7 +136,8 @@ public class InfoTest {
 	public void cacheExpiresAfterTwentySecondsAndAllowsRecovery() throws Exception {
 		AtomicLong clock = new AtomicLong();
 		Connection connection = mock(Connection.class);
-		when(connection.createStatement()).thenReturn(mock(Statement.class));
+		Statement statement = mock(Statement.class);
+		when(connection.createStatement()).thenReturn(statement);
 		when(dataSource.getConnection()).thenThrow(new SQLException("unavailable")).thenReturn(connection);
 		info = new Info(versionController, dataSource, ".", 100, clock::get);
 		assertEquals(info.healthCheck().getStatusCode().value(), 503);
