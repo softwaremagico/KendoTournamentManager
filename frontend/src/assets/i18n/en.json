@@ -1,4 +1,7 @@
 {
+  "assign": "Assign",
+  "unassign": "Unassign",
+  "assigned": "Assigned",
   "registrationRateLimit": "A registration was recently submitted from this connection. Please wait before trying again.",
   "registrationTeamOptionalHint": "Choosing a team is optional. If you don't choose one, a team will be assigned later.",
   "registrationTeamFreeSlots": "{{slots}} free slots",

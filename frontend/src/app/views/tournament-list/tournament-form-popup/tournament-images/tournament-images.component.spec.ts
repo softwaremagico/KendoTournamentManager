@@ -3,7 +3,9 @@ import {TournamentImagesComponent} from './tournament-images.component';
 import {RbacService} from '../../../../services/rbac/rbac.service';
 import {MessageService} from '../../../../services/message.service';
 import {FileService} from '../../../../services/file.service';
-import {TranslocoService} from '@jsverse/transloco';
+import {TranslocoService, TranslocoTestingModule} from '@jsverse/transloco';
+import {TestBed} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
 import {TournamentExtendedPropertiesService} from '../../../../services/tournament-extended-properties.service';
 import {TournamentService} from '../../../../services/tournament.service';
 import {Tournament} from '../../../../models/tournament';
@@ -226,6 +228,43 @@ describe('TournamentImagesComponent', () => {
     component.handleFileInput({ currentTarget: input } as any, TournamentImageType.DIPLOMA);
 
     expect(messageServiceSpy.errorMessage).toHaveBeenCalledWith('translated text');
+  });
+});
+
+describe('TournamentImagesComponent translations', () => {
+  it('renders translated tab names and updates them when the language changes', async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TournamentImagesComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {banner: 'Banner', diplomas: 'Diplomas', accreditation: 'Accreditation', defaultPicture: 'Default picture'},
+            es: {banner: 'Cartel', diplomas: 'Diplomas', accreditation: 'Acreditación', defaultPicture: 'Imagen por defecto'}
+          },
+          translocoConfig: {availableLangs: ['en', 'es'], defaultLang: 'en', reRenderOnLangChange: true},
+          preloadLangs: true
+        })
+      ],
+      providers: [
+        {provide: RbacService, useValue: {isAllowed: () => false}},
+        {provide: MessageService, useValue: {}},
+        {provide: FileService, useValue: {getTournamentPicture: () => of(null)}},
+        {provide: TournamentExtendedPropertiesService, useValue: {getByTournamentAndKey: () => of(null)}},
+        {provide: TournamentService, useValue: {}}
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TournamentImagesComponent);
+    fixture.componentInstance.tournament = Object.assign(new Tournament(), {id: 1});
+    fixture.detectChanges();
+
+    const tabNames = () => fixture.debugElement.queryAll(By.css('biit-tab'))
+      .map(tab => tab.componentInstance.name);
+    expect(tabNames()).toEqual(['Banner', 'Diplomas', 'Accreditation', 'Default picture']);
+
+    TestBed.inject(TranslocoService).setActiveLang('es');
+    fixture.detectChanges();
+    expect(tabNames()).toEqual(['Cartel', 'Diplomas', 'Acreditación', 'Imagen por defecto']);
   });
 });
 

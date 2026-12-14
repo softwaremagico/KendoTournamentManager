@@ -71,7 +71,7 @@ export class AuthenticatedUserFormComponent extends RbacBasedComponent implement
 
   protected onSave(): void {
     if (!this.validate()) {
-      this.biitSnackbarService.showNotification(this.transloco.translate('v.validationFailed'), NotificationType.WARNING);
+      this.biitSnackbarService.showNotification(this.transloco.translate('input_data_is_invalid'), NotificationType.WARNING);
       return;
     }
     if (this.user.id && this.user.password && this.user.password === this.pwdVerification) {

@@ -1,6 +1,7 @@
 import {TournamentType} from "./tournament-type";
 import {Element} from "./element";
 import {TournamentScore} from "./tournament-score.model";
+import {ScoreType} from "./score-type";
 
 /**
  * Client-side representation of a Kendo Tournament Manager tournament.
@@ -45,7 +46,7 @@ export class Tournament extends Element {
   public finishedAt: Date | undefined;
 
   public get scoreRules(): string {
-    return this.tournamentScore ? this.tournamentScore.scoreType.toLowerCase() + 'Hint' + 'Hint' : "";
+    return this.tournamentScore ? ScoreType.toCamel(this.tournamentScore.scoreType) + 'Hint' : "";
   }
 
   constructor() {

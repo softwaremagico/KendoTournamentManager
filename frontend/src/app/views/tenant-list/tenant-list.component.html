@@ -5,7 +5,7 @@
     <biit-datatable #table id="tenants-table" [columns]="columns" [data]="tenants" [pageSize]="10" [pageSizeList]="[10, 25, 50]" selectable>
       <ng-template #actions>
         <button id="tenant-add" class="menu-button" biit-icon icon="plus" [title]="t('createTenant')" (click)="openCreate()"></button>
-        <button id="tenant-edit" class="menu-button" biit-icon icon="edit" [title]="t('save')"
+        <button id="tenant-edit" class="menu-button" biit-icon icon="edit" [title]="t('saveButton')"
           [disabled]="!table.selectedRows || table.selectedRows.length !== 1" (click)="openEdit(table.selectedRows[0])"></button>
         <button id="tenant-users" class="menu-button" biit-icon icon="user_add" [title]="t('users')"
           [disabled]="!table.selectedRows || table.selectedRows.length !== 1" (click)="openUsers(table.selectedRows[0])"></button>
@@ -31,7 +31,7 @@
 
   @if (editPopup && target) {
     <biit-popup id="tenant-edit-popup" [title]="t('tenantName')" closable (onClosed)="editPopup = false">
-      <div class="tenant-form"><biit-input-text [(ngModel)]="target.name" [placeholder]="t('tenantName')" [required]="true"></biit-input-text><biit-toggle [(ngModel)]="target.active">{{ t('active') }}</biit-toggle><div class="buttons-row"><button biit-button secondary (click)="editPopup = false">{{ t('cancel') }}</button><button biit-button primary (click)="save(target)" [disabled]="!target.name">{{ t('save') }}</button></div></div>
+      <div class="tenant-form"><biit-input-text [(ngModel)]="target.name" [placeholder]="t('tenantName')" [required]="true"></biit-input-text><biit-toggle [(ngModel)]="target.active">{{ t('active') }}</biit-toggle><div class="buttons-row"><button biit-button secondary (click)="editPopup = false">{{ t('cancel') }}</button><button biit-button primary (click)="save(target)" [disabled]="!target.name">{{ t('saveButton') }}</button></div></div>
     </biit-popup>
   }
 

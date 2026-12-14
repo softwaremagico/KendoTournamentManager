@@ -32,7 +32,7 @@ describe('TenantListComponent', () => {
   it('does not load tenants for a non-super-admin', () => {
     session.getUser.and.returnValue(undefined);
     component.ngOnInit();
-    expect(component.error).toContain('permisos');
+    expect(component.error).toBe('tenantAdministrationDenied');
     expect(tenants.getAll).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,45 @@ describe('TenantListComponent', () => {
   it('reports a failed tenant update', () => {
     tenants.update.and.returnValue(throwError(() => new Error('offline')));
     component.save(tenant);
-    expect(component.error).toBe('No se pudo actualizar el tenant.');
+    expect(component.error).toBe('storeDataError');
+  });
+
+  it('reports translated errors when loading, creating or deleting tenants fails', () => {
+    session.getUser.and.returnValue({roles: [UserRoles.SUPER_ADMIN]} as any);
+    tenants.getAll.and.returnValue(throwError(() => new Error('offline')));
+    component.ngOnInit();
+    expect(component.error).toBe('genericError');
+
+    tenants.create.and.returnValue(throwError(() => new Error('offline')));
+    component.create();
+    expect(component.error).toBe('storeDataError');
+
+    tenants.delete.and.returnValue(throwError(() => new Error('offline')));
+    component.delete(tenant);
+    expect(component.error).toBe('deleteDataError');
+  });
+
+  it('reports translated errors when loading or assigning users fails', () => {
+    tenants.getUsers.and.returnValue(throwError(() => new Error('offline')));
+    component.openUsers(tenant);
+    expect(component.error).toBe('genericError');
+
+    tenants.assignUsers.and.returnValue(throwError(() => new Error('offline')));
+    component.assignUsers([{username: 'aki', assigned: false} as any]);
+    expect(component.error).toBe('storeDataError');
+  });
+
+  it('reports the server message or a translated fallback when unassigning fails', () => {
+    tenants.getUsers.and.returnValue(of([]));
+    component.openUsers(tenant);
+    const user = {username: 'aki', assigned: true} as any;
+    tenants.unassignUsers.and.returnValue(throwError(() => ({error: {message: 'denied'}})));
+    component.unassignUsers([user]);
+    expect(messages.warningMessage).toHaveBeenCalledWith('denied');
+
+    tenants.unassignUsers.and.returnValue(throwError(() => ({error: {}})));
+    component.unassignUsers([user]);
+    expect(messages.warningMessage).toHaveBeenCalledWith('storeDataError');
   });
 
   it('deduplicates users and updates tenant membership', () => {

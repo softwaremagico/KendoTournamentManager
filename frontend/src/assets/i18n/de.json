@@ -1,4 +1,7 @@
 {
+  "assign": "Zuweisen",
+  "unassign": "Zuordnung aufheben",
+  "assigned": "Zugewiesen",
   "registrationRateLimit": "Von dieser Verbindung wurde kürzlich eine Anmeldung gesendet. Bitte warte und versuche es erneut.",
   "registrationTeamOptionalHint": "Die Teamauswahl ist optional. Wenn du kein Team auswählst, wird später eines zugeteilt.",
   "registrationTeamFreeSlots": "{{slots}} freie Plätze",
@@ -291,7 +294,7 @@
       "gold": "Erziele nur 'Kote' in fünf aufeinanderfolgenden Turnieren."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Erhalten bei:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Erhalten am:<br>",
   "achievementToolTipObtainedAt": "Erhalten bei",
   "achievementToolTipObtainedBy": "Erhalten von",
   "achievementToolTipOthersTotal": "(Erreicht von anderen <b>{{totalParticipants}}</b> Teilnehmern).",
@@ -315,7 +318,7 @@
   "attackHint": "Prozentsatz der erreichten Punktzahl.",
   "authenticatedUserAdd": "Nutzer Hinzufügen",
   "authenticatedUserDelete": "Benutzer Löschen",
-  "authenticatedUserDeleteQuestion": "Möchten sie <strong>{{username}} wirklich löschen?",
+  "authenticatedUserDeleteQuestion": "Möchten Sie <strong>{{username}}</strong> wirklich löschen?",
   "authenticatedUserEdit": "Benutzer Bearbeiten",
   "auto": "Auto",
   "autosaving": "Automatisches Speichern...",
@@ -633,7 +636,7 @@
   "paginatorPreviousPage": "Vorherige seite",
   "participantAdd": "Teilnehmer Hinzufügen",
   "participantDelete": "Teilnehmer Löschen",
-  "participantDeleteQuestion": "Möchten sie <strong>{{name}} {{lastname}} wirklich löschen?",
+  "participantDeleteQuestion": "Möchten Sie <strong>{{name}} {{lastname}}</strong> wirklich löschen?",
   "participantEdit": "Teilnehmer Bearbeiten",
   "participantHitsStatistics": "Trefferstatistik",
   "participantName": "Vorname",

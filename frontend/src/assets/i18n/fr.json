@@ -1,4 +1,7 @@
 {
+  "assign": "Affecter",
+  "unassign": "Désaffecter",
+  "assigned": "Affecté",
   "registrationRateLimit": "Une inscription a récemment été envoyée depuis cette connexion. Attendez avant de réessayer.",
   "registrationTeamOptionalHint": "Le choix d'une équipe est facultatif. Si vous n'en choisissez pas, une équipe sera attribuée ultérieurement.",
   "registrationTeamFreeSlots": "{{slots}} places libres",
@@ -291,7 +294,7 @@
       "gold": "Obtiens uniquement 'Kote' pendant cinq tournois consécutifs."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtenu le :",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtenu le :<br>",
   "achievementToolTipObtainedAt": "Obtenu le",
   "achievementToolTipObtainedBy": "Obtenu par",
   "achievementToolTipOthersTotal": "(Obtenu par <b>{{totalParticipants}}</b> autres compétiteurs).",

@@ -1,4 +1,7 @@
 {
+  "assign": "Assignar",
+  "unassign": "Desassignar",
+  "assigned": "Assignat",
   "registrationRateLimit": "S'ha enviat una inscripció recentment. Espera abans de tornar-ho a provar.",
   "registrationTeamOptionalHint": "Escollir equip és opcional. Si no n'esculls cap, se n'assignarà un més endavant.",
   "registrationTeamFreeSlots": "{{slots}} places lliures",
@@ -291,7 +294,7 @@
       "gold": "Aconsegueix només 'Kote' durant cinc tornejos consecutius."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtingut a:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Obtingut a:<br>",
   "achievementToolTipObtainedAt": "Obtingut a",
   "achievementToolTipObtainedBy": "Obtingut per",
   "achievementToolTipOthersTotal": "(Obtingut per altres <b>{{totalParticipants}}</b> competidors).",

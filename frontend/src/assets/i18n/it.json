@@ -1,4 +1,7 @@
 {
+  "assign": "Assegna",
+  "unassign": "Rimuovi assegnazione",
+  "assigned": "Assegnato",
   "registrationRateLimit": "È stata inviata un'iscrizione di recente da questa connessione. Attendi prima di riprovare.",
   "registrationTeamOptionalHint": "La scelta della squadra è facoltativa. Se non ne scegli una, ne sarà assegnata una in seguito.",
   "registrationTeamFreeSlots": "{{slots}} posti liberi",
@@ -291,7 +294,7 @@
       "gold": "Ottieni solo 'Kote' per cinque tornei consecutivi."
     }
   },
-  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Ottenuto a:",
+  "achievementToolTip": "<b>{{achievementType}}</b><br>{{achievementDescription}}<br>Ottenuto il:<br>",
   "achievementToolTipObtainedAt": "Ottenuto a",
   "achievementToolTipObtainedBy": "Ottenuto da",
   "achievementToolTipOthersTotal": "(Ottenuto da altri <b>{{totalParticipants}}</b> concorrenti).",

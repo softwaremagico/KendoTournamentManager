@@ -44,7 +44,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     if (!this.isSuperAdmin()) {
-      this.error = 'No tienes permisos para administrar tenants.';
+      this.error = this.transloco.translate('tenantAdministrationDenied');
       return;
     }
     this.columns = [
@@ -76,7 +76,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.createPopup = false;
         this.load();
       },
-      error: () => this.error = 'No se pudo crear el tenant.'
+      error: () => this.error = this.transloco.translate('storeDataError')
     });
   }
 
@@ -87,7 +87,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.target = null;
         this.load();
       },
-      error: () => this.error = 'No se pudo actualizar el tenant.'
+      error: () => this.error = this.transloco.translate('storeDataError')
     });
   }
 
@@ -98,7 +98,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.target = null;
         this.load();
       },
-      error: () => this.error = 'No se pudo eliminar el tenant.'
+      error: () => this.error = this.transloco.translate('deleteDataError')
     });
   }
 
@@ -141,7 +141,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
           first.username.localeCompare(second.username));
         this.cdr.detectChanges();
       },
-      error: () => this.error = 'No se pudieron cargar los usuarios.'
+      error: () => this.error = this.transloco.translate('genericError')
     });
   }
 
@@ -157,7 +157,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.cdr.markForCheck();
         this.messageService.infoMessage('tenantUsersAssigned');
       },
-      error: () => this.error = 'No se pudieron asignar los usuarios.'
+      error: () => this.error = this.transloco.translate('storeDataError')
     });
   }
 
@@ -173,7 +173,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.cdr.markForCheck();
         this.messageService.infoMessage('tenantUsersUnassigned');
       },
-      error: error => this.messageService.warningMessage(error.error?.message ?? 'No se pudieron desasignar los usuarios.')
+      error: error => this.messageService.warningMessage(error.error?.message ?? 'storeDataError')
     });
   }
 
@@ -188,7 +188,7 @@ export class TenantListComponent implements OnInit, AfterViewInit {
         this.tenants = [...tenants];
         this.cdr.markForCheck();
       },
-      error: () => this.error = 'No se pudieron cargar los tenants.'
+      error: () => this.error = this.transloco.translate('genericError')
     });
   }
 }

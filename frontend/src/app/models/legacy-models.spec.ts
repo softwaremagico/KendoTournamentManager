@@ -162,7 +162,8 @@ describe('Tournament bracket domain models', () => {
     expect(copy.type).toBe(TournamentType.LEAGUE);
     expect(copy.duelsDuration).toBe(180);
     expect(copy.locked).toBeFalse();
-    expect(tournament.scoreRules).toContain('HintHint');
+    expect(tournament.scoreRules).toMatch(/Hint$/);
+    expect(tournament.scoreRules).not.toContain('HintHint');
     tournament.tournamentScore = undefined as unknown as Tournament['tournamentScore'];
     expect(tournament.scoreRules).toBe('');
   });
