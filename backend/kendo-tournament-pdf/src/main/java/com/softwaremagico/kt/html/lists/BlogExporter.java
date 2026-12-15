@@ -249,9 +249,9 @@ public class BlogExporter {
             columns.add(NameUtils.getShortName(scoreOfTeam.getTeam()));
             columns.add(scoreOfTeam.getWonFights() + "/" + scoreOfTeam.getDrawFights());
             if (showTieBreak) {
+                final String format = rule == SwissTieBreakRule.SONNEBORN_BERGER ? "%.1f" : "%.0f";
                 columns.add(scoreOfTeam.getSwissTieBreakValue() == null ? "-"
-                        : String.format(locale, rule == SwissTieBreakRule.SONNEBORN_BERGER ? "%.1f" : "%.0f",
-                        scoreOfTeam.getSwissTieBreakValue()));
+                        : String.format(locale, format, scoreOfTeam.getSwissTieBreakValue()));
             }
             columns.add(scoreOfTeam.getWonDuels() + "/" + scoreOfTeam.getDrawDuels());
             columns.add(String.valueOf(scoreOfTeam.getHits()));
