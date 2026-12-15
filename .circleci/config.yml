@@ -16,6 +16,8 @@ jobs:
   frontend-test:
     docker:
       - image: 'cimg/node:24.15.0'
+    environment:
+      CHROME_BIN: /usr/bin/google-chrome
     working_directory: ~/KendoTournamentManager/frontend
     steps:
       - checkout:
@@ -56,8 +58,8 @@ jobs:
           name: Check translation catalogues
           command: npm run check:i18n
       - run:
-          name: Run tests
-          command: npm test -- --watch=false --browsers=ChromeHeadlessCI
+          name: Run tests with coverage
+          command: npm run test:ci
 
 workflows:
   main:

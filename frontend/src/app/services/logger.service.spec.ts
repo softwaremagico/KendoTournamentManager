@@ -1,37 +1,44 @@
-import {HttpClient} from '@angular/common/http';
-import {of} from 'rxjs';
-import {EnvironmentService} from '../environment.service';
-import {LoginService} from './login.service';
-import {LoggerService} from './logger.service';
+import type { Mock, MockedObject } from "vitest";
+import { HttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
+import { EnvironmentService } from '../environment.service';
+import { LoginService } from './login.service';
+import { LoggerService } from './logger.service';
 
 describe('LoggerService', () => {
-  let http: jasmine.SpyObj<HttpClient>;
-  let environment: jasmine.SpyObj<EnvironmentService>;
-  let login: jasmine.SpyObj<LoginService>;
-  let service: LoggerService;
+    let http: MockedObject<HttpClient>;
+    let environment: MockedObject<EnvironmentService>;
+    let login: MockedObject<LoginService>;
+    let service: LoggerService;
 
-  beforeEach(() => {
-    http = jasmine.createSpyObj<HttpClient>('HttpClient', ['post']);
-    (http.post as jasmine.Spy).and.returnValue(of(undefined));
-    environment = jasmine.createSpyObj<EnvironmentService>('EnvironmentService', ['getBackendUrl']);
-    environment.getBackendUrl.and.returnValue('/backend');
-    login = jasmine.createSpyObj<LoginService>('LoginService', ['isLoggedIn']);
-    service = new LoggerService(http, environment, login);
-  });
+    beforeEach(() => {
+        http = {
+            post: vi.fn().mockName("HttpClient.post")
+        } as unknown as MockedObject<HttpClient>;
+        (http.post as Mock).mockReturnValue(of(undefined));
+        environment = {
+            getBackendUrl: vi.fn().mockName("EnvironmentService.getBackendUrl")
+        } as unknown as MockedObject<EnvironmentService>;
+        environment.getBackendUrl.mockReturnValue('/backend');
+        login = {
+            isLoggedIn: vi.fn().mockName("LoginService.isLoggedIn")
+        } as unknown as MockedObject<LoginService>;
+        service = new LoggerService(http, environment, login);
+    });
 
-  it('does not send telemetry without an authenticated session', () => {
-    login.isLoggedIn.and.returnValue(false);
+    it('does not send telemetry without an authenticated session', () => {
+        login.isLoggedIn.mockReturnValue(false);
 
-    service.info('anonymous event');
+        service.info('anonymous event');
 
-    expect(http.post).not.toHaveBeenCalled();
-  });
+        expect(http.post).not.toHaveBeenCalled();
+    });
 
-  it('sends telemetry for an authenticated session', () => {
-    login.isLoggedIn.and.returnValue(true);
+    it('sends telemetry for an authenticated session', () => {
+        login.isLoggedIn.mockReturnValue(true);
 
-    service.warning('authenticated event');
+        service.warning('authenticated event');
 
-    expect(http.post).toHaveBeenCalledWith('/backend/logger/warning', jasmine.objectContaining({message: 'authenticated event'}));
-  });
+        expect(http.post).toHaveBeenCalledWith('/backend/logger/warning', expect.objectContaining({ message: 'authenticated event' }));
+    });
 });

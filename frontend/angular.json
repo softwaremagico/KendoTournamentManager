@@ -183,89 +183,18 @@
             "tsConfig": "tsconfig.vitest.json",
             "runnerConfig": "vitest.config.mts",
             "include": [
-              "**/*.vitest.ts",
-              "app/utils/**/*.spec.ts",
-              "app/models/**/*.spec.ts",
-              "app/pipes/**/*.spec.ts",
-              "app/services/auth-guard.service.spec.ts",
-              "app/services/super-admin-guard.service.spec.ts",
-              "app/services/network-status.service.spec.ts",
-              "app/services/audio.service.spec.ts",
-              "app/services/name-utils.service.spec.ts",
-              "app/services/rbac/activity.service.spec.ts",
-              "app/services/models/auth-requests.spec.ts",
-              "app/environment.service.spec.ts",
-              "app/components/tournament-brackets-editor/tournament-brackets/shiaijo/shiaijo.component.spec.ts",
-              "app/components/tournament-brackets-editor/tournament-brackets/bracket-notifications.spec.ts",
-              "app/components/team-card/team-card.component.spec.ts",
-              "app/components/navigation/component-menu/component-menu.component.spec.ts",
-              "app/components/floating-delete-button/floating-delete-button.component.spec.ts",
-              "app/components/fight/duel/user-score/user-score.component.spec.ts",
-              "app/components/fight/duel/draw/draw.component.spec.ts",
-              "app/components/achievement-wall/achievement-wall.component.spec.ts",
-              "app/components/tournament-brackets-editor/tournament-brackets/arrows/arrows.component.spec.ts",
-              "app/components/tournament-brackets-editor/tournament-brackets/tournament-brackets.component.spec.ts",
-              "app/components/untie-fight/untie-fight.component.spec.ts",
-              "app/services/notifications/score-updated.service.spec.ts",
-              "app/components/basic/team-list/team-list.component.spec.ts",
-              "app/components/fight/duel/duel.component.spec.ts",
-              "app/components/progress-bar/progress-bar.component.spec.ts",
-              "app/components/charts/**/*.spec.ts",
-              "app/components/basic/user-list/user-list.component.spec.ts",
-              "app/components/tournament-brackets-editor/tournament-brackets/group-container/group-container.component.spec.ts",
-              "app/components/fight-statistics-panel/fight-statistics-panel.component.spec.ts",
-              "app/services/notifications/notifications-basic.spec.ts",
-              "app/services/registration-review.service.spec.ts",
-              "app/websockets/rx-stomp-service-factory.spec.ts",
-              "app/views/tournament-list/tournament-form-popup/tournament-form-popup.component.spec.ts",
-              "app/components/fight/duel/user-score/user-name/user-name.component.spec.ts",
-              "app/components/mat-spinner-overlay/mat-spinner-overlay.component.spec.ts",
-              "app/components/participant-picture/picture-dialog-box/picture-dialog-box.component.spec.ts",
-              "app/components/role-selector/role-selector.component.spec.ts",
-              "app/components/snackbar/snackbar.component.spec.ts",
-              "app/components/user-card/user-card.component.spec.ts",
-              "app/interceptors/auth-session-error.spec.ts",
-              "app/services/duel-queue.service.spec.ts",
-              "app/services/duel-sync.service.spec.ts",
-              "app/services/duel.service.spec.ts",
-              "app/components/basic/filter/filter.component.spec.ts",
-              "app/forms/tournament-custom-scores-form/tournament-custom-scores-form.component.spec.ts",
-              "app/components/language-selector/language-selector.component.spec.ts",
-              "app/components/participant-picture/participant-picture.component.spec.ts",
-              "app/components/websocket-status/websocket-status.component.spec.ts",
-              "app/services/rbac/rbac.service.spec.ts"
+              "**/*.spec.ts",
+              "**/*.vitest.ts"
             ],
-            "watch": false
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/config",
-              {
-                "glob": "**/*.json",
-                "input": "./node_modules/@biit-solutions/wizardry-theme/assets/i18n",
-                "output": "/assets/i18n/wizardry-theme"
-              }
-            ],
-            "styles": [
-              "./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
-              "./node_modules/@angular/cdk/overlay-prebuilt.css",
-              "src/styles.scss"
-            ],
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "./node_modules"
-              ]
+            "coverageReporters": ["html", "text-summary", "lcovonly", "json"],
+            "coverageThresholds": {
+              "statements": 50,
+              "branches": 50,
+              "functions": 50,
+              "lines": 50
             },
-            "scripts": []
+            "coverageExclude": ["**/*.html"],
+            "watch": false
           }
         }
       }

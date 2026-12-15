@@ -109,7 +109,7 @@ For further details on the application functionality, refer to the
 | STOMP / WebSockets | @stomp/rx-stomp ^2.0.0 |
 | jsPDF | ^4.2.1 |
 | TypeScript | 6.0.3 |
-| Karma + Jasmine | (unit tests) |
+| Vitest | 4.1.12 (unit tests) |
 
 ---
 
@@ -237,19 +237,29 @@ The compiled artifacts will be placed in the `dist/` directory and can be served
 
 ## Running unit tests
 
-Run the following command to execute the unit test suite using [Karma](https://karma-runner.github.io):
+Run the unit test suite with [Vitest](https://vitest.dev) using jsdom:
 
 ```bash
-npm test -- --watch=false 
+npm test
 ```
+
+Run the same suite in a real Chromium browser:
+
+```bash
+CHROME_BIN=/path/to/chromium npm run test:browser
+```
+
+`CHROME_BIN` can point to any Chrome or Chromium binary. If it is unset, Vitest uses the browser provided by Playwright.
 
 ### Check coverage
 
-Run tests with code coverage report:
+Run tests with coverage reporting and threshold checks:
 
 ```bash
-npm run test -- --browsers=ChromeHeadless --watch=false --code-coverage 2>&1 | tail -120
+npm run test:coverage
 ```
+
+The HTML report, `lcov.info` (used by SonarCloud) and `coverage-final.json` are written to `coverage/frontend`.
 
 ---
 
@@ -287,17 +297,6 @@ For full deployment including backend and reverse proxy, refer to the
 | [Wiki](https://github.com/softwaremagico/KendoTournamentManager/wiki) | Full documentation |
 
 ---
-
-## Incremental Vitest migration
-
-The migration branch runs the converted utilities, models and pipes with
-`npm run test:vitest` using jsdom. Other tests still require conversion from
-Jasmine; because some converted tests use Vitest mocks, the original Karma
-suite on this branch is no longer expected to pass. Use `main` for the
-unchanged Karma baseline until migration is complete. This partial suite does
-not replace real-browser testing or the existing coverage thresholds. Migrate
-the remaining tests in batches and update CI and coverage reporting before
-removing Karma.
 
 ## License
 
