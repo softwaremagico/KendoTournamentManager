@@ -41,6 +41,8 @@ jobs:
       - name: Run tests with coverage
         working-directory: frontend
         run: npm run test:ci
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
       - name: SonarCloud Frontend Scan
         uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:

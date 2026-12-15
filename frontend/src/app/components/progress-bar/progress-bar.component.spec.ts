@@ -1,114 +1,103 @@
-import {ProgressBarComponent} from './progress-bar.component';
+import { ProgressBarComponent } from './progress-bar.component';
 
 describe('ProgressBarComponent', () => {
-  let component: ProgressBarComponent;
+    let component: ProgressBarComponent;
 
-  beforeEach(() => {
-    component = new ProgressBarComponent();
-  });
+    beforeEach(() => {
+        vi.useFakeTimers();
+        component = new ProgressBarComponent();
+    });
 
-  afterEach(() => {
-    if (component.intervalId) {
-      clearInterval(component.intervalId);
-    }
-  });
+    afterEach(() => {
+        if (component.intervalId) {
+            clearInterval(component.intervalId);
+        }
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should have default input values', () => {
-    expect(component.text).toBeUndefined();
-    expect(component.hint).toBeUndefined();
-    expect(component.percentage).toBe(50);
-    expect(component.barIcon).toBe('attack');
-    expect(component.drawnPercentage).toBe(0);
-  });
+    it('should have default input values', () => {
+        expect(component.text).toBeUndefined();
+        expect(component.hint).toBeUndefined();
+        expect(component.percentage).toBe(50);
+        expect(component.barIcon).toBe('attack');
+        expect(component.drawnPercentage).toBe(0);
+    });
 
-  it('should increment drawnPercentage on ngOnInit', (done) => {
-    component.percentage = 10;
-    component.ngOnInit();
+    it('should increment drawnPercentage on ngOnInit', () => {
+        component.percentage = 10;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      expect(component.drawnPercentage).toBeGreaterThan(0);
-      done();
-    }, 100);
-  });
+        vi.advanceTimersByTime(100);
+        expect(component.drawnPercentage).toBeGreaterThan(0);
+    });
 
-  it('should not exceed the percentage value', (done) => {
-    component.percentage = 25;
-    component.ngOnInit();
+    it('should not exceed the percentage value', () => {
+        component.percentage = 25;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      expect(component.drawnPercentage).toBeLessThanOrEqual(component.percentage);
-      done();
-    }, 200);
-  });
+        vi.advanceTimersByTime(200);
+        expect(component.drawnPercentage).toBeLessThanOrEqual(component.percentage);
+    });
 
-  it('should reach the target percentage', (done) => {
-    component.percentage = 5;
-    component.ngOnInit();
+    it('should reach the target percentage', () => {
+        component.percentage = 5;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      expect(component.drawnPercentage).toBe(component.percentage);
-      done();
-    }, 300);
-  });
+        vi.advanceTimersByTime(300);
+        expect(component.drawnPercentage).toBe(component.percentage);
+    });
 
-  it('should stop incrementing when reaching the percentage', (done) => {
-    component.percentage = 3;
-    component.ngOnInit();
+    it('should stop incrementing when reaching the percentage', () => {
+        component.percentage = 3;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      const finalValue = component.drawnPercentage;
-      expect(finalValue).toBe(3);
-
-      setTimeout(() => {
+        vi.advanceTimersByTime(200);
+        const finalValue = component.drawnPercentage;
+        expect(finalValue).toBe(3);
+        vi.advanceTimersByTime(100);
         expect(component.drawnPercentage).toBe(finalValue);
-        done();
-      }, 100);
-    }, 200);
-  });
+    });
 
-  it('should clear the interval when progressInLoading is called at 100%', () => {
-    spyOn(window, 'clearInterval');
-    component.intervalId = setInterval(() => {}, 50);
-    component.drawnPercentage = 100;
+    it('should clear the interval when progressInLoading is called at 100%', () => {
+        vi.spyOn(window, 'clearInterval').mockReturnValue(undefined);
+        component.intervalId = setInterval(() => { }, 50);
+        component.drawnPercentage = 100;
 
-    component.progressInLoading();
+        component.progressInLoading();
 
-    expect(window.clearInterval).toHaveBeenCalled();
-  });
+        expect(window.clearInterval).toHaveBeenCalled();
+    });
 
-  it('should not clear the interval when progressInLoading is called before 100%', () => {
-    spyOn(window, 'clearInterval');
-    component.intervalId = setInterval(() => {}, 50);
-    component.drawnPercentage = 50;
+    it('should not clear the interval when progressInLoading is called before 100%', () => {
+        vi.spyOn(window, 'clearInterval').mockReturnValue(undefined);
+        component.intervalId = setInterval(() => { }, 50);
+        component.drawnPercentage = 50;
 
-    component.progressInLoading();
+        component.progressInLoading();
 
-    expect(window.clearInterval).not.toHaveBeenCalled();
-  });
+        expect(window.clearInterval).not.toHaveBeenCalled();
+    });
 
-  it('should handle zero percentage', (done) => {
-    component.percentage = 0;
-    component.ngOnInit();
+    it('should handle zero percentage', () => {
+        component.percentage = 0;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      expect(component.drawnPercentage).toBe(0);
-      done();
-    }, 100);
-  });
+        vi.advanceTimersByTime(100);
+        expect(component.drawnPercentage).toBe(0);
+    });
 
-  it('should handle high percentage values', (done) => {
-    component.percentage = 95;
-    component.ngOnInit();
+    it('should handle high percentage values', () => {
+        component.percentage = 95;
+        component.ngOnInit();
 
-    setTimeout(() => {
-      expect(component.drawnPercentage).toBeLessThanOrEqual(95);
-      expect(component.drawnPercentage).toBeGreaterThan(0);
-      done();
-    }, 200);
-  });
+        vi.advanceTimersByTime(200);
+        expect(component.drawnPercentage).toBeLessThanOrEqual(95);
+        expect(component.drawnPercentage).toBeGreaterThan(0);
+    });
 });
 

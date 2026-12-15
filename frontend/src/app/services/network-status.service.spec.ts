@@ -41,11 +41,11 @@ describe('NetworkStatusService', () => {
 
   it('reports the current state through isOnline', () => {
     service = new NetworkStatusService();
-    expect(service.isOnline()).toBeTrue();
+    expect(service.isOnline()).toBe(true);
 
     online = false;
     setNavigatorOnline(false);
-    expect(service.isOnline()).toBeFalse();
+    expect(service.isOnline()).toBe(false);
   });
 
   it('stops listening after destroy', () => {

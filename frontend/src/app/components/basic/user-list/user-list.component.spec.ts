@@ -1,143 +1,146 @@
-import {UserListComponent} from './user-list.component';
-import {UserListData} from './user-list-data';
-import {FilterResetService} from '../../../services/notifications/filter-reset.service';
-import {Participant} from '../../../models/participant';
-import {Club} from '../../../models/club';
+import type { Mock } from "vitest";
+import { UserListComponent } from './user-list.component';
+import { UserListData } from './user-list-data';
+import { FilterResetService } from '../../../services/notifications/filter-reset.service';
+import { Participant } from '../../../models/participant';
+import { Club } from '../../../models/club';
 
 describe('UserListComponent', () => {
-  let component: UserListComponent;
-  let userListData: UserListData;
-  let filterResetService: FilterResetService;
+    let component: UserListComponent;
+    let userListData: UserListData;
+    let filterResetService: FilterResetService;
 
-  beforeEach(() => {
-    filterResetService = new FilterResetService();
-    component = new UserListComponent(filterResetService);
-    userListData = new UserListData();
-    component.userListData = userListData;
-  });
+    beforeEach(() => {
+        filterResetService = new FilterResetService();
+        component = new UserListComponent(filterResetService);
+        userListData = new UserListData();
+        component.userListData = userListData;
+    });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should have default input values', () => {
-    expect(component.showAvatars).toBeFalse();
-    expect(component.showClubTooltip).toBeFalse();
-  });
+    it('should have default input values', () => {
+        expect(component.showAvatars).toBe(false);
+        expect(component.showClubTooltip).toBe(false);
+    });
 
-  it('should delegate filter calls to userListData', () => {
-    spyOn(userListData, 'filter');
-    const filterString = 'test filter';
+    it('should delegate filter calls to userListData', () => {
+        vi.spyOn(userListData, 'filter').mockReturnValue(undefined);
+        const filterString = 'test filter';
 
-    component.filter(filterString);
+        component.filter(filterString);
 
-    expect(userListData.filter).toHaveBeenCalledOnceWith(filterString);
-  });
+        expect(userListData.filter).toHaveBeenCalledTimes(1);
 
-  it('should reset filter when filterResetService emits a true value', () => {
-    spyOn(userListData, 'filter');
-    component.ngOnInit();
+        expect(userListData.filter).toHaveBeenCalledWith(filterString);
+    });
 
-    filterResetService.resetFilter.next(true);
+    it('should reset filter when filterResetService emits a true value', () => {
+        vi.spyOn(userListData, 'filter').mockReturnValue(undefined);
+        component.ngOnInit();
 
-    expect(userListData.filter).toHaveBeenCalledWith('');
-  });
+        filterResetService.resetFilter.next(true);
 
-  it('should not reset filter when filterResetService emits a false value', () => {
-    spyOn(userListData, 'filter');
-    component.ngOnInit();
-    (userListData.filter as jasmine.Spy).calls.reset();
+        expect(userListData.filter).toHaveBeenCalledWith('');
+    });
 
-    filterResetService.resetFilter.next(false);
+    it('should not reset filter when filterResetService emits a false value', () => {
+        vi.spyOn(userListData, 'filter').mockReturnValue(undefined);
+        component.ngOnInit();
+        (userListData.filter as Mock).mockClear();
 
-    expect(userListData.filter).not.toHaveBeenCalled();
-  });
+        filterResetService.resetFilter.next(false);
 
-  it('should filter participants by name', () => {
-    const participant1 = new Participant();
-    participant1.name = 'John';
-    participant1.lastname = 'Doe';
+        expect(userListData.filter).not.toHaveBeenCalled();
+    });
 
-    const participant2 = new Participant();
-    participant2.name = 'Jane';
-    participant2.lastname = 'Smith';
+    it('should filter participants by name', () => {
+        const participant1 = new Participant();
+        participant1.name = 'John';
+        participant1.lastname = 'Doe';
 
-    userListData.participants = [participant1, participant2];
-    component.filter('john');
+        const participant2 = new Participant();
+        participant2.name = 'Jane';
+        participant2.lastname = 'Smith';
 
-    expect(userListData.filteredParticipants).toHaveSize(1);
-    expect(userListData.filteredParticipants[0]).toEqual(participant1);
-  });
+        userListData.participants = [participant1, participant2];
+        component.filter('john');
 
-  it('should filter participants by lastname', () => {
-    const participant1 = new Participant();
-    participant1.name = 'John';
-    participant1.lastname = 'Doe';
+        expect(userListData.filteredParticipants).toHaveLength(1);
+        expect(userListData.filteredParticipants[0]).toEqual(participant1);
+    });
 
-    const participant2 = new Participant();
-    participant2.name = 'Jane';
-    participant2.lastname = 'Smith';
+    it('should filter participants by lastname', () => {
+        const participant1 = new Participant();
+        participant1.name = 'John';
+        participant1.lastname = 'Doe';
 
-    userListData.participants = [participant1, participant2];
-    component.filter('smith');
+        const participant2 = new Participant();
+        participant2.name = 'Jane';
+        participant2.lastname = 'Smith';
 
-    expect(userListData.filteredParticipants).toHaveSize(1);
-    expect(userListData.filteredParticipants[0]).toEqual(participant2);
-  });
+        userListData.participants = [participant1, participant2];
+        component.filter('smith');
 
-  it('should filter participants by ID card', () => {
-    const participant1 = new Participant();
-    participant1.name = 'John';
-    participant1.idCard = '12345678A';
+        expect(userListData.filteredParticipants).toHaveLength(1);
+        expect(userListData.filteredParticipants[0]).toEqual(participant2);
+    });
 
-    const participant2 = new Participant();
-    participant2.name = 'Jane';
-    participant2.idCard = '87654321B';
+    it('should filter participants by ID card', () => {
+        const participant1 = new Participant();
+        participant1.name = 'John';
+        participant1.idCard = '12345678A';
 
-    userListData.participants = [participant1, participant2];
-    component.filter('12345678a');
+        const participant2 = new Participant();
+        participant2.name = 'Jane';
+        participant2.idCard = '87654321B';
 
-    expect(userListData.filteredParticipants).toHaveSize(1);
-    expect(userListData.filteredParticipants[0]).toEqual(participant1);
-  });
+        userListData.participants = [participant1, participant2];
+        component.filter('12345678a');
 
-  it('should filter participants by club name', () => {
-    const club1 = new Club();
-    club1.name = 'Kendo Club';
+        expect(userListData.filteredParticipants).toHaveLength(1);
+        expect(userListData.filteredParticipants[0]).toEqual(participant1);
+    });
 
-    const participant1 = new Participant();
-    participant1.name = 'John';
-    participant1.club = club1;
+    it('should filter participants by club name', () => {
+        const club1 = new Club();
+        club1.name = 'Kendo Club';
 
-    const participant2 = new Participant();
-    participant2.name = 'Jane';
-    participant2.club = undefined;
+        const participant1 = new Participant();
+        participant1.name = 'John';
+        participant1.club = club1;
 
-    userListData.participants = [participant1, participant2];
-    component.filter('kendo');
+        const participant2 = new Participant();
+        participant2.name = 'Jane';
+        participant2.club = undefined;
 
-    expect(userListData.filteredParticipants).toHaveSize(1);
-    expect(userListData.filteredParticipants[0]).toEqual(participant1);
-  });
+        userListData.participants = [participant1, participant2];
+        component.filter('kendo');
 
-  it('should handle empty participants list when filtering', () => {
-    userListData.participants = [];
-    component.filter('any');
+        expect(userListData.filteredParticipants).toHaveLength(1);
+        expect(userListData.filteredParticipants[0]).toEqual(participant1);
+    });
 
-    expect(userListData.filteredParticipants).toEqual([]);
-  });
+    it('should handle empty participants list when filtering', () => {
+        userListData.participants = [];
+        component.filter('any');
 
-  it('should show all participants when filter is empty', () => {
-    const participant1 = new Participant();
-    participant1.name = 'John';
+        expect(userListData.filteredParticipants).toEqual([]);
+    });
 
-    const participant2 = new Participant();
-    participant2.name = 'Jane';
+    it('should show all participants when filter is empty', () => {
+        const participant1 = new Participant();
+        participant1.name = 'John';
 
-    userListData.participants = [participant1, participant2];
-    component.filter('');
+        const participant2 = new Participant();
+        participant2.name = 'Jane';
 
-    expect(userListData.filteredParticipants).toHaveSize(2);
-    expect(userListData.filteredParticipants).toEqual([participant1, participant2]);
-  });
+        userListData.participants = [participant1, participant2];
+        component.filter('');
+
+        expect(userListData.filteredParticipants).toHaveLength(2);
+        expect(userListData.filteredParticipants).toEqual([participant1, participant2]);
+    });
 });

@@ -1,146 +1,157 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ParticipantPictureComponent} from './participant-picture.component';
-import {FileService} from '../../services/file.service';
-import {NameUtilsService} from '../../services/name-utils.service';
-import {Participant} from '../../models/participant';
-import {ParticipantImage} from '../../models/participant-image.model';
-import {of} from 'rxjs';
+import type { MockedObject } from "vitest";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ParticipantPictureComponent } from './participant-picture.component';
+import { FileService } from '../../services/file.service';
+import { NameUtilsService } from '../../services/name-utils.service';
+import { Participant } from '../../models/participant';
+import { ParticipantImage } from '../../models/participant-image.model';
+import { of } from 'rxjs';
 
 describe('ParticipantPictureComponent', () => {
-  let component: ParticipantPictureComponent;
-  let fixture: ComponentFixture<ParticipantPictureComponent>;
-  let fileServiceSpy: jasmine.SpyObj<FileService>;
-  let nameUtilsServiceSpy: jasmine.SpyObj<NameUtilsService>;
+    let component: ParticipantPictureComponent;
+    let fixture: ComponentFixture<ParticipantPictureComponent>;
+    let fileServiceSpy: MockedObject<FileService>;
+    let nameUtilsServiceSpy: MockedObject<NameUtilsService>;
 
-  const createParticipant = (id: number, name: string, lastname: string, hasAvatar: boolean = false): Participant => ({
-    id,
-    name,
-    lastname,
-    idCard: `ID${id}`,
-    hasAvatar,
-    locked: false
-  } as unknown as Participant);
+    const createParticipant = (id: number, name: string, lastname: string, hasAvatar: boolean = false): Participant => ({
+        id,
+        name,
+        lastname,
+        idCard: `ID${id}`,
+        hasAvatar,
+        locked: false
+    } as unknown as Participant);
 
-  beforeEach(async () => {
-    fileServiceSpy = jasmine.createSpyObj('FileService', ['getParticipantPicture']);
-    nameUtilsServiceSpy = jasmine.createSpyObj('NameUtilsService', ['getInitials']);
+    beforeEach(async () => {
+        fileServiceSpy = {
+            getParticipantPicture: vi.fn().mockName("FileService.getParticipantPicture")
+        } as unknown as MockedObject<FileService>;
+        nameUtilsServiceSpy = {
+            getInitials: vi.fn().mockName("NameUtilsService.getInitials")
+        } as unknown as MockedObject<NameUtilsService>;
 
-    await TestBed.configureTestingModule({
-    imports: [ParticipantPictureComponent],
-    providers: [
-        { provide: FileService, useValue: fileServiceSpy },
-        { provide: NameUtilsService, useValue: nameUtilsServiceSpy }
-    ]
-})
-    .compileComponents();
+        await TestBed.configureTestingModule({
+            imports: [ParticipantPictureComponent],
+            providers: [
+                { provide: FileService, useValue: fileServiceSpy },
+                { provide: NameUtilsService, useValue: nameUtilsServiceSpy }
+            ]
+        })
+            .compileComponents();
 
-    fixture = TestBed.createComponent(ParticipantPictureComponent);
-    component = fixture.componentInstance;
-  });
+        fixture = TestBed.createComponent(ParticipantPictureComponent);
+        component = fixture.componentInstance;
+    });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should initialize participantWindowOpened as false', () => {
-    expect(component.participantWindowOpened).toBeFalse();
-  });
+    it('should initialize participantWindowOpened as false', () => {
+        expect(component.participantWindowOpened).toBe(false);
+    });
 
-  it('should not load picture when participant has no avatar', () => {
-    const participant = createParticipant(1, 'John', 'Doe', false);
-    component.participant = participant;
+    it('should not load picture when participant has no avatar', () => {
+        const participant = createParticipant(1, 'John', 'Doe', false);
+        component.participant = participant;
 
-    component.ngOnInit();
+        component.ngOnInit();
 
-    expect(fileServiceSpy.getParticipantPicture).not.toHaveBeenCalled();
-    expect(component.participantPicture).toBeUndefined();
-  });
+        expect(fileServiceSpy.getParticipantPicture).not.toHaveBeenCalled();
+        expect(component.participantPicture).toBeUndefined();
+    });
 
-  it('should load picture when participant has avatar', () => {
-    const participant = createParticipant(1, 'John', 'Doe', true);
-    const mockImage: ParticipantImage = { base64: 'data:image/png;base64,abc123' } as unknown as ParticipantImage;
-    fileServiceSpy.getParticipantPicture.and.returnValue(of(mockImage));
-    component.participant = participant;
+    it('should load picture when participant has avatar', () => {
+        const participant = createParticipant(1, 'John', 'Doe', true);
+        const mockImage: ParticipantImage = { base64: 'data:image/png;base64,abc123' } as unknown as ParticipantImage;
+        fileServiceSpy.getParticipantPicture.mockReturnValue(of(mockImage));
+        component.participant = participant;
 
-    component.ngOnInit();
+        component.ngOnInit();
 
-    expect(fileServiceSpy.getParticipantPicture).toHaveBeenCalledOnceWith(participant);
-    expect(component.participantPicture).toBe('data:image/png;base64,abc123');
-  });
+        expect(fileServiceSpy.getParticipantPicture).toHaveBeenCalledTimes(1);
 
-  it('should set participantPicture to undefined when service returns null', () => {
-    const participant = createParticipant(1, 'John', 'Doe', true);
-    fileServiceSpy.getParticipantPicture.and.returnValue(of(null as unknown as ParticipantImage));
-    component.participant = participant;
+        expect(fileServiceSpy.getParticipantPicture).toHaveBeenCalledWith(participant);
+        expect(component.participantPicture).toBe('data:image/png;base64,abc123');
+    });
 
-    component.ngOnInit();
+    it('should set participantPicture to undefined when service returns null', () => {
+        const participant = createParticipant(1, 'John', 'Doe', true);
+        fileServiceSpy.getParticipantPicture.mockReturnValue(of(null as unknown as ParticipantImage));
+        component.participant = participant;
 
-    expect(component.participantPicture).toBeUndefined();
-  });
+        component.ngOnInit();
 
-  it('should get initials from nameUtils service', () => {
-    const participant = createParticipant(1, 'John', 'Doe');
-    nameUtilsServiceSpy.getInitials.and.returnValue('JD');
-    component.participant = participant;
+        expect(component.participantPicture).toBeUndefined();
+    });
 
-    component.ngOnInit();
+    it('should get initials from nameUtils service', () => {
+        const participant = createParticipant(1, 'John', 'Doe');
+        nameUtilsServiceSpy.getInitials.mockReturnValue('JD');
+        component.participant = participant;
 
-    expect(nameUtilsServiceSpy.getInitials).toHaveBeenCalledOnceWith(participant);
-    expect(component.participantInitials).toBe('JD');
-  });
+        component.ngOnInit();
 
-  it('should not call nameUtils when participant is undefined', () => {
-    component.participant = undefined;
+        expect(nameUtilsServiceSpy.getInitials).toHaveBeenCalledTimes(1);
 
-    component.ngOnInit();
+        expect(nameUtilsServiceSpy.getInitials).toHaveBeenCalledWith(participant);
+        expect(component.participantInitials).toBe('JD');
+    });
 
-    expect(nameUtilsServiceSpy.getInitials).not.toHaveBeenCalled();
-  });
+    it('should not call nameUtils when participant is undefined', () => {
+        component.participant = undefined;
 
-  it('should generate circleStyle for valid participant', () => {
-    const participant = createParticipant(1, 'John', 'Doe');
-    component.participant = participant;
+        component.ngOnInit();
 
-    const style = component.circleStyle;
+        expect(nameUtilsServiceSpy.getInitials).not.toHaveBeenCalled();
+    });
 
-    expect(style).toContain('background-color: rgb(');
-    expect(style).toContain(' color:rgb(');
-  });
+    it('should generate circleStyle for valid participant', () => {
+        const participant = createParticipant(1, 'John', 'Doe');
+        component.participant = participant;
 
-  it('should return empty string for circleStyle when participant is undefined', () => {
-    component.participant = undefined;
+        const style = component.circleStyle;
 
-    expect(component.circleStyle).toBe('');
-  });
+        expect(style).toContain('background-color: rgb(');
+        expect(style).toContain(' color:rgb(');
+    });
 
-  it('should emit windowOpened when openImage is called with true', () => {
-    spyOn(component.windowOpened, 'emit');
+    it('should return empty string for circleStyle when participant is undefined', () => {
+        component.participant = undefined;
 
-    component.openImage(true);
+        expect(component.circleStyle).toBe('');
+    });
 
-    expect(component.participantWindowOpened).toBeTrue();
-    expect(component.windowOpened.emit).toHaveBeenCalledOnceWith(true);
-  });
+    it('should emit windowOpened when openImage is called with true', () => {
+        vi.spyOn(component.windowOpened, 'emit').mockReturnValue(undefined);
 
-  it('should emit windowOpened when openImage is called with false', () => {
-    spyOn(component.windowOpened, 'emit');
+        component.openImage(true);
 
-    component.openImage(false);
+        expect(component.participantWindowOpened).toBe(true);
+        expect(component.windowOpened.emit).toHaveBeenCalledTimes(1);
+        expect(component.windowOpened.emit).toHaveBeenCalledWith(true);
+    });
 
-    expect(component.participantWindowOpened).toBeFalse();
-    expect(component.windowOpened.emit).toHaveBeenCalledOnceWith(false);
-  });
+    it('should emit windowOpened when openImage is called with false', () => {
+        vi.spyOn(component.windowOpened, 'emit').mockReturnValue(undefined);
 
-  it('should generate different colors for different participant IDs', () => {
-    const participant1 = createParticipant(1, 'John', 'Doe');
-    const participant2 = createParticipant(2, 'Jane', 'Smith');
+        component.openImage(false);
 
-    component.participant = participant1;
-    const style1 = component.circleStyle;
+        expect(component.participantWindowOpened).toBe(false);
+        expect(component.windowOpened.emit).toHaveBeenCalledTimes(1);
+        expect(component.windowOpened.emit).toHaveBeenCalledWith(false);
+    });
 
-    component.participant = participant2;
-    const style2 = component.circleStyle;
+    it('should generate different colors for different participant IDs', () => {
+        const participant1 = createParticipant(1, 'John', 'Doe');
+        const participant2 = createParticipant(2, 'Jane', 'Smith');
 
-    expect(style1).not.toBe(style2);
-  });
+        component.participant = participant1;
+        const style1 = component.circleStyle;
+
+        component.participant = participant2;
+        const style2 = component.circleStyle;
+
+        expect(style1).not.toBe(style2);
+    });
 });

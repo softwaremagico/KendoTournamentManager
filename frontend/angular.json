@@ -157,34 +157,44 @@
             "buildTarget": "frontend:build"
           }
         },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+        "build-vitest": {
+          "builder": "@angular/build:application",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/config",
-              {
-                "glob": "**/*.json",
-                "input": "./node_modules/@biit-solutions/wizardry-theme/assets/i18n",
-                "output": "/assets/i18n/wizardry-theme"
-              }
-            ],
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "polyfills": ["zone.js", "zone.js/testing", "zone.js/plugins/vitest-patch"],
+            "tsConfig": "tsconfig.app.json",
+            "assets": ["src/favicon.ico", "src/assets", "src/config"],
             "styles": [
               "./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "./node_modules/@angular/cdk/overlay-prebuilt.css",
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "./node_modules"
-              ]
+              "includePaths": ["./node_modules"]
             },
-            "scripts": []
+            "optimization": false
+          }
+        },
+        "test-vitest": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "frontend:build-vitest",
+            "tsConfig": "tsconfig.vitest.json",
+            "runnerConfig": "vitest.config.mts",
+            "include": [
+              "**/*.spec.ts",
+              "**/*.vitest.ts"
+            ],
+            "coverageReporters": ["html", "text-summary", "lcovonly", "json"],
+            "coverageThresholds": {
+              "statements": 50,
+              "branches": 50,
+              "functions": 50,
+              "lines": 50
+            },
+            "coverageExclude": ["**/*.html"],
+            "watch": false
           }
         }
       }
