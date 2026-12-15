@@ -180,12 +180,11 @@ them unreadable. Back up and verify the database before changing encryption sett
 ## Observability
 
 All bundled Compose backend probes call the public
-`/kendo-tournament-backend/info/health-check` endpoint directly. In the source
-for v3.8.1, the endpoint checks the configured datasource using `SELECT 1`
-and disk usage; it caches both successful and failed results for 20 seconds.
-The default release-based Docker builds still download **v3.8.0**, whose
-endpoint only checks that the application responds. Database and disk checks
-require a source build or an image containing the v3.8.1 changes.
+`/kendo-tournament-backend/info/health-check` endpoint directly. From v3.8.1,
+the endpoint checks the configured datasource using `SELECT 1` and disk usage;
+it caches both successful and failed results for 20 seconds. The default
+release-based Docker builds download **v3.8.1**, so the bundled probes exercise
+those checks without a source build.
 
 The source-built endpoint checks the current working directory by default and
 fails at 90% usage. Configure `HEALTH_DISK_PATH` and
@@ -194,9 +193,8 @@ properties `health.disk.path` and `health.disk.usage.threshold`. This checks
 the filesystem visible at that path in the backend container; check the
 database volume separately if it is on another filesystem.
 
-Actuator was added to the source after v3.8.0. When running a build from source
-that includes it (such as `docker-examples/local-build`), the backend exposes
-Actuator endpoints under the application context path, with the base URL
+Actuator is included from v3.8.1. The backend exposes Actuator endpoints under
+the application context path, with the base URL
 `https://${machine_domain}/kendo-tournament-backend/actuator`.
 The Actuator probes and metrics described below are not available in v3.8.0.
 
@@ -453,7 +451,7 @@ Before going to production, verify the following:
 ## Updating to a new version
 
 1. Pull the latest source code (or download the new release).
-2. Update `version` in `.env` to the release tag you want to deploy (for example `v3.8.0`) and keep `release=${version}`.
+2. Update `version` in `.env` to the release tag you want to deploy (for example `v3.8.1`) and keep `release=${version}`.
    This `version` is only the release selector for local/source builds (`docker build --build-arg release=...`).
    Published Docker Hub image tags are resolved by `.github/workflows/docker-hub.yml` from the POM/tag, not from this file.
 3. Rebuild and restart the stack:
