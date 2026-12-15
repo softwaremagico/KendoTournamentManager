@@ -33,6 +33,7 @@ import com.softwaremagico.kt.core.controller.models.TeamDTO;
 import com.softwaremagico.kt.core.controller.models.TournamentDTO;
 import com.softwaremagico.kt.persistence.values.RoleType;
 import com.softwaremagico.kt.persistence.values.Score;
+import com.softwaremagico.kt.persistence.values.SwissTieBreakRule;
 import com.softwaremagico.kt.persistence.values.TournamentType;
 import org.springframework.context.MessageSource;
 import org.testng.annotations.Test;
@@ -208,5 +209,39 @@ public class BlogExporterTest {
                 roles, List.of(), List.of(competitor), scoreData);
 
         assertFalse(blogExporter.getWordpressFormat().isEmpty());
+    }
+
+    @Test
+    public void swissExportShowsOrderedPhasesAndIndividualTieBreak() {
+        final MessageSource messages = mock(MessageSource.class);
+        when(messages.getMessage(anyString(), any(), anyString(), any(Locale.class)))
+                .thenAnswer(invocation -> invocation.getArgument(2));
+        final TournamentDTO tournament = new TournamentDTO("T", 1, 1, TournamentType.SWISS);
+        final GroupDTO first = group(tournament, 0, 0, List.of());
+        final GroupDTO second = group(tournament, 1, 0, List.of());
+        final TeamDTO team = new TeamDTO("Team", tournament);
+        final ScoreOfTeamDTO score = new ScoreOfTeamDTO();
+        score.setTeam(team);
+        score.setSwissTieBreakRuleUsed(SwissTieBreakRule.SONNEBORN_BERGER);
+        score.setSwissTieBreakValue(2.5);
+        final String html = new BlogExporter(messages, Locale.US, tournament, List.of(), List.of(second, first),
+                List.of(), List.of(score), List.of()).getWordpressFormat();
+        assertTrue(html.indexOf("tournament.phase 1") < html.indexOf("tournament.phase 2"));
+        assertTrue(html.contains("tournament.group 1"));
+        assertFalse(html.contains("tournament.group 2"));
+        assertTrue(html.contains("classification.teams.tie.break.sonneborn.berger"));
+        assertTrue(html.contains("2.5"));
+    }
+
+    @Test
+    public void nonSwissExportDoesNotShowTieBreak() {
+        final TournamentDTO tournament = new TournamentDTO("T", 1, 2, TournamentType.LEAGUE);
+        final ScoreOfTeamDTO score = new ScoreOfTeamDTO();
+        score.setTeam(new TeamDTO("Team", tournament));
+        score.setSwissTieBreakRuleUsed(SwissTieBreakRule.BUCHHOLZ);
+        score.setSwissTieBreakValue(42.0);
+        final String html = new BlogExporter(mockMessageSource(), Locale.US, tournament, List.of(), List.of(),
+                List.of(), List.of(score), List.of()).getWordpressFormat();
+        assertFalse(html.contains("42"));
     }
 }

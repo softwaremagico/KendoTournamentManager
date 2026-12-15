@@ -30,6 +30,8 @@ import com.softwaremagico.kt.core.controller.models.ScoreOfCompetitorDTO;
 import com.softwaremagico.kt.core.controller.models.ScoreOfTeamDTO;
 import com.softwaremagico.kt.core.controller.models.TournamentDTO;
 import com.softwaremagico.kt.persistence.values.Score;
+import com.softwaremagico.kt.persistence.values.SwissTieBreakRule;
+import com.softwaremagico.kt.persistence.values.TournamentType;
 import com.softwaremagico.kt.utils.NameUtils;
 import com.softwaremagico.kt.utils.ShiaijoName;
 import org.springframework.context.MessageSource;
@@ -107,7 +109,7 @@ public class BlogExporter {
         addInformation(stringBuilder, tournament);
         addCompetitors(stringBuilder);
         addScoreTables(stringBuilder, tournament);
-        if (tournament.getTeamSize() > 1) {
+        if (tournament.getTeamSize() > 1 || tournament.getType() == TournamentType.SWISS) {
             addTeamClassificationTable(stringBuilder);
         }
         addCompetitorClassificationTable(stringBuilder);
@@ -155,9 +157,19 @@ public class BlogExporter {
         stringBuilder.append(NEW_LINE + "<h4>").append(getMessage("fight.list")).append("</h4>");
 
         final int[] widths = {25, 5, 5, 5, 5, 5, 5, 5, 25};
-        for (int i = 0; i < groups.size(); i++) {
-            final GroupDTO group = groups.get(i);
-            appendGroupHeader(stringBuilder, group, i);
+        final boolean swiss = tournament.getType() == TournamentType.SWISS;
+        final List<GroupDTO> orderedGroups = swiss
+                ? groups.stream().sorted(Comparator.comparingInt(GroupDTO::getLevel).thenComparingInt(GroupDTO::getIndex)).toList()
+                : groups;
+        Integer previousLevel = null;
+        for (int i = 0; i < orderedGroups.size(); i++) {
+            final GroupDTO group = orderedGroups.get(i);
+            if (swiss && !Objects.equals(previousLevel, group.getLevel())) {
+                stringBuilder.append("<h4>").append(getMessage("tournament.phase")).append(" ")
+                        .append(group.getLevel() + 1).append(CLOSING_H4_WITH_NEW_LINE);
+                previousLevel = group.getLevel();
+            }
+            appendGroupHeader(stringBuilder, group, swiss ? group.getIndex() : i);
             appendGroupFights(stringBuilder, tournament, widths, group);
         }
     }
@@ -215,6 +227,19 @@ public class BlogExporter {
         List<String> columns = new ArrayList<>();
         columns.add("<b>" + getMessage("classification.team.name") + "</b>");
         columns.add("<b>" + getMessage("classification.teams.fights.won") + "</b>");
+        final SwissTieBreakRule rule = scoreOfTeams.stream().map(ScoreOfTeamDTO::getSwissTieBreakRuleUsed)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        final boolean showTieBreak = tournament.getType() == TournamentType.SWISS
+                && (rule == SwissTieBreakRule.BUCHHOLZ || rule == SwissTieBreakRule.MEDIAN_BUCHHOLZ
+                || rule == SwissTieBreakRule.SONNEBORN_BERGER);
+        if (showTieBreak) {
+            final String key = switch (rule) {
+                case MEDIAN_BUCHHOLZ -> "classification.teams.tie.break.median.buchholz";
+                case SONNEBORN_BERGER -> "classification.teams.tie.break.sonneborn.berger";
+                default -> "classification.teams.tie.break.buchholz";
+            };
+            columns.add("<b>" + getMessage(key) + "</b>");
+        }
         columns.add("<b>" + getMessage("classification.teams.duels.won") + "</b>");
         columns.add("<b>" + getMessage("classification.teams.hits") + "</b>");
         rows.add(columns);
@@ -223,11 +248,16 @@ public class BlogExporter {
             columns = new ArrayList<>();
             columns.add(NameUtils.getShortName(scoreOfTeam.getTeam()));
             columns.add(scoreOfTeam.getWonFights() + "/" + scoreOfTeam.getDrawFights());
+            if (showTieBreak) {
+                final String format = rule == SwissTieBreakRule.SONNEBORN_BERGER ? "%.1f" : "%.0f";
+                columns.add(scoreOfTeam.getSwissTieBreakValue() == null ? "-"
+                        : String.format(locale, format, scoreOfTeam.getSwissTieBreakValue()));
+            }
             columns.add(scoreOfTeam.getWonDuels() + "/" + scoreOfTeam.getDrawDuels());
             columns.add(String.valueOf(scoreOfTeam.getHits()));
             rows.add(columns);
         }
-        final int[] widths = {20, 10, 10, 10};
+        final int[] widths = showTieBreak ? new int[]{20, 10, 10, 10, 10} : new int[]{20, 10, 10, 10};
         createTable(stringBuilder, rows, widths);
     }
 
