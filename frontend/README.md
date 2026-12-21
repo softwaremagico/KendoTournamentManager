@@ -251,6 +251,10 @@ CHROME_BIN=/path/to/chromium npm run test:browser
 
 `CHROME_BIN` can point to any Chrome or Chromium binary. If it is unset, Vitest uses the browser provided by Playwright.
 
+The direct `chokidar` 6 development dependency satisfies the optional peer
+required by Angular DevKit 22.3. Packages requiring older watcher versions
+retain their own compatible copies.
+
 ### Check coverage
 
 Run tests with coverage reporting and threshold checks:
